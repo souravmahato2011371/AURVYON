@@ -1,0 +1,189 @@
+package com.aurvyon.os.runtime
+
+import android.content.Context
+import id.or.oo.pr.engine.ProotLauncher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.nio.charset.StandardCharsets
+
+data class LinuxCommandResult(
+    val exitCode: Int,
+    val output: String
+) {
+    val succeeded: Boolean get() = exitCode == 0
+}
+
+class LinuxRuntimeCoordinator(context: Context) {
+    private val host = AurvyonProotHost(context)
+    private val launcher = ProotLauncher(host)
+
+    suspend fun installDebian13(onOutput: (String) -> Unit): LinuxCommandResult =
+        withContext(Dispatchers.IO) {
+            host.prepare()
+            runCommand(
+                listOf(
+                    "install",
+                    AurvyonProotHost.OCI_REFERENCE,
+                    "--override-alias",
+                    AurvyonProotHost.DISTRO_ALIAS
+                ),
+                onOutput
+            )
+        }
+
+    suspend fun createNormalUser(
+        username: String,
+        password: String,
+        onOutput: (String) -> Unit
+    ): LinuxCommandResult = withContext(Dispatchers.IO) {
+        val validation = LinuxRuntimeManager.validateUsername(username)
+        require(validation.isValid) { validation.message }
+        require(password.length >= 8) { "Use a Linux password with at least 8 characters." }
+        require(password.any(Char::isLetter) && password.any(Char::isDigit)) {
+            "Use a password containing both letters and numbers."
+        }
+        require(password.none { it == ':' || it == '\n' || it == '\r' }) {
+            "A Linux password cannot contain a colon or a line break."
+        }
+
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+
+        val readyMarker = "AURVYON_PASSWORD_INPUT_READY"
+        val savedMarker = "AURVYON_PASSWORD_SAVED"
+        val script = """
+            set -e
+            export DEBIAN_FRONTEND=noninteractive
+            if ! command -v useradd >/dev/null 2>&1 || ! command -v chpasswd >/dev/null 2>&1; then
+                apt-get update
+                apt-get install -y --no-install-recommends passwd util-linux
+            fi
+            if ! id -u '$username' >/dev/null 2>&1; then
+                useradd --create-home --shell /bin/bash --user-group '$username'
+            fi
+            stty -echo
+            printf '\n$readyMarker\n'
+            chpasswd
+            stty echo
+            passwd -l root >/dev/null 2>&1 || true
+            printf '\n$savedMarker\n'
+        """.trimIndent()
+
+        val args = listOf(
+            "login", AurvyonProotHost.DISTRO_ALIAS,
+            "--user", "root",
+            "--", "/bin/bash", "-lc", script
+        )
+
+        val result = runInteractiveCommand(args, onOutput) { currentOutput, session ->
+            if (currentOutput.contains(readyMarker)) {
+                val secretLine = "$username:$password\n".toByteArray(StandardCharsets.UTF_8)
+                val written = session.write(secretLine)
+                if (written != secretLine.size) {
+                    throw IllegalStateException("Could not send the password to Debian's password utility.")
+                }
+            }
+        }
+
+        if (!result.succeeded || !result.output.contains(savedMarker)) {
+            throw IllegalStateException(
+                result.output.takeLast(1200).ifBlank { "Linux account creation failed (exit ${result.exitCode})." }
+            )
+        }
+
+        val verify = runCommand(
+            listOf(
+                "login", AurvyonProotHost.DISTRO_ALIAS,
+                "--user", "root",
+                "--", "/bin/su", "-l", username,
+                "-c", "id -u; id -un"
+            ),
+            onOutput
+        )
+
+        val values = verify.output
+            .lineSequence()
+            .map { it.trim().replace("\u001B\\[[;\\d]*m".toRegex(), "") }
+            .filter { it.isNotEmpty() }
+            .toList()
+        val numericUid = values.firstNotNullOfOrNull { it.toIntOrNull() }
+        val usernameVerified = values.any { it == username }
+        if (!verify.succeeded || numericUid == null || numericUid == 0 || !usernameVerified) {
+            throw IllegalStateException(
+                "Debian did not prove a non-root login for '$username'. The normal session is disabled."
+            )
+        }
+
+        LinuxCommandResult(0, result.output + "\nVerified guest identity: $username (UID $numericUid).")
+    }
+
+    fun startNormalUserSession(username: String): ProotLauncher.Session? {
+        val validation = LinuxRuntimeManager.validateUsername(username)
+        require(validation.isValid) { validation.message }
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        host.prepare()
+        return launcher.runCommand(
+            listOf(
+                "login", AurvyonProotHost.DISTRO_ALIAS,
+                "--user", "root",
+                "--", "/bin/su", "-l", username
+            ),
+            rows = 32,
+            cols = 100
+        )
+    }
+
+    private fun runCommand(
+        args: List<String>,
+        onOutput: (String) -> Unit
+    ): LinuxCommandResult = runInteractiveCommand(args, onOutput, null)
+
+    private fun runInteractiveCommand(
+        args: List<String>,
+        onOutput: (String) -> Unit,
+        inputWhen: ((String, ProotLauncher.Session) -> Unit)?
+    ): LinuxCommandResult {
+        val session = launcher.runCommand(args, rows = 40, cols = 110)
+            ?: throw IllegalStateException("AURVYON could not start its PRoot process.")
+        val output = StringBuilder()
+        val buffer = ByteArray(8192)
+        var inputSent = false
+        var inputFailure: Throwable? = null
+
+        try {
+            while (true) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) continue
+
+                val chunk = String(buffer, 0, count, StandardCharsets.UTF_8)
+                output.append(chunk)
+                if (output.length > 120_000) {
+                    output.delete(0, output.length - 90_000)
+                }
+                onOutput(chunk)
+
+                if (!inputSent && inputWhen != null && output.contains("AURVYON_PASSWORD_INPUT_READY")) {
+                    try {
+                        inputWhen(output.toString(), session)
+                        inputSent = true
+                    } catch (error: Throwable) {
+                        inputFailure = error
+                        break
+                    }
+                }
+            }
+        } finally {
+            session.close()
+        }
+
+        inputFailure?.let { throw it }
+
+        val deadline = System.nanoTime() + 5_000_000_000L
+        while (session.exitCode == null && System.nanoTime() < deadline) {
+            Thread.sleep(20)
+        }
+
+        return LinuxCommandResult(session.exitCode ?: 124, output.toString())
+    }
+}

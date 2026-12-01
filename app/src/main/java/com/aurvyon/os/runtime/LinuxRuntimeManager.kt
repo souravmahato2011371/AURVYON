@@ -2,34 +2,69 @@ package com.aurvyon.os.runtime
 
 import java.io.File
 
-enum class LinuxInstallStatus { NOT_INSTALLED, INCOMPLETE }
+enum class LinuxInstallStatus {
+    NOT_INSTALLED,
+    ROOTFS_READY,
+    READY,
+    INCOMPLETE
+}
 
 data class LinuxRuntimeSnapshot(
     val status: LinuxInstallStatus,
     val title: String,
     val detail: String,
-    val expectedRootfsPath: String
+    val expectedRootfsPath: String,
+    val username: String? = null
 )
 
 object LinuxRuntimeManager {
-    fun inspect(appFilesDirectory: File): LinuxRuntimeSnapshot {
-        val rootfsDirectory = File(appFilesDirectory, "linux/debian-13-arm64")
-        val hasPartialFiles = rootfsDirectory.exists() &&
-            (rootfsDirectory.listFiles()?.isNotEmpty() == true)
+    fun inspect(appFilesDirectory: File, username: String? = null): LinuxRuntimeSnapshot {
+        val prefix = File(appFilesDirectory, "linux/usr")
+        val rootfsDirectory = File(prefix, "var/lib/pr/containers/${AurvyonProotHost.DISTRO_ALIAS}/rootfs")
+        val legacyRootfs = File(prefix, "var/lib/pr/installed-rootfs/${AurvyonProotHost.DISTRO_ALIAS}")
+        val rootfs = if (rootfsDirectory.isDirectory) rootfsDirectory else legacyRootfs
+        val osRelease = File(rootfs, "etc/os-release")
 
-        return if (hasPartialFiles) {
-            LinuxRuntimeSnapshot(
-                LinuxInstallStatus.INCOMPLETE,
-                "Setup needs verification",
-                "Files exist in the Linux staging directory, but this build has no verified installer. They will not be executed.",
+        if (!rootfs.isDirectory) {
+            val partial = File(prefix, "var/lib/pr")
+            return LinuxRuntimeSnapshot(
+                if (partial.exists()) LinuxInstallStatus.INCOMPLETE else LinuxInstallStatus.NOT_INSTALLED,
+                if (partial.exists()) "Linux setup needs recovery" else "Debian is not installed",
+                if (partial.exists()) {
+                    "A previous installation left runtime data. Remove or repair it before starting a session."
+                } else {
+                    "Install the verified Debian 13 ARM64 image through AURVYON."
+                },
                 rootfsDirectory.absolutePath
+            )
+        }
+
+        val release = runCatching { osRelease.readText() }.getOrDefault("")
+        val isDebian13 = release.contains("ID=debian") &&
+            (release.contains("VERSION_ID=\"13\"") || release.contains("VERSION_ID=13"))
+        if (!isDebian13) {
+            return LinuxRuntimeSnapshot(
+                LinuxInstallStatus.INCOMPLETE,
+                "Root filesystem verification required",
+                "The installed root filesystem is not verified as Debian 13. It will not be launched.",
+                rootfs.absolutePath
+            )
+        }
+
+        return if (username.isNullOrBlank()) {
+            LinuxRuntimeSnapshot(
+                LinuxInstallStatus.ROOTFS_READY,
+                "Debian 13 is installed",
+                "Create your normal Linux account before starting the desktop or terminal session.",
+                rootfs.absolutePath
             )
         } else {
             LinuxRuntimeSnapshot(
-                LinuxInstallStatus.NOT_INSTALLED,
-                "Debian is not installed",
-                "The Debian 13 ARM64 installer and PRoot execution backend are not connected in this build.",
-                rootfsDirectory.absolutePath
+                LinuxInstallStatus.READY,
+                "Debian 13 is ready",
+                "The configured normal-user account is $username. AURVYON still verifies the guest identity when opening sessions.",
+                rootfs.absolutePath,
+                username
             )
         }
     }
