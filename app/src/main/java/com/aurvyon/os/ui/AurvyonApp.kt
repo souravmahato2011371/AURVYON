@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -27,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -38,13 +41,18 @@ import com.aurvyon.os.data.AndroidAppRepository
 import com.aurvyon.os.data.DeviceDiagnostics
 import com.aurvyon.os.data.DeviceSnapshot
 import com.aurvyon.os.data.LaunchableApp
+import com.aurvyon.os.runtime.LinuxRuntimeCoordinator
 import com.aurvyon.os.runtime.LinuxRuntimeManager
 import com.aurvyon.os.runtime.LinuxRuntimeSnapshot
 import com.aurvyon.os.ui.theme.Carbon
 import com.aurvyon.os.ui.theme.Panel
 import com.aurvyon.os.ui.theme.Porcelain
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import id.or.oo.pr.engine.ProotLauncher
+import java.nio.charset.StandardCharsets
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -66,9 +74,151 @@ fun AurvyonApp() {
     var compactGrid by rememberSaveable { mutableStateOf(false) }
 
     val deviceSnapshot = remember { DeviceDiagnostics.read(context) }
-    val linuxSnapshot = remember { LinuxRuntimeManager.inspect(context.filesDir) }
+    val linuxPreferences = remember { context.getSharedPreferences("aurvyon_linux", Context.MODE_PRIVATE) }
+    var savedLinuxUsername by remember { mutableStateOf(linuxPreferences.getString("username", null)) }
+    var linuxSnapshot by remember { mutableStateOf(LinuxRuntimeManager.inspect(context.filesDir, savedLinuxUsername)) }
+    val linuxCoordinator = remember(context) { LinuxRuntimeCoordinator(context) }
+    val linuxScope = rememberCoroutineScope()
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
+    var linuxActionRunning by remember { mutableStateOf(false) }
+    var linuxActionLogs by remember { mutableStateOf("") }
+    var linuxActionError by remember { mutableStateOf<String?>(null) }
+    var linuxUsername by remember { mutableStateOf(savedLinuxUsername ?: "") }
+    var linuxPassword by remember { mutableStateOf("") }
+    var linuxPasswordConfirm by remember { mutableStateOf("") }
+    var linuxSession by remember { mutableStateOf<ProotLauncher.Session?>(null) }
+    var linuxTerminalOutput by remember { mutableStateOf("") }
+    var linuxTerminalCommand by remember { mutableStateOf("") }
     var sharedFolderUri by remember {
         mutableStateOf(context.getSharedPreferences("aurvyon_preferences", 0).getString("shared_folder_uri", null))
+    }
+
+    fun appendLinuxLog(chunk: String) {
+        mainHandler.post {
+            linuxActionLogs = (linuxActionLogs + chunk).takeLast(14000)
+        }
+    }
+
+    fun installDebian() {
+        if (linuxActionRunning) return
+        linuxScope.launch {
+            linuxActionRunning = true
+            linuxActionError = null
+            linuxActionLogs = ""
+            try {
+                val result = linuxCoordinator.installDebian13(::appendLinuxLog)
+                if (!result.succeeded) {
+                    throw IllegalStateException(result.output.takeLast(1200).ifBlank {
+                        "Debian installation failed with exit code ${result.exitCode}."
+                    })
+                }
+                linuxSnapshot = LinuxRuntimeManager.inspect(context.filesDir, savedLinuxUsername)
+            } catch (error: Exception) {
+                linuxActionError = error.message ?: "Debian installation failed."
+                linuxSnapshot = LinuxRuntimeManager.inspect(context.filesDir, savedLinuxUsername)
+            } finally {
+                linuxActionRunning = false
+            }
+        }
+    }
+
+    fun createLinuxAccount() {
+        val username = linuxUsername.trim()
+        val validation = LinuxRuntimeManager.validateUsername(username)
+        if (!validation.isValid) {
+            linuxActionError = validation.message
+            return
+        }
+        if (linuxPassword != linuxPasswordConfirm) {
+            linuxActionError = "The two password entries do not match."
+            return
+        }
+        if (linuxActionRunning) return
+
+        linuxScope.launch {
+            linuxActionRunning = true
+            linuxActionError = null
+            linuxActionLogs = ""
+            try {
+                val result = linuxCoordinator.createNormalUser(
+                    username,
+                    linuxPassword,
+                    ::appendLinuxLog
+                )
+                if (!result.succeeded) {
+                    throw IllegalStateException(result.output.takeLast(1200).ifBlank {
+                        "The Debian account could not be verified."
+                    })
+                }
+                linuxPreferences.edit().putString("username", username).apply()
+                savedLinuxUsername = username
+                linuxPassword = ""
+                linuxPasswordConfirm = ""
+                linuxSnapshot = LinuxRuntimeManager.inspect(context.filesDir, username)
+                linuxActionLogs = result.output
+            } catch (error: Exception) {
+                linuxActionError = error.message ?: "Linux account creation failed."
+            } finally {
+                linuxActionRunning = false
+            }
+        }
+    }
+
+    fun openLinuxTerminal() {
+        val username = savedLinuxUsername ?: return
+        if (linuxActionRunning || linuxSession != null) return
+        linuxScope.launch {
+            linuxActionRunning = true
+            linuxActionError = null
+            try {
+                val session = withContext(Dispatchers.IO) {
+                    linuxCoordinator.startNormalUserSession(username)
+                } ?: throw IllegalStateException("AURVYON could not start the Linux terminal.")
+                linuxTerminalOutput = "AURVYON Linux session: $username\\n"
+                linuxSession = session
+            } catch (error: Exception) {
+                linuxActionError = error.message ?: "Could not start the Linux session."
+            } finally {
+                linuxActionRunning = false
+            }
+        }
+    }
+
+    fun closeLinuxTerminal() {
+        linuxSession?.close()
+        linuxSession = null
+    }
+
+    fun sendLinuxTerminalCommand() {
+        val session = linuxSession ?: return
+        val command = linuxTerminalCommand
+        if (command.isBlank()) return
+        linuxTerminalCommand = ""
+        linuxScope.launch(Dispatchers.IO) {
+            session.write((command + "\\n").toByteArray(StandardCharsets.UTF_8))
+        }
+    }
+
+    LaunchedEffect(linuxSession) {
+        val session = linuxSession ?: return@LaunchedEffect
+        while (linuxSession === session) {
+            val result = withContext(Dispatchers.IO) {
+                val buffer = ByteArray(4096)
+                val count = session.read(buffer)
+                if (count > 0) count to String(buffer, 0, count, StandardCharsets.UTF_8)
+                else count to ""
+            }
+            if (result.first < 0) break
+            if (result.first > 0) {
+                linuxTerminalOutput = (linuxTerminalOutput + result.second).takeLast(18000)
+            } else {
+                delay(12)
+            }
+        }
+        if (linuxSession === session) {
+            linuxTerminalOutput += "\\n[Linux session ended]"
+            linuxSession = null
+        }
     }
 
     fun requestHomeRole() {
@@ -162,6 +312,25 @@ fun AurvyonApp() {
                         appLoadError = appLoadError,
                         deviceSnapshot = deviceSnapshot,
                         linuxSnapshot = linuxSnapshot,
+                        linuxActionRunning = linuxActionRunning,
+                        linuxActionLogs = linuxActionLogs,
+                        linuxActionError = linuxActionError,
+                        linuxUsername = linuxUsername,
+                        linuxPassword = linuxPassword,
+                        linuxPasswordConfirm = linuxPasswordConfirm,
+                        linuxAccountReady = savedLinuxUsername != null && linuxSnapshot.status == com.aurvyon.os.runtime.LinuxInstallStatus.READY,
+                        linuxSessionActive = linuxSession != null,
+                        linuxTerminalOutput = linuxTerminalOutput,
+                        linuxTerminalCommand = linuxTerminalCommand,
+                        onInstallLinux = ::installDebian,
+                        onCreateLinuxAccount = ::createLinuxAccount,
+                        onLinuxUsernameChange = { linuxUsername = it },
+                        onLinuxPasswordChange = { linuxPassword = it },
+                        onLinuxPasswordConfirmChange = { linuxPasswordConfirm = it },
+                        onOpenLinuxTerminal = ::openLinuxTerminal,
+                        onCloseLinuxTerminal = ::closeLinuxTerminal,
+                        onLinuxTerminalCommandChange = { linuxTerminalCommand = it },
+                        onSendLinuxTerminalCommand = ::sendLinuxTerminalCommand,
                         sharedFolderUri = sharedFolderUri,
                         compactGrid = compactGrid,
                         showSystemApps = showSystemApps,
@@ -188,6 +357,25 @@ fun AurvyonApp() {
                     appLoadError = appLoadError,
                     deviceSnapshot = deviceSnapshot,
                     linuxSnapshot = linuxSnapshot,
+                    linuxActionRunning = linuxActionRunning,
+                    linuxActionLogs = linuxActionLogs,
+                    linuxActionError = linuxActionError,
+                    linuxUsername = linuxUsername,
+                    linuxPassword = linuxPassword,
+                    linuxPasswordConfirm = linuxPasswordConfirm,
+                    linuxAccountReady = savedLinuxUsername != null && linuxSnapshot.status == com.aurvyon.os.runtime.LinuxInstallStatus.READY,
+                    linuxSessionActive = linuxSession != null,
+                    linuxTerminalOutput = linuxTerminalOutput,
+                    linuxTerminalCommand = linuxTerminalCommand,
+                    onInstallLinux = ::installDebian,
+                    onCreateLinuxAccount = ::createLinuxAccount,
+                    onLinuxUsernameChange = { linuxUsername = it },
+                    onLinuxPasswordChange = { linuxPassword = it },
+                    onLinuxPasswordConfirmChange = { linuxPasswordConfirm = it },
+                    onOpenLinuxTerminal = ::openLinuxTerminal,
+                    onCloseLinuxTerminal = ::closeLinuxTerminal,
+                    onLinuxTerminalCommandChange = { linuxTerminalCommand = it },
+                    onSendLinuxTerminalCommand = ::sendLinuxTerminalCommand,
                     sharedFolderUri = sharedFolderUri,
                     compactGrid = compactGrid,
                     showSystemApps = showSystemApps,
