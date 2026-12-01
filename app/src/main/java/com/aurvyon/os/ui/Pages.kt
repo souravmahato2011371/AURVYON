@@ -25,6 +25,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -84,6 +89,11 @@ fun PageContent(
     appLoadError: String?,
     deviceSnapshot: DeviceSnapshot,
     linuxSnapshot: LinuxRuntimeSnapshot,
+    linuxDesktopReady: Boolean,
+    linuxDesktopUrl: String?,
+    onInstallLinuxDesktop: () -> Unit,
+    onOpenLinuxDesktop: () -> Unit,
+    onCloseLinuxDesktop: () -> Unit,
     windowsSnapshot: WindowsCompatibilitySnapshot?,
     sharedFolderUri: String?,
     compactGrid: Boolean,
@@ -130,6 +140,11 @@ fun PageContent(
             password = linuxPassword,
             passwordConfirm = linuxPasswordConfirm,
             accountReady = linuxAccountReady,
+            desktopReady = linuxDesktopReady,
+            desktopUrl = linuxDesktopUrl,
+            onInstallDesktop = onInstallLinuxDesktop,
+            onOpenDesktop = onOpenLinuxDesktop,
+            onCloseDesktop = onCloseLinuxDesktop,
             sessionActive = linuxSessionActive,
             terminalOutput = linuxTerminalOutput,
             terminalCommand = linuxTerminalCommand,
@@ -328,6 +343,11 @@ private fun LinuxPage(
     password: String,
     passwordConfirm: String,
     accountReady: Boolean,
+    desktopReady: Boolean,
+    desktopUrl: String?,
+    onInstallDesktop: () -> Unit,
+    onOpenDesktop: () -> Unit,
+    onCloseDesktop: () -> Unit,
     sessionActive: Boolean,
     terminalOutput: String,
     terminalCommand: String,
@@ -503,6 +523,42 @@ private fun LinuxPage(
                         fontSize = 11.sp,
                         lineHeight = 16.sp
                     )
+                    if (!desktopReady) {
+                        Button(
+                            onClick = onInstallDesktop,
+                            enabled = !actionRunning,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(13.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = ElectricBlue, contentColor = Porcelain)
+                        ) {
+                            Text(if (actionRunning) "Installing XFCE…" else "Install graphical desktop", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Text(
+                            "Optional: installs XFCE, TigerVNC and noVNC inside Debian. Requires network access and extra storage.",
+                            color = Steel,
+                            fontSize = 9.sp,
+                            lineHeight = 13.sp
+                        )
+                    } else if (desktopUrl == null) {
+                        Button(
+                            onClick = onOpenDesktop,
+                            enabled = !actionRunning,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(13.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = ElectricBlue, contentColor = Porcelain)
+                        ) {
+                            Text(if (actionRunning) "Starting desktop…" else "Open Linux desktop", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    } else {
+                        StatusChip("XFCE READY", Lime)
+                        OutlinedButton(
+                            onClick = onCloseDesktop,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(13.dp)
+                        ) {
+                            Text("Close graphical desktop", fontSize = 11.sp)
+                        }
+                    }
                     if (!sessionActive) {
                         Button(
                             onClick = onOpenTerminal,
@@ -547,6 +603,52 @@ private fun LinuxPage(
             ) {
                 Text("SETUP NEEDS ATTENTION", color = Warning, fontSize = 9.sp, fontWeight = FontWeight.Black, fontFamily = AurvyonMono)
                 Text(actionError, color = Porcelain, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+            }
+        }
+
+        if (desktopUrl != null) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarbonRaised).padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column {
+                        Eyebrow("LOCALHOST  /  VNC AUTHENTICATED")
+                        Text("XFCE desktop", color = Porcelain, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    }
+                    StatusChip("127.0.0.1", Lime)
+                }
+                AndroidView(
+                    factory = { viewContext ->
+                        WebView(viewContext).apply {
+                            settings.javaScriptEnabled = true
+                            settings.domStorageEnabled = true
+                            settings.allowFileAccess = false
+                            settings.allowContentAccess = false
+                            settings.javaScriptCanOpenWindowsAutomatically = false
+                            webChromeClient = WebChromeClient()
+                            webViewClient = object : WebViewClient() {
+                                override fun shouldOverrideUrlLoading(
+                                    view: WebView,
+                                    request: WebResourceRequest
+                                ): Boolean {
+                                    return request.url.host != "localhost"
+                                }
+                            }
+                            loadUrl(desktopUrl)
+                        }
+                    },
+                    update = { webView ->
+                        if (webView.url != desktopUrl) webView.loadUrl(desktopUrl)
+                    },
+                    modifier = Modifier.fillMaxWidth().height(520.dp)
+                )
+                Text(
+                    "This desktop is served only from AURVYON's localhost connection. Close it when finished to stop the Linux GUI processes.",
+                    color = Steel,
+                    fontSize = 9.sp,
+                    lineHeight = 13.sp
+                )
             }
         }
 

@@ -41,6 +41,8 @@ import com.aurvyon.os.data.AndroidAppRepository
 import com.aurvyon.os.data.DeviceDiagnostics
 import com.aurvyon.os.data.DeviceSnapshot
 import com.aurvyon.os.data.LaunchableApp
+import com.aurvyon.os.runtime.LinuxDesktopManager
+import com.aurvyon.os.runtime.LinuxDesktopConnection
 import com.aurvyon.os.runtime.LinuxRuntimeCoordinator
 import com.aurvyon.os.runtime.LinuxRuntimeManager
 import com.aurvyon.os.runtime.LinuxRuntimeSnapshot
@@ -95,6 +97,8 @@ fun AurvyonApp() {
     var linuxPassword by remember { mutableStateOf("") }
     var linuxPasswordConfirm by remember { mutableStateOf("") }
     var linuxSession by remember { mutableStateOf<ProotLauncher.Session?>(null) }
+    var linuxDesktopReady by remember { mutableStateOf(LinuxRuntimeManager.isDesktopInstalled(context.filesDir)) }
+    var linuxDesktopConnection by remember { mutableStateOf<LinuxDesktopConnection?>(null) }
     var linuxTerminalOutput by remember { mutableStateOf("") }
     var linuxTerminalCommand by remember { mutableStateOf("") }
     var sharedFolderUri by remember {
@@ -169,6 +173,86 @@ fun AurvyonApp() {
             } finally {
                 linuxActionRunning = false
             }
+        }
+    }
+
+
+    fun installLinuxDesktop() {
+        if (linuxActionRunning) return
+        linuxScope.launch {
+            linuxActionRunning = true
+            linuxActionError = null
+            linuxActionLogs = ""
+            try {
+                val result = linuxCoordinator.installDesktopEnvironment(::appendLinuxLog)
+                if (!result.succeeded) {
+                    throw IllegalStateException(
+                        result.output.takeLast(1400).ifBlank {
+                            "XFCE desktop installation failed with exit code ${result.exitCode}."
+                        }
+                    )
+                }
+                linuxDesktopReady = LinuxRuntimeManager.isDesktopInstalled(context.filesDir)
+                if (!linuxDesktopReady) {
+                    throw IllegalStateException("The desktop packages installed but the required XFCE/VNC files are missing.")
+                }
+                linuxActionLogs += "\\nAURVYON graphical desktop is ready."
+            } catch (error: Exception) {
+                linuxActionError = error.message ?: "Could not install the Linux graphical desktop."
+                linuxDesktopReady = LinuxRuntimeManager.isDesktopInstalled(context.filesDir)
+            } finally {
+                linuxActionRunning = false
+            }
+        }
+    }
+
+    fun openLinuxDesktop() {
+        val username = savedLinuxUsername ?: return
+        if (linuxActionRunning || linuxDesktopConnection != null) return
+        linuxScope.launch {
+            linuxActionRunning = true
+            linuxActionError = null
+            linuxActionLogs = ""
+            try {
+                val connection = withContext(Dispatchers.IO) {
+                    LinuxDesktopManager(context, username).start(::appendLinuxLog)
+                }
+                linuxDesktopConnection = connection
+            } catch (error: Exception) {
+                linuxActionError = error.message ?: "Could not start the Linux graphical desktop."
+            } finally {
+                linuxActionRunning = false
+            }
+        }
+    }
+
+    fun closeLinuxDesktop() {
+        val connection = linuxDesktopConnection ?: return
+        linuxDesktopConnection = null
+        linuxScope.launch(Dispatchers.IO) {
+            runCatching { connection.close() }
+        }
+    }
+
+    LaunchedEffect(linuxDesktopConnection) {
+        val connection = linuxDesktopConnection ?: return@LaunchedEffect
+        while (linuxDesktopConnection === connection) {
+            val chunk = withContext(Dispatchers.IO) {
+                val buffer = ByteArray(4096)
+                val count = connection.session.read(buffer)
+                if (count > 0) String(buffer, 0, count, StandardCharsets.UTF_8) else null to count
+            }
+            if (chunk is Pair<*, *>) {
+                val text = chunk.first as? String
+                val count = chunk.second as? Int ?: -1
+                if (count < 0) break
+                if (!text.isNullOrEmpty()) appendLinuxLog(text)
+                if (count == 0) delay(20)
+            }
+        }
+        if (linuxDesktopConnection === connection) {
+            linuxDesktopConnection = null
+            appendLinuxLog("\\n[Linux graphical desktop session ended]")
         }
     }
 
@@ -320,6 +404,11 @@ fun AurvyonApp() {
                         appLoadError = appLoadError,
                         deviceSnapshot = deviceSnapshot,
                         linuxSnapshot = linuxSnapshot,
+                                                linuxDesktopReady = linuxDesktopReady,
+                                                linuxDesktopUrl = linuxDesktopConnection?.url,
+                                                onInstallLinuxDesktop = ::installLinuxDesktop,
+                                                onOpenLinuxDesktop = ::openLinuxDesktop,
+                                                onCloseLinuxDesktop = ::closeLinuxDesktop,
                         windowsSnapshot = windowsSnapshot,
                         linuxActionRunning = linuxActionRunning,
                         linuxActionLogs = linuxActionLogs,
@@ -366,6 +455,11 @@ fun AurvyonApp() {
                     appLoadError = appLoadError,
                     deviceSnapshot = deviceSnapshot,
                     linuxSnapshot = linuxSnapshot,
+                                            linuxDesktopReady = linuxDesktopReady,
+                                            linuxDesktopUrl = linuxDesktopConnection?.url,
+                                            onInstallLinuxDesktop = ::installLinuxDesktop,
+                                            onOpenLinuxDesktop = ::openLinuxDesktop,
+                                            onCloseLinuxDesktop = ::closeLinuxDesktop,
                     windowsSnapshot = windowsSnapshot,
                     linuxActionRunning = linuxActionRunning,
                     linuxActionLogs = linuxActionLogs,
