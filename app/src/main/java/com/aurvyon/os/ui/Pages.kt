@@ -434,7 +434,7 @@ private fun PrincipleLine(number: String, title: String, detail: String) {
 }
 
 @Composable
-private fun BrandMark(modifier: Modifier = Modifier) {
+fun BrandMark(modifier: Modifier = Modifier) {
     androidx.compose.foundation.Canvas(modifier) {
         val w = size.width
         val h = size.height
