@@ -31,7 +31,15 @@ jobs:
         with:
           packages: platform-tools
       - name: Install Android SDK platform and build tools
-        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Normalize Android 17 SDK platform path for Gradle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d "$ANDROID_HOME/platforms/android-37.0"
+          if [ ! -e "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+          fi
       - name: Restore stable development signing key
         uses: actions/cache@v4
         with:
