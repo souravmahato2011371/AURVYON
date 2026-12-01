@@ -44,6 +44,8 @@ import com.aurvyon.os.data.LaunchableApp
 import com.aurvyon.os.runtime.LinuxRuntimeCoordinator
 import com.aurvyon.os.runtime.LinuxRuntimeManager
 import com.aurvyon.os.runtime.LinuxRuntimeSnapshot
+import com.aurvyon.os.runtime.WindowsCompatibilityManager
+import com.aurvyon.os.runtime.WindowsCompatibilitySnapshot
 import com.aurvyon.os.ui.theme.Carbon
 import com.aurvyon.os.ui.theme.Panel
 import com.aurvyon.os.ui.theme.Porcelain
@@ -74,6 +76,12 @@ fun AurvyonApp() {
     var compactGrid by rememberSaveable { mutableStateOf(false) }
 
     val deviceSnapshot = remember { DeviceDiagnostics.read(context) }
+    var windowsSnapshot by remember { mutableStateOf<WindowsCompatibilitySnapshot?>(null) }
+    LaunchedEffect(context) {
+        windowsSnapshot = withContext(Dispatchers.Default) {
+            WindowsCompatibilityManager.inspect(context)
+        }
+    }
     val linuxPreferences = remember { context.getSharedPreferences("aurvyon_linux", Context.MODE_PRIVATE) }
     var savedLinuxUsername by remember { mutableStateOf(linuxPreferences.getString("username", null)) }
     var linuxSnapshot by remember { mutableStateOf(LinuxRuntimeManager.inspect(context.filesDir, savedLinuxUsername)) }
@@ -312,6 +320,7 @@ fun AurvyonApp() {
                         appLoadError = appLoadError,
                         deviceSnapshot = deviceSnapshot,
                         linuxSnapshot = linuxSnapshot,
+                        windowsSnapshot = windowsSnapshot,
                         linuxActionRunning = linuxActionRunning,
                         linuxActionLogs = linuxActionLogs,
                         linuxActionError = linuxActionError,
@@ -357,6 +366,7 @@ fun AurvyonApp() {
                     appLoadError = appLoadError,
                     deviceSnapshot = deviceSnapshot,
                     linuxSnapshot = linuxSnapshot,
+                    windowsSnapshot = windowsSnapshot,
                     linuxActionRunning = linuxActionRunning,
                     linuxActionLogs = linuxActionLogs,
                     linuxActionError = linuxActionError,

@@ -38,6 +38,7 @@ enum class DeskSection(val title: String, val iconRes: Int) {
     WORKSPACE("Workspace", R.drawable.ic_home),
     APPLICATIONS("Applications", R.drawable.ic_applications),
     LINUX("Linux system", R.drawable.ic_terminal),
+    WINDOWS("Windows apps", R.drawable.ic_computer),
     FILES("Files", R.drawable.ic_files),
     CONTROL("Control", R.drawable.ic_settings)
 }

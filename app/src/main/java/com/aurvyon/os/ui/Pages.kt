@@ -59,6 +59,8 @@ import com.aurvyon.os.data.DeviceSnapshot
 import com.aurvyon.os.data.LaunchableApp
 import com.aurvyon.os.runtime.LinuxInstallStatus
 import com.aurvyon.os.runtime.LinuxRuntimeSnapshot
+import com.aurvyon.os.runtime.WindowsCompatibilitySnapshot
+import com.aurvyon.os.runtime.WindowsGraphicsProfile
 import com.aurvyon.os.ui.theme.AurvyonMono
 import com.aurvyon.os.ui.theme.Carbon
 import com.aurvyon.os.ui.theme.CarbonRaised
@@ -82,6 +84,7 @@ fun PageContent(
     appLoadError: String?,
     deviceSnapshot: DeviceSnapshot,
     linuxSnapshot: LinuxRuntimeSnapshot,
+    windowsSnapshot: WindowsCompatibilitySnapshot?,
     sharedFolderUri: String?,
     compactGrid: Boolean,
     showSystemApps: Boolean,
@@ -117,6 +120,7 @@ fun PageContent(
     when (section) {
         DeskSection.WORKSPACE -> WorkspacePage(apps, deviceSnapshot, linuxSnapshot, isDefaultHome, onSetDefaultHome, onOpenApp, onShowApps, modifier)
         DeskSection.APPLICATIONS -> ApplicationsPage(apps, allAppCount, loadingApps, appLoadError, compactGrid, onOpenApp, onRefreshApps, modifier)
+        DeskSection.WINDOWS -> WindowsPage(windowsSnapshot, modifier)
         DeskSection.LINUX -> LinuxPage(
             snapshot = linuxSnapshot,
             actionRunning = linuxActionRunning,
@@ -598,6 +602,150 @@ private fun LinuxPage(
             PrincipleLine("04", "Normal user by default", "Interactive sessions are opened with the configured Debian user, never the root shell.")
         }
     }
+}
+
+@Composable
+private fun WindowsPage(snapshot: WindowsCompatibilitySnapshot?, modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        PageHeading(
+            "THIRD APP ECOSYSTEM  /  WINDOWS",
+            "Windows applications",
+            "A compatibility environment for selected Windows software on ARM64 Android."
+        )
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(CarbonRaised).padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.size(58.dp).clip(RoundedCornerShape(18.dp)).background(PanelSoft), contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_computer),
+                    contentDescription = "Windows applications",
+                    tint = ElectricBlue,
+                    modifier = Modifier.size(30.dp)
+                )
+            }
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                Eyebrow("WINE  /  BOX64  /  GRAPHICS TRANSLATION")
+                Text("Runtime not installed", color = Porcelain, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "AURVYON has not yet bundled or enabled a Windows execution runtime. No .exe will be shown as launchable until the runtime and graphics path pass tests.",
+                    color = PorcelainMuted,
+                    fontSize = 10.sp,
+                    lineHeight = 15.sp,
+                    modifier = Modifier.padding(top = 5.dp)
+                )
+            }
+            StatusChip("NOT READY", Warning)
+        }
+
+        SectionLabel("DEVICE COMPATIBILITY CHECK")
+        if (snapshot == null) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Panel).padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Lime)
+                Text("  Reading Android graphics capabilities…", color = PorcelainMuted, fontSize = 11.sp)
+            }
+        } else {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(snapshot.runtimeLabel, color = Porcelain, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    StatusChip(
+                        when (snapshot.graphicsProfile) {
+                            WindowsGraphicsProfile.ADRENO_VULKAN_CANDIDATE -> "CANDIDATE"
+                            WindowsGraphicsProfile.NON_ADRENO_EXPERIMENTAL -> "EXPERIMENTAL"
+                            WindowsGraphicsProfile.LIMITED_GRAPHICS -> "LIMITED"
+                            WindowsGraphicsProfile.UNKNOWN -> "UNKNOWN"
+                        },
+                        if (snapshot.graphicsProfile == WindowsGraphicsProfile.ADRENO_VULKAN_CANDIDATE) Lime else Warning
+                    )
+                }
+                Text(snapshot.runtimeDetail, color = PorcelainMuted, fontSize = 10.sp, lineHeight = 15.sp)
+                DividerLine()
+                DiagnosticLine("Android release", snapshot.androidVersion)
+                DiagnosticLine("Primary ABI", snapshot.primaryAbi)
+                DiagnosticLine("ARM64 support", if (snapshot.isArm64) "Available" else "Unavailable")
+                DiagnosticLine("Vulkan API", snapshot.vulkanVersion ?: "Not reported")
+                DiagnosticLine("Vulkan hardware level", snapshot.vulkanHardwareLevel?.toString() ?: "Not reported")
+                DiagnosticLine("GL renderer", snapshot.glRenderer)
+                DiagnosticLine("GL vendor", snapshot.glVendor)
+            }
+        }
+
+        SectionLabel("COMPATIBILITY ROUTES")
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarbonRaised).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            CompatibilityRoute(
+                title = "Wine + Box64",
+                subtitle = "Primary route for selected x86-64 Windows desktop applications.",
+                status = "NOT INTEGRATED"
+            )
+            DividerLine()
+            CompatibilityRoute(
+                title = "Proton",
+                subtitle = "A separate game-focused Wine distribution. It is not a drop-in Android runtime.",
+                status = "NOT INTEGRATED"
+            )
+            DividerLine()
+            CompatibilityRoute(
+                title = "DXVK / VKD3D",
+                subtitle = "Graphics translation layers; support depends on Vulkan drivers, extensions and the individual application.",
+                status = "NOT TESTED"
+            )
+        }
+
+        SectionLabel("APPLICATION SUPPORT")
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            CompatibilityLine("2D / classic desktop apps", "NOT TESTED")
+            CompatibilityLine("x86-64 Windows software", "NOT TESTED")
+            CompatibilityLine("Direct3D 9 / 11", "NOT TESTED")
+            CompatibilityLine("Direct3D 12 / modern games", "NOT TESTED")
+            CompatibilityLine("Per-app profiles and save data", "NOT IMPLEMENTED")
+        }
+
+        Text(
+            "A detected Vulkan version is only a system capability signal. Driver extensions, memory, thermal behavior and actual application tests determine whether a Windows program works. AURVYON will not claim compatibility based on GPU name alone.",
+            color = Steel,
+            fontSize = 10.sp,
+            lineHeight = 15.sp
+        )
+    }
+}
+
+@Composable
+private fun CompatibilityRoute(title: String, subtitle: String, status: String) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Porcelain, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(subtitle, color = PorcelainMuted, fontSize = 10.sp, lineHeight = 14.sp, modifier = Modifier.padding(top = 3.dp))
+        }
+        StatusChip(status, Steel)
+    }
+}
+
+@Composable
+private fun CompatibilityLine(label: String, status: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = PorcelainMuted, fontSize = 10.sp)
+        Text(status, color = Steel, fontSize = 8.sp, fontFamily = AurvyonMono, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun DividerLine() {
+    androidx.compose.material3.HorizontalDivider(color = Steel.copy(alpha = 0.24f))
 }
 
 @Composable
