@@ -14,6 +14,10 @@ This file records decisions that should not silently change during implementatio
 | D-008 | Visual direction is original Neo-Constructivist Pop, not a clone or mixture of other OS identities. | Accepted |
 | D-009 | The Android host requires no device root and must not modify bootloader, kernel, recovery, or system partitions. | Mandatory |
 | D-010 | Windows apps/games, macOS apps, and iOS/iPadOS apps are later research and compatibility stages. | Planned |
+| D-011 | Device testing is APK-first: build installable APKs through GitHub Actions and distribute direct APK artifacts/releases; do not require repository ZIP downloads for normal testing. | Mandatory |
+| D-012 | The Android desktop shell is implemented as a native Kotlin + Jetpack Compose application. | Accepted |
+| D-013 | Android app discovery uses launcher-intent package visibility rather than requesting unrestricted package visibility. | Accepted |
+| D-014 | User-selected folder access is granted through Android's Storage Access Framework; a grant is not treated as a Linux mount. | Mandatory |
 
 ## Technical cautions
 
@@ -21,6 +25,9 @@ This file records decisions that should not silently change during implementatio
 - Android and Linux userspace processes ultimately rely on the Android kernel.
 - The Android host sandbox, app-private storage, explicit document grants, verification, and resource controls are essential.
 - Android multi-window behavior and Linux graphical acceleration vary by device and Android release.
-- Any technology choice that depends on ptrace, graphics APIs, or background execution must be tested on the actual target device before it becomes a hard dependency.
+- Any technology choice that depends on ptrace, graphics APIs, or background execution must be tested on the actual device before it becomes a hard dependency.
+- A user interface that describes a feature is not evidence that its runtime is implemented.
 
-| D-011 | Device testing is APK-first: build installable APKs through GitHub Actions and distribute direct APK artifacts/releases; do not require repository ZIP downloads for normal testing. | Mandatory |
+## Development signing
+
+Development APKs use the Gradle debug signing identity. CI caches that development keystore to make sequential test APKs update-compatible in normal runs. This is not a production signing arrangement. Production signing credentials must remain outside the repository and be managed as protected CI secrets.
