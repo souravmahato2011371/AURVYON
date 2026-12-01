@@ -31,6 +31,41 @@ class LinuxRuntimeCoordinator(context: Context) {
             )
         }
 
+    suspend fun installDesktopEnvironment(onOutput: (String) -> Unit): LinuxCommandResult =
+        withContext(Dispatchers.IO) {
+            host.prepare()
+            require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+            val script = """
+                set -e
+                export DEBIAN_FRONTEND=noninteractive
+                apt-get update
+                apt-get install -y --no-install-recommends \
+                    xfce4 \
+                    tigervnc-standalone-server \
+                    tigervnc-tools \
+                    dbus-daemon \
+                    dbus-x11 \
+                    xfce4-terminal \
+                    xfonts-base \
+                    novnc \
+                    websockify \
+                    xdg-utils \
+                    x11-xserver-utils
+                mkdir -p /usr/share/aurvyon
+                echo 'AURVYON_XFCE_VNC_V1' > /usr/share/aurvyon/desktop-environment
+                apt-get clean
+                rm -rf /var/lib/apt/lists/*
+            """.trimIndent()
+            runCommand(
+                listOf(
+                    "login", AurvyonProotHost.DISTRO_ALIAS,
+                    "--user", "root",
+                    "--", "/bin/bash", "-lc", script
+                ),
+                onOutput
+            )
+        }
+
     suspend fun createNormalUser(
         username: String,
         password: String,

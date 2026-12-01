@@ -69,6 +69,15 @@ object LinuxRuntimeManager {
         }
     }
 
+    fun isDesktopInstalled(appFilesDirectory: File): Boolean {
+        val prefix = File(appFilesDirectory, "linux/usr")
+        val rootfs = File(prefix, "var/lib/pr/containers/${AurvyonProotHost.DISTRO_ALIAS}/rootfs")
+        val legacy = File(prefix, "var/lib/pr/installed-rootfs/${AurvyonProotHost.DISTRO_ALIAS}")
+        val actualRootfs = if (rootfs.isDirectory) rootfs else legacy
+        val marker = File(actualRootfs, "usr/share/aurvyon/desktop-environment")
+        return marker.isFile && LinuxDesktopManager.isDesktopEnvironmentInstalled(actualRootfs)
+    }
+
     fun validateUsername(input: String): UsernameValidation {
         val username = input.trim()
         if (username.isEmpty()) return UsernameValidation(false, "Choose a Linux username.")
