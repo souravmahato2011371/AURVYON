@@ -80,6 +80,6 @@ class AurvyonProotHost(context: Context) : ProotHost {
 
     companion object {
         const val DISTRO_ALIAS = "aurvyon-debian13"
-        const val OCI_REFERENCE = "docker.io/library/debian:trixie"
+        const val OCI_REFERENCE = "docker.io/library/debian:trixie-20261123@sha256:5f7804931eafcc35b5b18ed000c1858c88a5773ff78e1316e6bb6d10d0615fa0"
     }
 }

@@ -1,42 +1,33 @@
 # Linux Runtime — Build and Trust Boundary
 
-## Root filesystem production
+## Debian image
 
-The Debian 13 ARM64 root filesystem is built in CI, not assembled on the Android device. The workflow uses Debian's debootstrap foreign-architecture path and QEMU user-mode emulation on an x86-64 builder.
+AURVYON installs the official Debian 13 Trixie ARM64 OCI image through the pinned Android-native PRoot engine. The current reference is pinned to the dated 2026-11-23 ARM64 manifest digest rather than the moving trixie tag.
 
-The workflow must verify all of the following before publishing:
-- Debian reports architecture `arm64`.
-- `/etc/os-release` identifies Debian 13.
-- `bash`, `apt-get`, and `useradd` exist.
-- `dpkg --audit` reports no package database errors.
-- The published archive has a SHA-256 manifest.
-
-The workflow is manual because a root filesystem is a large, relatively infrequent asset. It creates a prerelease asset, not an APK.
+The PRoot engine's OCI path verifies each downloaded layer against its advertised digest and uses guarded archive extraction. The installation remains inside AURVYON's private app storage.
 
 ## Android PRoot requirements
 
-A PRoot executable built for generic Linux ARM64 is not automatically compatible with Android. The runtime executable must target Android ARM64/Bionic, and any required loader must be packaged and located using an Android-supported executable path.
+The app uses the Android-specific PRoot engine, not a generic Linux ARM64 executable. The engine includes the Android native libraries, loader, Rust CLI and PTY bridge.
 
-The app must not enable Linux execution until:
-1. The PRoot binary and loader are present and their hashes match the app's pinned manifest.
-2. A smoke test runs through PRoot on the current Android device.
-3. The rootfs archive hash is verified before extraction.
-4. Extraction is confined to a fresh app-private staging directory.
-5. Interrupted installation can be discarded or resumed without damaging the last verified rootfs.
-6. The default interactive session is started with a non-root emulated UID/GID and verifies that identity before the user shell is shown.
+The engine was pinned as a Git submodule. Its upstream source and component licenses are listed in THIRD_PARTY_NOTICES.md.
 
 ## User and privilege model
 
-PRoot can emulate a root identity within its traced guest process tree, but that does not grant Android kernel privileges. First-run account provisioning may use PRoot's fake-root mode only for creating the guest account; all ordinary interactive sessions must use the configured unprivileged UID/GID. The app must never describe PRoot's emulated identity as Android root.
+PRoot can emulate a root identity within its traced guest process tree, but that does not grant Android kernel privileges. First-run account provisioning uses PRoot's fake-root mode only to create the guest account and set its password. Ordinary interactive sessions are opened through Debian su as the configured user.
+
+AURVYON verifies the expected username and requires a nonzero guest UID when the account is created and again before starting the terminal or graphical desktop. A failed identity check blocks the session.
+
+The app must never describe PRoot's emulated identity as Android root.
 
 ## Data boundaries
 
 - Store the rootfs and account configuration in AURVYON's private app storage.
 - Persist only user-selected Storage Access Framework grants.
 - Do not bind Android private application data into the guest.
-- Bind only explicitly approved runtime paths, and treat PRoot as userspace compatibility—not as a VM or a kernel security boundary.
-- Keep downloaded archives, extracted staging directories, and active rootfs separate until verification is complete.
+- Treat PRoot as userspace compatibility—not as a VM or a kernel security boundary.
+- Keep the downloaded image cache, active rootfs and session data inside the app's private storage.
 
-## Status
+## Validation status
 
-The rootfs production workflow is the next build-system component. The Android installer, verified extractor, Android-native PRoot binary/loader, first-run account provisioning, and real-device smoke test are still required before the Linux runtime can be marked installed.
+The APK and its unit-test workflow have passed for development builds. Debian installation, PRoot execution, network access, normal-user setup and terminal interaction still require a physical-device test.

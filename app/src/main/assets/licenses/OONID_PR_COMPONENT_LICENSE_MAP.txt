@@ -1,0 +1,15 @@
+OONID PR ENGINE — UPSTREAM LICENSE MAP
+
+Project: https://github.com/oonid/pr
+Pinned commit: 4ee28730225dddce0d942f84fbc2ad9431a68241
+
+Component license mapping from the upstream LICENSE:
+- src/proot/: GPL-2.0-or-later
+- src/pr-cli/: GPL-3.0-or-later
+- android/: MIT
+- src/proot-integration-test/: MIT
+- vendor/termlib/: Apache-2.0
+- vendor/musl/: MIT
+- vendor/bionic/: BSD (AOSP)
+
+The full upstream LICENSE file and full license texts are available at the pinned repository revision. See THIRD_PARTY_NOTICES.md for AURVYON's dependency attribution.

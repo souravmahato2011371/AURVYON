@@ -1,29 +1,45 @@
 # AURVYON Implementation Status
 
-## Android host foundation — first code drop
+## Implemented in source
 
-Implemented in source:
-- Native Kotlin Android application using Jetpack Compose.
-- Original Neo-Constructivist Pop palette, geometric brand mark, desktop sidebar, compact navigation, and responsive workspace.
-- Workspace, Applications, Linux System, Files, and Control surfaces.
-- Android launcher-visible package discovery through an explicit launcher-intent query.
-- Native Android application launch routing through PackageManager.
-- Device diagnostics for Android release/API, primary ABI, physical memory, and app-volume free space.
-- User-selected folder permission through Android's Storage Access Framework; the current build records the grant but does not mount it into Linux.
-- Linux runtime status boundary and Linux username format validation.
-- Unit tests for username validation.
-- GitHub Actions workflow intended to run unit tests, build a debug APK, and attach a direct .apk asset to a prerelease.
+### Android host and desktop shell
+- Native Kotlin / Jetpack Compose application.
+- Responsive desktop-first layout and Android Home-role registration.
+- Workspace, Applications, Linux System, Windows Apps, Files and Control screens.
+- Android launcher-visible app discovery and native app launching.
+- Device diagnostics and GPU/Vulkan probe.
+- Google Fonts (Space Grotesk, IBM Plex Mono), Material icon SVG assets, VectorDrawable versions and license files.
+- User-selected Storage Access Framework folder permissions.
 
-## Not implemented yet
+### Debian and Linux userspace
+- Android-specific PRoot engine pinned as a Git submodule.
+- Debian 13 ARM64 OCI image installation through the engine's digest-verifying OCI pull path.
+- App-private Linux prefix, rootfs and cache directories.
+- First-run Linux user creation and password setting via PTY input.
+- Guest identity check requiring the expected username and a nonzero UID.
+- Re-verification of guest identity before terminal and graphical sessions.
+- PTY-backed Linux command terminal.
+- Optional XFCE, TigerVNC, noVNC and websockify package installation.
+- Localhost-only graphical desktop bridge embedded in an Android WebView.
+- Localhost-only cleartext network policy for that WebView.
 
-- Debian 13 ARM64 root filesystem acquisition, signature/hash manifest, safe extraction, staging, recovery, and rollback.
-- PRoot binary and runtime execution.
-- Real Linux user creation, password handling, identity verification, and non-root session enforcement.
-- Linux terminal, package manager integration, Linux desktop entries, and Linux GUI rendering.
-- Unified Android/Linux app execution in a real display bridge.
-- Floating Mode and process continuity.
-- Windows, macOS, and iOS/iPadOS application compatibility layers.
+### Windows capability assessment
+- Android-reported Vulkan feature metadata and GL renderer/vendor probe.
+- Windows compatibility page distinguishes the Wine + Box64, Proton and DXVK/VKD3D paths.
+- The Windows runtime itself is not yet integrated.
 
-## Validation status
+## Not implemented or not yet verified
 
-A source commit is not a build result. The GitHub Actions workflow must complete successfully before this code drop is called build-verified. Installation, responsiveness, app discovery, and app launching still require a real-device test on the target tablet.
+- Debian installation, PRoot execution, account verification and the terminal have not yet been tested on the target tablet.
+- XFCE package installation, TigerVNC launch, noVNC WebView connection, keyboard/touch behavior, resize behavior and memory/performance have not yet been tested on the target tablet.
+- Linux desktop-entry discovery and native Linux app launch into separate AURVYON windows are not yet integrated; XFCE's own application menu is the current GUI environment.
+- Android-to-Linux Storage Access Framework folder bridge is not implemented.
+- Floating Mode and background/session service continuity are not implemented.
+- Wine, Box64, DXVK, VKD3D and Proton are not bundled or launchable from AURVYON.
+- Windows compatibility is diagnostics only; no Windows executable is marked supported.
+- macOS and iOS/iPadOS compatibility are research-only.
+- Play Store publication readiness (privacy/data safety, full QA, signing, accessibility, device testing and policy review) is not established.
+
+## Build validation
+
+A successful GitHub Actions run establishes that unit tests and APK assembly completed for that source revision. It does not prove device runtime behavior. The Debian install, account verification, terminal, VNC, WebView, touch/keyboard and graphics paths still require a physical-device test on the supported hardware.
