@@ -13,15 +13,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aurvyon.os.R
 import com.aurvyon.os.ui.theme.Carbon
 import com.aurvyon.os.ui.theme.ElectricBlue
 import com.aurvyon.os.ui.theme.Lime
@@ -31,12 +34,12 @@ import com.aurvyon.os.ui.theme.PorcelainMuted
 import com.aurvyon.os.ui.theme.SignalOrange
 import com.aurvyon.os.ui.theme.Steel
 
-enum class DeskSection(val title: String, val symbol: String) {
-    WORKSPACE("Workspace", "▦"),
-    APPLICATIONS("Applications", "◈"),
-    LINUX("Linux system", "⌘"),
-    FILES("Files", "▤"),
-    CONTROL("Control", "◫")
+enum class DeskSection(val title: String, val iconRes: Int) {
+    WORKSPACE("Workspace", R.drawable.ic_home),
+    APPLICATIONS("Applications", R.drawable.ic_applications),
+    LINUX("Linux system", R.drawable.ic_terminal),
+    FILES("Files", R.drawable.ic_files),
+    CONTROL("Control", R.drawable.ic_settings)
 }
 
 @Composable
@@ -77,7 +80,12 @@ private fun NavigationItem(section: DeskSection, selected: Boolean, onClick: () 
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(section.symbol, color = if (selected) Lime else SignalOrange, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        Icon(
+            painter = painterResource(section.iconRes),
+            contentDescription = section.title,
+            tint = if (selected) Lime else SignalOrange,
+            modifier = Modifier.size(19.dp)
+        )
         Text(section.title, color = if (selected) Porcelain else PorcelainMuted, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.padding(start = 12.dp))
     }
 }
@@ -95,7 +103,12 @@ fun BottomNavigation(selected: DeskSection, onSelect: (DeskSection) -> Unit) {
                     .clickable { onSelect(section) }.padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(section.symbol, color = if (selected == section) Lime else PorcelainMuted, fontSize = 17.sp)
+                Icon(
+                    painter = painterResource(section.iconRes),
+                    contentDescription = section.title,
+                    tint = if (selected == section) Lime else PorcelainMuted,
+                    modifier = Modifier.size(18.dp)
+                )
                 Text(section.title.substringBefore(" "), color = if (selected == section) Porcelain else Steel, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
         }

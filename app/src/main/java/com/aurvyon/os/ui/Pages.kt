@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -44,15 +45,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aurvyon.os.R
 import com.aurvyon.os.data.DeviceSnapshot
 import com.aurvyon.os.data.LaunchableApp
 import com.aurvyon.os.runtime.LinuxInstallStatus
 import com.aurvyon.os.runtime.LinuxRuntimeSnapshot
+import com.aurvyon.os.ui.theme.AurvyonMono
 import com.aurvyon.os.ui.theme.Carbon
 import com.aurvyon.os.ui.theme.CarbonRaised
 import com.aurvyon.os.ui.theme.ElectricBlue
@@ -272,7 +276,12 @@ private fun LinuxPage(snapshot: LinuxRuntimeSnapshot, modifier: Modifier = Modif
         PageHeading("SECOND APP ECOSYSTEM  /  LINUX", "Linux system", "Debian 13 ARM64, hosted beside Android.")
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(CarbonRaised).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(58.dp).clip(RoundedCornerShape(18.dp)).background(PanelSoft), contentAlignment = Alignment.Center) {
-                Text("⌘", color = Lavender, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Icon(
+                    painter = painterResource(R.drawable.ic_terminal),
+                    contentDescription = "Linux terminal",
+                    tint = Lavender,
+                    modifier = Modifier.size(28.dp)
+                )
             }
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Eyebrow("DEBIAN 13  /  ARM64")
@@ -378,18 +387,18 @@ private fun PageHeading(eyebrow: String, title: String, subtitle: String) {
 
 @Composable
 private fun Eyebrow(text: String) {
-    Text(text, color = Steel, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+    Text(text, color = Steel, fontSize = 9.sp, fontWeight = FontWeight.Bold, fontFamily = AurvyonMono, letterSpacing = 1.1.sp)
 }
 
 @Composable
 private fun SectionLabel(text: String) {
-    Text(text, color = Steel, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+    Text(text, color = Steel, fontSize = 9.sp, fontWeight = FontWeight.Bold, fontFamily = AurvyonMono, letterSpacing = 1.1.sp)
 }
 
 @Composable
 private fun StatusChip(text: String, color: Color) {
     Surface(color = color.copy(alpha = 0.14f), shape = RoundedCornerShape(7.dp)) {
-        Text(text, color = color, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 0.8.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp))
+        Text(text, color = color, fontSize = 8.sp, fontWeight = FontWeight.Black, fontFamily = AurvyonMono, letterSpacing = 0.6.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp))
     }
 }
 
@@ -397,7 +406,7 @@ private fun StatusChip(text: String, color: Color) {
 private fun MetricCard(modifier: Modifier, label: String, value: String, note: String, accent: Color) {
     Column(modifier.clip(RoundedCornerShape(17.dp)).background(CarbonRaised).padding(13.dp)) {
         Box(Modifier.size(6.dp).clip(CircleShape).background(accent))
-        Text(label, color = Steel, fontSize = 8.sp, letterSpacing = 0.9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
+        Text(label, color = Steel, fontSize = 8.sp, letterSpacing = 0.5.sp, fontWeight = FontWeight.Bold, fontFamily = AurvyonMono, modifier = Modifier.padding(top = 10.dp))
         Text(value, color = Porcelain, fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 3.dp))
         Text(note, color = PorcelainMuted, fontSize = 9.sp, modifier = Modifier.padding(top = 3.dp))
     }
