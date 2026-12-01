@@ -1,7 +1,11 @@
 package com.aurvyon.os.ui
 
+import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -47,6 +51,12 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun AurvyonApp() {
     val context = LocalContext.current
+    var isDefaultHome by remember { mutableStateOf(isAurvyonHome(context)) }
+    val homeRoleLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        isDefaultHome = isAurvyonHome(context)
+    }
     var selectedSection by rememberSaveable { mutableStateOf(DeskSection.WORKSPACE) }
     var launchableApps by remember { mutableStateOf<List<LaunchableApp>>(emptyList()) }
     var loadingApps by remember { mutableStateOf(true) }
@@ -59,6 +69,29 @@ fun AurvyonApp() {
     val linuxSnapshot = remember { LinuxRuntimeManager.inspect(context.filesDir) }
     var sharedFolderUri by remember {
         mutableStateOf(context.getSharedPreferences("aurvyon_preferences", 0).getString("shared_folder_uri", null))
+    }
+
+    fun requestHomeRole() {
+        try {
+            val roleManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                context.getSystemService(RoleManager::class.java)
+            } else {
+                null
+            }
+            val requestIntent = if (
+                roleManager != null &&
+                roleManager.isRoleAvailable(RoleManager.ROLE_HOME)
+            ) {
+                roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME)
+            } else {
+                Intent("android.settings.HOME_SETTINGS")
+            }
+            homeRoleLauncher.launch(requestIntent)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(context, "Open Android Settings and choose AURVYON in Default apps → Home app.", Toast.LENGTH_LONG).show()
+        } catch (_: SecurityException) {
+            Toast.makeText(context, "Android did not allow the Home app selection request.", Toast.LENGTH_SHORT).show()
+        }
     }
 
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -132,6 +165,8 @@ fun AurvyonApp() {
                         sharedFolderUri = sharedFolderUri,
                         compactGrid = compactGrid,
                         showSystemApps = showSystemApps,
+                        isDefaultHome = isDefaultHome,
+                        onSetDefaultHome = ::requestHomeRole,
                         onOpenApp = ::openAndroidApp,
                         onRefreshApps = { refreshCounter++ },
                         onShowApps = { selectedSection = DeskSection.APPLICATIONS },
@@ -156,6 +191,8 @@ fun AurvyonApp() {
                     sharedFolderUri = sharedFolderUri,
                     compactGrid = compactGrid,
                     showSystemApps = showSystemApps,
+                    isDefaultHome = isDefaultHome,
+                    onSetDefaultHome = ::requestHomeRole,
                     onOpenApp = ::openAndroidApp,
                     onRefreshApps = { refreshCounter++ },
                     onShowApps = { selectedSection = DeskSection.APPLICATIONS },
@@ -186,5 +223,21 @@ private fun TopBar(deviceSnapshot: DeviceSnapshot, compact: Boolean = false) {
             Text("●  ANDROID HOST", color = com.aurvyon.os.ui.theme.Lime, fontSize = 9.sp, letterSpacing = 0.6.sp)
             Text(time, color = Porcelain, fontSize = 11.sp)
         }
+    }
+}
+
+
+private fun isAurvyonHome(context: Context): Boolean {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val roleManager = context.getSystemService(RoleManager::class.java) ?: return false
+        roleManager.isRoleAvailable(RoleManager.ROLE_HOME) &&
+            roleManager.isRoleHeld(RoleManager.ROLE_HOME)
+    } else {
+        val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val resolved = context.packageManager.resolveActivity(
+            homeIntent,
+            PackageManager.MATCH_DEFAULT_ONLY
+        )
+        resolved?.activityInfo?.packageName == context.packageName
     }
 }

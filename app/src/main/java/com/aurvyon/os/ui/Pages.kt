@@ -78,6 +78,8 @@ fun PageContent(
     sharedFolderUri: String?,
     compactGrid: Boolean,
     showSystemApps: Boolean,
+    isDefaultHome: Boolean,
+    onSetDefaultHome: () -> Unit,
     onOpenApp: (LaunchableApp) -> Unit,
     onRefreshApps: () -> Unit,
     onShowApps: () -> Unit,
@@ -87,7 +89,7 @@ fun PageContent(
     modifier: Modifier = Modifier
 ) {
     when (section) {
-        DeskSection.WORKSPACE -> WorkspacePage(apps, deviceSnapshot, linuxSnapshot, onOpenApp, onShowApps, modifier)
+        DeskSection.WORKSPACE -> WorkspacePage(apps, deviceSnapshot, linuxSnapshot, isDefaultHome, onSetDefaultHome, onOpenApp, onShowApps, modifier)
         DeskSection.APPLICATIONS -> ApplicationsPage(apps, allAppCount, loadingApps, appLoadError, compactGrid, onOpenApp, onRefreshApps, modifier)
         DeskSection.LINUX -> LinuxPage(linuxSnapshot, modifier)
         DeskSection.FILES -> FilesPage(deviceSnapshot, sharedFolderUri, onPickFolder, modifier)
@@ -100,6 +102,8 @@ private fun WorkspacePage(
     apps: List<LaunchableApp>,
     device: DeviceSnapshot,
     linux: LinuxRuntimeSnapshot,
+    isDefaultHome: Boolean,
+    onSetDefaultHome: () -> Unit,
     onOpenApp: (LaunchableApp) -> Unit,
     onShowApps: () -> Unit,
     modifier: Modifier = Modifier
@@ -116,6 +120,41 @@ private fun WorkspacePage(
             }
         }
         HeroPanel()
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(19.dp)).background(CarbonRaised).padding(15.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(Modifier.weight(1f)) {
+                Eyebrow(if (isDefaultHome) "DESKTOP INTEGRATION  /  ACTIVE" else "DESKTOP INTEGRATION")
+                Text(
+                    if (isDefaultHome) "AURVYON is your Home" else "Make AURVYON your Home",
+                    color = Porcelain,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+                Text(
+                    if (isDefaultHome) "Your desktop opens when you press the Home button."
+                    else "Choose AURVYON in Android's system Home app confirmation.",
+                    color = PorcelainMuted,
+                    fontSize = 10.sp,
+                    lineHeight = 14.sp,
+                    modifier = Modifier.padding(top = 3.dp)
+                )
+            }
+            if (isDefaultHome) {
+                StatusChip("ACTIVE", Lime)
+            } else {
+                Button(
+                    onClick = onSetDefaultHome,
+                    colors = ButtonDefaults.buttonColors(containerColor = SignalOrange, contentColor = Carbon),
+                    shape = RoundedCornerShape(11.dp)
+                ) {
+                    Text("Set as Home", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             MetricCard(Modifier.weight(1f), "ANDROID APPS", apps.size.toString(), "Ready to launch", SignalOrange)
             MetricCard(Modifier.weight(1f), "LINUX SYSTEM", if (linux.status == LinuxInstallStatus.NOT_INSTALLED) "PENDING" else "CHECK", "Debian 13 ARM64", ElectricBlue)
