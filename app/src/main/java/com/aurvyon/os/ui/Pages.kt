@@ -27,8 +27,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -47,6 +49,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -84,6 +87,25 @@ fun PageContent(
     showSystemApps: Boolean,
     isDefaultHome: Boolean,
     onSetDefaultHome: () -> Unit,
+    linuxActionRunning: Boolean,
+    linuxActionLogs: String,
+    linuxActionError: String?,
+    linuxUsername: String,
+    linuxPassword: String,
+    linuxPasswordConfirm: String,
+    linuxAccountReady: Boolean,
+    linuxSessionActive: Boolean,
+    linuxTerminalOutput: String,
+    linuxTerminalCommand: String,
+    onInstallLinux: () -> Unit,
+    onCreateLinuxAccount: () -> Unit,
+    onLinuxUsernameChange: (String) -> Unit,
+    onLinuxPasswordChange: (String) -> Unit,
+    onLinuxPasswordConfirmChange: (String) -> Unit,
+    onOpenLinuxTerminal: () -> Unit,
+    onCloseLinuxTerminal: () -> Unit,
+    onLinuxTerminalCommandChange: (String) -> Unit,
+    onSendLinuxTerminalCommand: () -> Unit,
     onOpenApp: (LaunchableApp) -> Unit,
     onRefreshApps: () -> Unit,
     onShowApps: () -> Unit,
@@ -95,7 +117,29 @@ fun PageContent(
     when (section) {
         DeskSection.WORKSPACE -> WorkspacePage(apps, deviceSnapshot, linuxSnapshot, isDefaultHome, onSetDefaultHome, onOpenApp, onShowApps, modifier)
         DeskSection.APPLICATIONS -> ApplicationsPage(apps, allAppCount, loadingApps, appLoadError, compactGrid, onOpenApp, onRefreshApps, modifier)
-        DeskSection.LINUX -> LinuxPage(linuxSnapshot, modifier)
+        DeskSection.LINUX -> LinuxPage(
+            snapshot = linuxSnapshot,
+            actionRunning = linuxActionRunning,
+            actionLogs = linuxActionLogs,
+            actionError = linuxActionError,
+            username = linuxUsername,
+            password = linuxPassword,
+            passwordConfirm = linuxPasswordConfirm,
+            accountReady = linuxAccountReady,
+            sessionActive = linuxSessionActive,
+            terminalOutput = linuxTerminalOutput,
+            terminalCommand = linuxTerminalCommand,
+            onInstall = onInstallLinux,
+            onCreateAccount = onCreateLinuxAccount,
+            onUsernameChange = onLinuxUsernameChange,
+            onPasswordChange = onLinuxPasswordChange,
+            onPasswordConfirmChange = onLinuxPasswordConfirmChange,
+            onOpenTerminal = onOpenLinuxTerminal,
+            onCloseTerminal = onCloseLinuxTerminal,
+            onTerminalCommandChange = onLinuxTerminalCommandChange,
+            onSendTerminalCommand = onSendLinuxTerminalCommand,
+            modifier = modifier
+        )
         DeskSection.FILES -> FilesPage(deviceSnapshot, sharedFolderUri, onPickFolder, modifier)
         DeskSection.CONTROL -> ControlPage(deviceSnapshot, allAppCount, compactGrid, showSystemApps, onCompactGridChange, onShowSystemAppsChange, onRefreshApps, modifier)
     }
@@ -271,11 +315,50 @@ private fun ApplicationsPage(
 }
 
 @Composable
-private fun LinuxPage(snapshot: LinuxRuntimeSnapshot, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        PageHeading("SECOND APP ECOSYSTEM  /  LINUX", "Linux system", "Debian 13 ARM64, hosted beside Android.")
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(CarbonRaised).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(58.dp).clip(RoundedCornerShape(18.dp)).background(PanelSoft), contentAlignment = Alignment.Center) {
+private fun LinuxPage(
+    snapshot: LinuxRuntimeSnapshot,
+    actionRunning: Boolean,
+    actionLogs: String,
+    actionError: String?,
+    username: String,
+    password: String,
+    passwordConfirm: String,
+    accountReady: Boolean,
+    sessionActive: Boolean,
+    terminalOutput: String,
+    terminalCommand: String,
+    onInstall: () -> Unit,
+    onCreateAccount: () -> Unit,
+    onUsernameChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onPasswordConfirmChange: (String) -> Unit,
+    onOpenTerminal: () -> Unit,
+    onCloseTerminal: () -> Unit,
+    onTerminalCommandChange: (String) -> Unit,
+    onSendTerminalCommand: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val ready = snapshot.status == LinuxInstallStatus.READY && accountReady
+    val rootfsReady = snapshot.status == LinuxInstallStatus.ROOTFS_READY
+
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        PageHeading(
+            "SECOND APP ECOSYSTEM  /  DEBIAN 13 ARM64",
+            "Linux system",
+            "A real Debian userspace beside Android, running through the Android-native PRoot engine."
+        )
+
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(CarbonRaised).padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(58.dp).clip(RoundedCornerShape(18.dp)).background(PanelSoft),
+                contentAlignment = Alignment.Center
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_terminal),
                     contentDescription = "Linux terminal",
@@ -288,26 +371,232 @@ private fun LinuxPage(snapshot: LinuxRuntimeSnapshot, modifier: Modifier = Modif
                 Text(snapshot.title, color = Porcelain, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text(snapshot.detail, color = PorcelainMuted, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
             }
-            StatusChip(if (snapshot.status == LinuxInstallStatus.NOT_INSTALLED) "NOT INSTALLED" else "INCOMPLETE", Warning)
+            StatusChip(
+                when (snapshot.status) {
+                    LinuxInstallStatus.NOT_INSTALLED -> "NOT INSTALLED"
+                    LinuxInstallStatus.ROOTFS_READY -> "ACCOUNT NEEDED"
+                    LinuxInstallStatus.READY -> "READY"
+                    LinuxInstallStatus.INCOMPLETE -> "CHECK REQUIRED"
+                },
+                when (snapshot.status) {
+                    LinuxInstallStatus.READY -> Lime
+                    LinuxInstallStatus.ROOTFS_READY -> Warning
+                    else -> Warning
+                }
+            )
         }
-        SectionLabel("INSTALLATION ROADMAP")
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(17.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
-            RuntimeStep("01", "Verify Debian root filesystem", "Signed manifest, archive paths and hashes")
-            RuntimeStep("02", "Create your Linux account", "A normal user and home directory; root is not the default session")
-            RuntimeStep("03", "Start PRoot userspace", "Capability checks and a user-space process supervisor")
-            RuntimeStep("04", "Connect Linux applications", "Display backend and unified app launcher")
-        }
-        SectionLabel("DEFAULT SESSION POLICY")
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Panel).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Lime), contentAlignment = Alignment.Center) {
-                Text("✓", color = Carbon, fontSize = 19.sp, fontWeight = FontWeight.Black)
+
+        when {
+            snapshot.status == LinuxInstallStatus.NOT_INSTALLED ||
+                snapshot.status == LinuxInstallStatus.INCOMPLETE -> {
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    SectionLabel(if (snapshot.status == LinuxInstallStatus.NOT_INSTALLED) "FIRST-RUN INSTALLATION" else "INSTALLATION RECOVERY")
+                    Text(
+                        if (snapshot.status == LinuxInstallStatus.NOT_INSTALLED) "Install Debian 13" else "Review Linux installation",
+                        color = Porcelain,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        if (snapshot.status == LinuxInstallStatus.NOT_INSTALLED)
+                            "AURVYON will download the ARM64 Debian image, verify OCI layer digests, and install it into private app storage. A network connection is required."
+                        else
+                            "AURVYON found incomplete or unverified Linux files. This build will not start them. Remove the incomplete data before trying a fresh installation.",
+                        color = PorcelainMuted,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp
+                    )
+                    Button(
+                        onClick = onInstall,
+                        enabled = !actionRunning && snapshot.status == LinuxInstallStatus.NOT_INSTALLED,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(13.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = SignalOrange, contentColor = Carbon)
+                    ) {
+                        if (actionRunning) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = Carbon
+                            )
+                            Text("  Installing Debian…", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        } else {
+                            Text("Install Debian 13 ARM64", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
             }
-            Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text("A named, unprivileged user", color = Porcelain, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text("First-run setup must create the account. The normal session will refuse to start as root.", color = PorcelainMuted, fontSize = 10.sp, lineHeight = 15.sp, modifier = Modifier.padding(top = 4.dp))
+
+            rootfsReady && !ready -> {
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    SectionLabel("CREATE YOUR LINUX ACCOUNT")
+                    Text("Choose your Linux identity", color = Porcelain, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        "This creates a normal Debian user. AURVYON verifies the actual guest UID and username before enabling the interactive session.",
+                        color = PorcelainMuted,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp
+                    )
+                    OutlinedTextField(
+                        value = username,
+                        onValueChange = onUsernameChange,
+                        label = { Text("Linux username") },
+                        singleLine = true,
+                        enabled = !actionRunning,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = onPasswordChange,
+                        label = { Text("Linux password") },
+                        singleLine = true,
+                        enabled = !actionRunning,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = passwordConfirm,
+                        onValueChange = onPasswordConfirmChange,
+                        label = { Text("Confirm password") },
+                        singleLine = true,
+                        enabled = !actionRunning,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Button(
+                        onClick = onCreateAccount,
+                        enabled = !actionRunning && username.isNotBlank() && password.isNotEmpty() && passwordConfirm.isNotEmpty(),
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(13.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Carbon)
+                    ) {
+                        if (actionRunning) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Carbon)
+                            Text("  Verifying account…", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        } else {
+                            Text("Create and verify account", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            ready -> {
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    SectionLabel("NORMAL USER SESSION")
+                    Text("Linux is ready", color = Porcelain, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Configured account: ${snapshot.username ?: username}. The first-run account flow verified the guest identity. AURVYON opens the shell through su as this user.",
+                        color = PorcelainMuted,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp
+                    )
+                    if (!sessionActive) {
+                        Button(
+                            onClick = onOpenTerminal,
+                            enabled = !actionRunning,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(13.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = SignalOrange, contentColor = Carbon)
+                        ) {
+                            Text(if (actionRunning) "Starting Linux…" else "Open Linux terminal", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    } else {
+                        StatusChip("SESSION RUNNING", Lime)
+                    }
+                }
             }
         }
-        Text("This screen is the runtime control surface, not proof that Linux is installed. The installer and PRoot backend are still under development.", color = Steel, fontSize = 10.sp, lineHeight = 15.sp)
+
+        if (actionRunning || actionLogs.isNotBlank()) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CarbonRaised).padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    SectionLabel("INSTALLER OUTPUT")
+                    if (actionRunning) {
+                        CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = Lime)
+                    }
+                }
+                Text(
+                    actionLogs.takeLast(7000).ifBlank { "Preparing Linux runtime…" },
+                    color = PorcelainMuted,
+                    fontFamily = AurvyonMono,
+                    fontSize = 9.sp,
+                    lineHeight = 13.sp
+                )
+            }
+        }
+
+        if (actionError != null) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Warning.copy(alpha = 0.10f)).padding(14.dp)
+            ) {
+                Text("SETUP NEEDS ATTENTION", color = Warning, fontSize = 9.sp, fontWeight = FontWeight.Black, fontFamily = AurvyonMono)
+                Text(actionError, color = Porcelain, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+            }
+        }
+
+        if (sessionActive) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarbonRaised).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column {
+                        Eyebrow("DEBIAN 13  /  ${snapshot.username ?: username}")
+                        Text("Terminal", color = Porcelain, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(onClick = onCloseTerminal, shape = RoundedCornerShape(10.dp)) {
+                        Text("Close", fontSize = 10.sp)
+                    }
+                }
+                Text(
+                    terminalOutput.takeLast(12000).ifBlank { "Connecting to Debian…" },
+                    color = Porcelain,
+                    fontFamily = AurvyonMono,
+                    fontSize = 10.sp,
+                    lineHeight = 14.sp,
+                    modifier = Modifier.fillMaxWidth().height(250.dp).verticalScroll(rememberScrollState())
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = terminalCommand,
+                        onValueChange = onTerminalCommandChange,
+                        singleLine = true,
+                        label = { Text("Command") },
+                        modifier = Modifier.weight(1f)
+                    )
+                    Button(
+                        onClick = onSendTerminalCommand,
+                        enabled = terminalCommand.isNotBlank(),
+                        colors = ButtonDefaults.buttonColors(containerColor = ElectricBlue, contentColor = Porcelain)
+                    ) {
+                        Text("Send", fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+
+        SectionLabel("RUNTIME BOUNDARIES")
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Panel).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            PrincipleLine("01", "Android remains the host", "Debian userspace shares the Android kernel; it is not a virtual machine.")
+            PrincipleLine("02", "Rootless execution", "PRoot emulates guest filesystem and identity behavior without Android root.")
+            PrincipleLine("03", "Private root filesystem", "Linux data stays inside AURVYON app storage.")
+            PrincipleLine("04", "Normal user by default", "Interactive sessions are opened with the configured Debian user, never the root shell.")
+        }
     }
 }
 
