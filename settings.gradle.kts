@@ -6,4 +6,7 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "AURVYON"
+
 include(":app")
+include(":proot-engine")
+project(":proot-engine").projectDir = file("third_party/oonid-pr/android/proot-engine")
