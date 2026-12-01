@@ -1,0 +1,149 @@
+name: AURVYON Debian 13 ARM64 Rootfs
+
+on:
+  workflow_dispatch:
+    inputs:
+      rootfs_version:
+        description: "Root filesystem release version"
+        required: true
+        default: "v1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aurvyon-debian-rootfs
+  cancel-in-progress: false
+
+jobs:
+  build-rootfs:
+    name: Cross-bootstrap and verify Debian ARM64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install cross-bootstrap tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            debootstrap \
+            qemu-user-static \
+            binfmt-support \
+            arch-test \
+            ca-certificates \
+            gzip \
+            tar \
+            coreutils
+
+      - name: Enable ARM64 user-mode emulation
+        run: |
+          sudo update-binfmts --enable qemu-aarch64 || true
+          arch-test arm64
+          update-binfmts --display qemu-aarch64
+
+      - name: First-stage Debian 13 ARM64 bootstrap
+        run: |
+          set -euo pipefail
+          sudo debootstrap \
+            --arch=arm64 \
+            --foreign \
+            --variant=minbase \
+            --include=apt,apt-utils,bash,ca-certificates,coreutils,dbus-user-session,dbus-x11,dash,findutils,file,gzip,iproute2,iputils-ping,less,locales,nano,passwd,procps,psmisc,sudo,tar,tzdata,util-linux,vim-tiny,xdg-utils,xz-utils,zstd \
+            trixie \
+            "$RUNNER_TEMP/aurvyon-rootfs" \
+            https://deb.debian.org/debian
+
+      - name: Run ARM64 second-stage bootstrap
+        run: |
+          set -euo pipefail
+          ROOTFS="$RUNNER_TEMP/aurvyon-rootfs"
+          sudo install -D -m 0755 /usr/bin/qemu-aarch64-static "$ROOTFS/usr/bin/qemu-aarch64-static"
+          sudo chroot "$ROOTFS" /debootstrap/debootstrap --second-stage
+
+      - name: Configure Debian base and AURVYON metadata
+        run: |
+          set -euo pipefail
+          ROOTFS="$RUNNER_TEMP/aurvyon-rootfs"
+
+          sudo tee "$ROOTFS/etc/apt/sources.list" >/dev/null <<'EOF'
+          deb https://deb.debian.org/debian trixie main
+          deb https://deb.debian.org/debian trixie-updates main
+          deb https://security.debian.org/debian-security trixie-security main
+          EOF
+
+          sudo rm -f "$ROOTFS/etc/apt/sources.list.d/debian.sources"
+          sudo mkdir -p "$ROOTFS/usr/share/aurvyon" "$ROOTFS/dev" "$ROOTFS/proc" "$ROOTFS/sys" "$ROOTFS/run" "$ROOTFS/tmp"
+          sudo chmod 1777 "$ROOTFS/tmp"
+          printf '%s\n' 'AURVYON_DEBIAN13_ARM64_ROOTFS_V1' | sudo tee "$ROOTFS/usr/share/aurvyon/rootfs-version" >/dev/null
+          sudo tee "$ROOTFS/etc/hostname" >/dev/null <<'EOF'
+          aurvyon
+          EOF
+          sudo tee "$ROOTFS/etc/hosts" >/dev/null <<'EOF'
+          127.0.0.1 localhost
+          127.0.1.1 aurvyon
+          ::1 localhost ip6-localhost ip6-loopback
+          EOF
+
+          sudo chroot "$ROOTFS" /bin/bash -lc 'locale-gen en_US.UTF-8 || true; passwd -l root || true; apt-get clean; rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*'
+          sudo rm -f "$ROOTFS/usr/bin/qemu-aarch64-static"
+          sudo rm -rf "$ROOTFS/debootstrap"
+
+      - name: Verify architecture, release and required tools
+        run: |
+          set -euo pipefail
+          ROOTFS="$RUNNER_TEMP/aurvyon-rootfs"
+          test "$(sudo chroot "$ROOTFS" dpkg --print-architecture)" = "arm64"
+          grep -q '^VERSION_ID="13"' "$ROOTFS/etc/os-release"
+          test -x "$ROOTFS/bin/bash"
+          test -x "$ROOTFS/usr/bin/apt-get"
+          test -x "$ROOTFS/usr/sbin/useradd"
+          test -s "$ROOTFS/usr/share/aurvyon/rootfs-version"
+          sudo chroot "$ROOTFS" dpkg --audit
+
+      - name: Package deterministic root filesystem archive
+        id: package
+        run: |
+          set -euo pipefail
+          ROOTFS="$RUNNER_TEMP/aurvyon-rootfs"
+          mkdir -p dist
+          tar \
+            --numeric-owner \
+            --sort=name \
+            --mtime='UTC 2026-12-01' \
+            --owner=0 \
+            --group=0 \
+            --exclude='./dev/*' \
+            --exclude='./proc/*' \
+            --exclude='./sys/*' \
+            --exclude='./run/*' \
+            -cf - -C "$ROOTFS" . | gzip -n -9 > dist/aurvyon-debian13-arm64-rootfs.tar.gz
+          sha256sum dist/aurvyon-debian13-arm64-rootfs.tar.gz > dist/SHA256SUMS
+          cat > dist/rootfs-manifest.json <<EOF
+          {
+            "product": "AURVYON",
+            "component": "Debian root filesystem",
+            "release": "Debian 13 Trixie",
+            "architecture": "arm64",
+            "format": "tar.gz",
+            "archive": "aurvyon-debian13-arm64-rootfs.tar.gz",
+            "sha256": "$(cut -d ' ' -f 1 dist/aurvyon-debian13-arm64-rootfs.tar.gz.sha256 2>/dev/null || sha256sum dist/aurvyon-debian13-arm64-rootfs.tar.gz | cut -d ' ' -f 1)",
+            "rootfs_marker": "/usr/share/aurvyon/rootfs-version"
+          }
+          EOF
+          cat dist/SHA256SUMS
+
+      - name: Publish verified rootfs release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: linux-rootfs-${{ inputs.rootfs_version }}
+          name: AURVYON Debian 13 ARM64 Rootfs ${{ inputs.rootfs_version }}
+          prerelease: true
+          generate_release_notes: false
+          files: |
+            dist/aurvyon-debian13-arm64-rootfs.tar.gz
+            dist/SHA256SUMS
+            dist/rootfs-manifest.json
+          fail_on_unmatched_files: true
