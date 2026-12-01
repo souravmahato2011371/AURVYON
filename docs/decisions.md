@@ -22,3 +22,5 @@ This file records decisions that should not silently change during implementatio
 - The Android host sandbox, app-private storage, explicit document grants, verification, and resource controls are essential.
 - Android multi-window behavior and Linux graphical acceleration vary by device and Android release.
 - Any technology choice that depends on ptrace, graphics APIs, or background execution must be tested on the actual target device before it becomes a hard dependency.
+
+| D-011 | Device testing is APK-first: build installable APKs through GitHub Actions and distribute direct APK artifacts/releases; do not require repository ZIP downloads for normal testing. | Mandatory |
