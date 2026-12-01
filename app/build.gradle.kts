@@ -4,7 +4,7 @@ plugins {
 }
 android {
     namespace = "com.aurvyon.os"
-    compileSdk = 36
+    compileSdk = 37
     defaultConfig {
         applicationId = "com.aurvyon.os"
         minSdk = 26
