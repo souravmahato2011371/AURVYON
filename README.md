@@ -53,3 +53,7 @@ This repository is at the project-foundation stage. A design or plan is not a wo
 ## Safety and limitations
 
 PRoot is a userspace compatibility mechanism, not a security boundary equivalent to a virtual machine or kernel container. Android's shared kernel remains underneath the Linux userspace. AURVYON must use Android sandboxing, app-private storage, explicit file grants, conservative resource limits, and careful input validation; it must not claim complete isolation from the host kernel.
+
+## APK-first testing workflow
+
+Normal device testing uses installable Android APKs built by GitHub Actions. The intended loop is: commit source -> build APK -> publish an APK artifact or release -> install directly on the Android device -> report test results. Repository ZIP downloads are not part of the normal testing workflow. Early development builds may use the automatically signed debug APK; release builds will use a protected signing setup when appropriate. Never commit signing keys or passwords to the repository.
