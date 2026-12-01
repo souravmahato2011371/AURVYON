@@ -32,6 +32,8 @@ class LinuxDesktopManager(
         require(validation.isValid) { validation.message }
         host.prepare()
         require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val identity = LinuxRuntimeCoordinator(appContext).verifyNormalUserIdentity(username)
+        require(identity.uid != 0) { "Refusing to start the Linux desktop as root." }
         require(isDesktopEnvironmentInstalled(host.rootfsDirectory)) {
             "Install the Linux graphical desktop packages before opening XFCE."
         }

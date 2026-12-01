@@ -152,10 +152,46 @@ class LinuxRuntimeCoordinator(context: Context) {
         LinuxCommandResult(0, result.output + "\nVerified guest identity: $username (UID $numericUid).")
     }
 
+    fun verifyNormalUserIdentity(username: String): LinuxIdentityVerification {
+        val validation = LinuxRuntimeManager.validateUsername(username)
+        require(validation.isValid) { validation.message }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+
+        val result = runCommand(
+            listOf(
+                "login", AurvyonProotHost.DISTRO_ALIAS,
+                "--user", "root",
+                "--", "/bin/su", "-l", username,
+                "-c", "id -u; id -un"
+            ),
+            onOutput = {}
+        )
+        if (!result.succeeded) {
+            throw IllegalStateException(
+                result.output.takeLast(1000).ifBlank { "Could not verify the Linux account." }
+            )
+        }
+
+        val cleanLines = result.output.lineSequence()
+            .map { it.trim().replace("\u001B\\[[;\\d]*m".toRegex(), "") }
+            .filter { it.isNotEmpty() }
+            .toList()
+        val uid = cleanLines.firstNotNullOfOrNull { it.toIntOrNull() }
+        val reportedUsername = cleanLines.firstOrNull { it == username }
+        if (uid == null || uid == 0 || reportedUsername == null) {
+            throw IllegalStateException(
+                "The Linux account did not verify as a non-root user. Interactive session is disabled."
+            )
+        }
+        return LinuxIdentityVerification(username = reportedUsername, uid = uid)
+    }
+
     fun startNormalUserSession(username: String): ProotLauncher.Session? {
         val validation = LinuxRuntimeManager.validateUsername(username)
         require(validation.isValid) { validation.message }
-        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val identity = verifyNormalUserIdentity(username)
+        require(identity.uid != 0) { "Refusing to start a root Linux session." }
         host.prepare()
         return launcher.runCommand(
             listOf(
@@ -222,3 +258,8 @@ class LinuxRuntimeCoordinator(context: Context) {
         return LinuxCommandResult(session.exitCode ?: 124, output.toString())
     }
 }
+
+data class LinuxIdentityVerification(
+    val username: String,
+    val uid: Int
+)
