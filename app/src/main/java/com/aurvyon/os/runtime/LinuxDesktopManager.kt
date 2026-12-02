@@ -2,6 +2,9 @@ package com.aurvyon.os.runtime
 
 import android.content.Context
 import android.net.Uri
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
 import id.or.oo.pr.engine.ProotLauncher
 import java.io.File
 import java.net.InetAddress
@@ -9,7 +12,12 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.nio.charset.StandardCharsets
+import java.security.KeyStore
 import java.security.SecureRandom
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 
 internal data class LinuxDesktopPorts(val vncPort: Int, val webPort: Int)
 
@@ -206,19 +214,81 @@ class LinuxDesktopManager(
 
     private fun loadOrCreateVncPassword(): String {
         val preferences = appContext.getSharedPreferences("aurvyon_linux", Context.MODE_PRIVATE)
-        val existing = preferences.getString("vnc_password", null)
-        if (!existing.isNullOrBlank() && existing.length == 8) return existing
+        val encrypted = preferences.getString(VNC_PASSWORD_KEY, null)
+        if (!encrypted.isNullOrBlank()) {
+            runCatching { decryptVncPassword(encrypted) }
+                .getOrNull()
+                ?.takeIf { it.length == 8 }
+                ?.let { return it }
+        }
 
+        // Migrate credentials created by earlier AURVYON builds, then remove plaintext.
+        val legacy = preferences.getString("vnc_password", null)
+            ?.takeIf { it.length == 8 }
+        val password = legacy ?: generateVncPassword()
+        val saved = preferences.edit()
+            .putString(VNC_PASSWORD_KEY, encryptVncPassword(password))
+            .remove("vnc_password")
+            .commit()
+        check(saved) { "Could not securely save the local VNC credential." }
+        return password
+    }
+
+    private fun generateVncPassword(): String {
         val alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"
         val random = SecureRandom()
-        val generated = buildString(8) {
+        return buildString(8) {
             repeat(8) { append(alphabet[random.nextInt(alphabet.length)]) }
         }
-        preferences.edit().putString("vnc_password", generated).apply()
-        return generated
+    }
+
+    private fun vncSecretKey(): SecretKey {
+        val keyStore = KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }
+        (keyStore.getEntry(VNC_KEY_ALIAS, null) as? KeyStore.SecretKeyEntry)
+            ?.secretKey
+            ?.let { return it }
+
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEY_STORE)
+        generator.init(
+            KeyGenParameterSpec.Builder(
+                VNC_KEY_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+            )
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .setRandomizedEncryptionRequired(true)
+                .build()
+        )
+        return generator.generateKey()
+    }
+
+    private fun encryptVncPassword(password: String): String {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, vncSecretKey())
+        val ciphertext = cipher.doFinal(password.toByteArray(StandardCharsets.UTF_8))
+        return ENCRYPTED_PREFIX +
+            Base64.encodeToString(cipher.iv, Base64.NO_WRAP) + "." +
+            Base64.encodeToString(ciphertext, Base64.NO_WRAP)
+    }
+
+    private fun decryptVncPassword(value: String): String {
+        require(value.startsWith(ENCRYPTED_PREFIX)) { "Unsupported VNC credential format." }
+        val parts = value.removePrefix(ENCRYPTED_PREFIX).split('.', limit = 2)
+        require(parts.size == 2) { "Stored VNC credential is malformed." }
+        val iv = Base64.decode(parts[0], Base64.NO_WRAP)
+        val ciphertext = Base64.decode(parts[1], Base64.NO_WRAP)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, vncSecretKey(), GCMParameterSpec(128, iv))
+        return String(cipher.doFinal(ciphertext), StandardCharsets.UTF_8)
     }
 
     companion object {
+        private const val ANDROID_KEY_STORE = "AndroidKeyStore"
+        private const val VNC_KEY_ALIAS = "com.aurvyon.os.linux.vnc"
+        private const val VNC_PASSWORD_KEY = "vnc_password_encrypted"
+        private const val ENCRYPTED_PREFIX = "v1:"
+
         fun isDesktopEnvironmentInstalled(rootfs: File): Boolean {
             val required = listOf(
                 "usr/bin/Xtigervnc",
