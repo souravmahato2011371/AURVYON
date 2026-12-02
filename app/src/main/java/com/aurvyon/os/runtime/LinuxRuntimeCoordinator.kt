@@ -253,6 +253,8 @@ class LinuxRuntimeCoordinator(context: Context) {
         inputFailure?.let { throw it }
         val exitCode = awaitLinuxProcessExitCode { session.exitCode }
         return LinuxCommandResult(exitCode, output.toString())
+    }
+}
 
 internal fun awaitLinuxProcessExitCode(
     readExitCode: () -> Int?,
@@ -269,8 +271,6 @@ internal fun awaitLinuxProcessExitCode(
             Thread.currentThread().interrupt()
             return 130
         }
-    }
-}
     }
 }
 
