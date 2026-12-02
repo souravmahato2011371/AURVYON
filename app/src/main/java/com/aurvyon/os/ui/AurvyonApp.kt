@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -423,16 +424,15 @@ fun AurvyonApp() {
         }
     }
 
-    BoxWithConstraints(
-        Modifier.fillMaxSize().background(Carbon)
-            .padding(horizontal = if (maxWidth < 600.dp) 4.dp else 10.dp, vertical = if (maxWidth < 600.dp) 4.dp else 10.dp)
-    ) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Carbon)) {
         val phoneLayout = maxWidth < 600.dp
         val fullSidebarLayout = maxWidth >= 900.dp
 
         if (phoneLayout) {
             Column(
-                Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)).background(Panel)
+                Modifier.fillMaxSize()
+                    .padding(horizontal = 4.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(20.dp)).background(Panel)
                     .padding(horizontal = 10.dp, vertical = 9.dp)
             ) {
                 TopBar(deviceSnapshot, compact = true)
@@ -487,7 +487,10 @@ fun AurvyonApp() {
                 BottomNavigation(selectedSection) { selectedSection = it }
             }
         } else {
-            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                Modifier.fillMaxSize().padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 if (fullSidebarLayout) {
                     Sidebar(selectedSection) { selectedSection = it }
                 } else {
