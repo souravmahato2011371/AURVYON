@@ -251,7 +251,7 @@ class LinuxRuntimeCoordinator(context: Context) {
         }
 
         inputFailure?.let { throw it }
-        val exitCode = awaitLinuxProcessExitCode { session.exitCode }
+        val exitCode = awaitLinuxProcessExitCode(readExitCode = { session.exitCode })
         return LinuxCommandResult(exitCode, output.toString())
     }
 }
