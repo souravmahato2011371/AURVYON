@@ -112,6 +112,7 @@ fun AurvyonApp() {
     }
     var linuxTerminalOutput by remember { mutableStateOf("") }
     var linuxTerminalCommand by remember { mutableStateOf("") }
+    var linuxPackageResults by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     var sharedFolderUri by remember {
         mutableStateOf(context.getSharedPreferences("aurvyon_preferences", 0).getString("shared_folder_uri", null))
     }
@@ -294,6 +295,61 @@ fun AurvyonApp() {
         }
     }
 
+    fun searchLinuxPackages(query: String) {
+        if (linuxActionRunning) return
+        linuxScope.launch {
+            linuxActionRunning = true
+            linuxActionError = null
+            linuxActionLogs = ""
+            linuxPackageResults = emptyList()
+            try {
+                val result = linuxCoordinator.searchPackages(query, ::appendLinuxLog)
+                if (!result.succeeded) {
+                    throw IllegalStateException(result.output.takeLast(1200).ifBlank {
+                        "Debian package search failed with exit code ${result.exitCode}."
+                    })
+                }
+                linuxPackageResults = result.output.lineSequence().mapNotNull { line ->
+                    val separator = line.indexOf(" - ")
+                    if (separator <= 0) null else {
+                        val name = line.substring(0, separator).trim()
+                        val description = line.substring(separator + 3).trim()
+                        if (Regex("^[a-z0-9][a-z0-9+.-]{0,127}$").matches(name)) name to description else null
+                    }
+                }.distinctBy { it.first }.take(60).toList()
+                if (linuxPackageResults.isEmpty()) {
+                    linuxActionLogs = result.output + "\\nNo matching packages were returned. Try a broader search."
+                }
+            } catch (error: Exception) {
+                linuxActionError = error.message ?: "Could not search Debian packages."
+            } finally {
+                linuxActionRunning = false
+            }
+        }
+    }
+
+    fun installLinuxPackage(packageName: String) {
+        if (linuxActionRunning) return
+        linuxScope.launch {
+            linuxActionRunning = true
+            linuxActionError = null
+            linuxActionLogs = "Installing $packageName…\\n"
+            try {
+                val result = linuxCoordinator.installPackage(packageName, ::appendLinuxLog)
+                if (!result.succeeded) {
+                    throw IllegalStateException(result.output.takeLast(1400).ifBlank {
+                        "Package installation failed with exit code ${result.exitCode}."
+                    })
+                }
+                linuxActionLogs += "\\nInstalled $packageName successfully."
+            } catch (error: Exception) {
+                linuxActionError = error.message ?: "Could not install $packageName."
+            } finally {
+                linuxActionRunning = false
+            }
+        }
+    }
+
     fun openLinuxTerminal() {
         val username = savedLinuxUsername ?: return
         if (linuxActionRunning || linuxSession != null) return
@@ -460,6 +516,9 @@ fun AurvyonApp() {
                     linuxSessionActive = linuxSession != null,
                     linuxTerminalOutput = linuxTerminalOutput,
                     linuxTerminalCommand = linuxTerminalCommand,
+                    linuxPackageResults = linuxPackageResults,
+                    onSearchLinuxPackages = ::searchLinuxPackages,
+                    onInstallLinuxPackage = ::installLinuxPackage,
                     onInstallLinux = ::installDebian,
                     onResetLinuxInstallation = ::resetIncompleteLinuxInstallation,
                     onCreateLinuxAccount = ::createLinuxAccount,
