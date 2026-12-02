@@ -70,9 +70,20 @@ Acceptance:
 
 Investigate Wine, ARM translation, graphics translation, input, and per-application compatibility. Publish a tested compatibility matrix before making support claims.
 
-## Stage 6 — macOS Application Research
+## Stage 6 — macOS Application Support
 
-Investigate executable formats, CPU architecture, frameworks, runtime dependencies, and legal/platform constraints. This is exploratory and not a promise of broad compatibility.
+Deliverables:
+- Dedicated Mac Apps workspace with explicit compatibility status.
+- macOS application package metadata inspection for supported file types, without pretending that an imported package is executable.
+- Remote Mac workspace architecture for a user-owned Mac host, including authenticated pairing, encrypted transport, display/input streaming, session lifecycle, and clear host ownership.
+- Local compatibility feasibility research covering Mach-O formats, Apple Silicon ARM64, required macOS frameworks/services, signing, licensing, and runtime constraints.
+- Per-application compatibility records and a deny-by-default launch policy.
+
+Acceptance:
+- AURVYON never labels a Mac app locally launchable without a working local runtime and a recorded device test.
+- Remote execution is clearly labeled as remote and requires explicit pairing with a user-controlled Mac.
+- No macOS system files, frameworks, or proprietary components are redistributed without authorization.
+- Compatibility claims are limited to individually tested applications.
 
 ## Stage 7 — iOS/iPadOS Application Research
 
