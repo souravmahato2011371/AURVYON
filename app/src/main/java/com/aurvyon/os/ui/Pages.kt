@@ -82,7 +82,6 @@ import com.aurvyon.os.ui.theme.SignalOrange
 import com.aurvyon.os.ui.theme.Steel
 import com.aurvyon.os.ui.theme.Warning
 
-@Composable
 internal fun isAllowedLinuxDesktopUrl(rawUrl: String): Boolean = runCatching {
     val uri = java.net.URI(rawUrl)
     uri.scheme.equals("http", ignoreCase = true) &&
@@ -91,6 +90,7 @@ internal fun isAllowedLinuxDesktopUrl(rawUrl: String): Boolean = runCatching {
         uri.userInfo == null
 }.getOrDefault(false)
 
+@Composable
 fun PageContent(
     section: DeskSection,
     apps: List<LaunchableApp>,
