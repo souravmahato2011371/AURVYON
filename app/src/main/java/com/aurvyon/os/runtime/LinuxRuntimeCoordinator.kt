@@ -146,6 +146,48 @@ class LinuxRuntimeCoordinator(context: Context) {
         )
     }
 
+    suspend fun searchPackages(
+        query: String,
+        onOutput: (String) -> Unit
+    ): LinuxCommandResult = withContext(Dispatchers.IO) {
+        val cleanQuery = query.trim()
+        require(cleanQuery.length in 2..64 && Regex("^[A-Za-z0-9 .+_-]+$").matches(cleanQuery)) {
+            "Search with at least 2 letters or numbers. Only letters, numbers, spaces, dots, plus, hyphens and underscores are supported."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val script = """
+            set -e
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-cache search --names-only '$cleanQuery' | head -n 60
+        """.trimIndent()
+        runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root", "--", "/bin/bash", "-lc", script),
+            onOutput
+        )
+    }
+
+    suspend fun installPackage(
+        packageName: String,
+        onOutput: (String) -> Unit
+    ): LinuxCommandResult = withContext(Dispatchers.IO) {
+        require(Regex("^[a-z0-9][a-z0-9+.-]{0,127}$").matches(packageName)) {
+            "That Debian package name is not valid."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val script = """
+            set -e
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get install -y --no-install-recommends '$packageName'
+        """.trimIndent()
+        runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root", "--", "/bin/bash", "-lc", script),
+            onOutput
+        )
+    }
+
     fun verifyNormalUserIdentity(
         username: String,
         onOutput: (String) -> Unit = {}
