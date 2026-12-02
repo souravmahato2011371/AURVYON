@@ -41,8 +41,7 @@ class AurvyonProotHost(context: Context) : ProotHost {
             File(prefixDir, "var/lib/pr/containers"),
             File(prefixDir, "var/lib/pr/dlcache"),
             homeDir,
-            cacheDir,
-            File(appContext.filesDir, "cache")
+            cacheDir
         )
         directories.forEach { directory ->
             if (!directory.mkdirs() && !directory.isDirectory) {
