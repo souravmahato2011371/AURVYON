@@ -6,6 +6,12 @@ AURVYON must show Debian 13 Linux applications directly inside its Android deskt
 
 The existing VNC path remains an isolated fallback during development. Do not remove it until direct mode passes the device acceptance checks.
 
+## Verified reference architecture
+
+The Local Desktop Android project demonstrates the same overall technical shape: PRoot guest userspace, an Android-hosted Rust/Smithay Wayland compositor, a private Wayland socket, and an Xfce Wayland session rendered into the Android app. Its developer documentation describes an Android event loop, compositor, GLES renderer, input handling, and a shared-memory fallback. This confirms the approach is feasible, but does not make its implementation a drop-in library.
+
+**Licensing boundary:** Local Desktop is GPL-3.0. AURVYON has no repository LICENSE file at this point. Do not copy or adapt Local Desktop source files into AURVYON without an explicit project licensing decision and compliance review. Smithay itself is MIT-licensed and can be evaluated as a dependency; its transitive dependencies and selected features still require an Android/Bionic build check. The reference project currently uses Smithay 0.5.0 with a selected feature set and maintains patches to some dependencies, so a plain Cargo dependency declaration is not proof that it will compile unchanged for AURVYON.
+
 ## Correct process boundary
 
 The Wayland compositor belongs to the Android application process, not inside the Debian PRoot guest. Android owns the real display surface and graphics context; the compositor owns a private Unix Wayland socket. Debian GUI processes connect to that socket as Wayland clients through PRoot.
@@ -15,7 +21,7 @@ This avoids trying to make the PRoot guest open Android's protected display devi
 ## Target architecture
 
 1. **Android host surface** — Compose hosts a lifecycle-aware `SurfaceView`. Kotlin forwards its `Surface`, size, touch, mouse, hardware-keyboard and IME events to the native host.
-2. **In-process compositor** — an ARM64 Rust `cdylib` embeds a Wayland compositor (Smithay is the candidate). It owns the Wayland display, compositor state, input seat, frame scheduling and EGL/GLES rendering directly to the Android `ANativeWindow`.
+2. **In-process compositor** — an ARM64 Rust `cdylib` embeds a Wayland compositor using Smithay. It owns the Wayland display, compositor state, input seat, frame scheduling and EGL/GLES rendering directly to the Android `ANativeWindow`.
 3. **Private socket** — the compositor creates a Unix socket in app-private storage. AURVYON binds that directory into the Debian PRoot session and sets `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR`. No network listener is opened.
 4. **Debian GUI clients** — native Wayland applications connect directly to the socket. X11 applications use Xwayland connected to the compositor; the XFCE session is started with the required Wayland/Xwayland environment. Validate the exact XFCE session mode before making it the default.
 5. **Input** — Android pointer/touch events map to Wayland pointer and touch protocol events; hardware keys map through xkbcommon; Android IME text is delivered through a supported text-input protocol. Clipboard integration is a later milestone.
