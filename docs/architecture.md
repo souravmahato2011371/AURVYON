@@ -61,7 +61,16 @@ Native Kotlin application responsible for:
 - Android apps remain native Android activities/windows where the device and Android version support them.
 - Floating Mode is a later mode and must preserve the same Linux processes, files, and session when switching modes.
 
-### F. Unified application layer
+### F. macOS application layer
+
+macOS applications are a later compatibility target, not part of the Debian execution environment. The architecture must keep two distinct routes:
+
+- **Remote Mac workspace:** a user-controlled Mac host runs its own macOS applications; AURVYON pairs securely and streams the remote display/input. Remote apps must be labeled remote, and the Mac host remains responsible for execution, licensing, updates, and file permissions.
+- **Local compatibility research:** investigate Mach-O executable formats, Apple Silicon ARM64, required Apple frameworks/services, code signing, entitlements, and licensing. Do not assume that ARM64 binaries are portable between Linux and macOS. Do not bundle proprietary macOS components or claim compatibility without per-app testing.
+
+AURVYON must not execute imported `.app`, `.dmg`, or `.pkg` files locally unless a separately validated and legally distributable runtime is implemented. Package inspection is not execution support.
+
+### G. Unified application layer
 
 The launcher presents both Android and Linux applications with clear source/runtime metadata. It routes each launch to the correct system:
 - Android package -> Android launch API.
