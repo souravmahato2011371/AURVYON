@@ -131,7 +131,6 @@ fun PageContent(
         DeskSection.WORKSPACE -> WorkspacePage(apps, deviceSnapshot, linuxSnapshot, isDefaultHome, onSetDefaultHome, onOpenApp, onShowApps, modifier)
         DeskSection.APPLICATIONS -> ApplicationsPage(apps, allAppCount, loadingApps, appLoadError, compactGrid, onOpenApp, onRefreshApps, modifier)
         DeskSection.WINDOWS -> WindowsPage(windowsSnapshot, modifier)
-        DeskSection.MACOS -> MacAppsPage(modifier)
         DeskSection.LINUX -> LinuxPage(
             snapshot = linuxSnapshot,
             actionRunning = linuxActionRunning,
@@ -1045,49 +1044,3 @@ fun BrandMark(modifier: Modifier = Modifier) {
     }
 }
 
-
-@Composable
-private fun MacAppsPage(modifier: Modifier = Modifier) {
-    Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        PageHeading(
-            "FOURTH APP ECOSYSTEM  /  macOS",
-            "Mac applications",
-            "AURVYON's platform roadmap now extends through macOS application workflows."
-        )
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarbonRaised).padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            StatusChip("RESEARCH / NOT ENABLED", Warning)
-            Text("Local macOS execution", color = Porcelain, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-            Text(
-                "macOS applications depend on Apple's operating-system frameworks, services, signing and runtime behavior. Debian plus PRoot cannot directly run arbitrary Mac apps, and AURVYON does not claim a local macOS compatibility layer.",
-                color = PorcelainMuted, fontSize = 11.sp, lineHeight = 17.sp
-            )
-        }
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Eyebrow("PLANNED COMPATIBILITY ROUTES")
-            Text("Remote Mac workspace", color = Porcelain, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Text(
-                "A user-owned Mac host could provide authenticated remote app execution and display streaming. This requires a separate Mac companion service, secure pairing, network transport and session controls.",
-                color = PorcelainMuted, fontSize = 10.sp, lineHeight = 16.sp
-            )
-            DividerLine()
-            Text("Local compatibility research", color = Porcelain, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Text(
-                "Investigate executable formats, Apple Silicon ARM64 binaries, required frameworks, signing, licensing and any legally usable compatibility technology. Only individually tested applications may later be marked compatible.",
-                color = PorcelainMuted, fontSize = 10.sp, lineHeight = 16.sp
-            )
-        }
-        Text(
-            "Current status: no Mac runtime is bundled, no .app package is launchable, and no compatibility claim is made. Android and Debian Linux applications remain the active local environments.",
-            color = Steel, fontSize = 10.sp, lineHeight = 15.sp
-        )
-    }
-}
