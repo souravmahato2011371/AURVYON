@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aurvyon.os.R
@@ -92,17 +93,61 @@ private fun NavigationItem(section: DeskSection, selected: Boolean, onClick: () 
 }
 
 @Composable
+fun CompactNavigationRail(selected: DeskSection, onSelect: (DeskSection) -> Unit) {
+    Column(
+        Modifier.width(76.dp).fillMaxHeight().clip(RoundedCornerShape(20.dp))
+            .background(Panel).padding(horizontal = 7.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        BrandMark(Modifier.padding(bottom = 10.dp).size(38.dp))
+        DeskSection.entries.forEach { section ->
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
+                    .background(if (selected == section) ElectricBlue else Panel)
+                    .clickable { onSelect(section) }.padding(vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    painter = painterResource(section.iconRes),
+                    contentDescription = section.title,
+                    tint = if (selected == section) Lime else PorcelainMuted,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    when (section) {
+                        DeskSection.WORKSPACE -> "Home"
+                        DeskSection.APPLICATIONS -> "Apps"
+                        DeskSection.LINUX -> "Linux"
+                        DeskSection.WINDOWS -> "Win"
+                        DeskSection.FILES -> "Files"
+                        DeskSection.CONTROL -> "More"
+                    },
+                    color = if (selected == section) Porcelain else Steel,
+                    fontSize = 8.sp,
+                    fontWeight = if (selected == section) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun BottomNavigation(selected: DeskSection, onSelect: (DeskSection) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(horizontal = 5.dp, vertical = 7.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Panel)
+            .padding(horizontal = 3.dp, vertical = 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         DeskSection.entries.forEach { section ->
             Column(
-                Modifier.weight(1f).clip(RoundedCornerShape(13.dp))
+                Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
                     .background(if (selected == section) ElectricBlue else Panel)
-                    .clickable { onSelect(section) }.padding(vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .clickable { onSelect(section) }
+                    .padding(horizontal = 1.dp, vertical = 7.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 Icon(
                     painter = painterResource(section.iconRes),
@@ -110,7 +155,22 @@ fun BottomNavigation(selected: DeskSection, onSelect: (DeskSection) -> Unit) {
                     tint = if (selected == section) Lime else PorcelainMuted,
                     modifier = Modifier.size(18.dp)
                 )
-                Text(section.title.substringBefore(" "), color = if (selected == section) Porcelain else Steel, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    when (section) {
+                        DeskSection.WORKSPACE -> "Home"
+                        DeskSection.APPLICATIONS -> "Apps"
+                        DeskSection.LINUX -> "Linux"
+                        DeskSection.WINDOWS -> "Win"
+                        DeskSection.FILES -> "Files"
+                        DeskSection.CONTROL -> "More"
+                    },
+                    color = if (selected == section) Porcelain else Steel,
+                    fontSize = 8.sp,
+                    fontWeight = if (selected == section) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip
+                )
             }
         }
     }
