@@ -187,6 +187,34 @@ fun AurvyonApp() {
     }
 
 
+
+    fun resetIncompleteLinuxInstallation() {
+        if (linuxActionRunning) return
+        linuxScope.launch {
+            linuxActionRunning = true
+            linuxActionError = null
+            linuxActionLogs = ""
+            try {
+                withContext(Dispatchers.IO) {
+                    LinuxRuntimeManager.resetIncompleteInstallation(context.filesDir)
+                }
+                linuxPreferences.edit().remove("username").apply()
+                savedLinuxUsername = null
+                linuxUsername = ""
+                linuxPassword = ""
+                linuxPasswordConfirm = ""
+                linuxSnapshot = LinuxRuntimeManager.inspect(context.filesDir)
+                linuxDesktopReady = false
+                linuxActionLogs = "Incomplete Debian files were removed. The Android PRoot engine and shared download cache were kept. You can retry the installation."
+            } catch (error: Exception) {
+                linuxActionError = error.message ?: "Could not reset the incomplete Linux installation."
+                linuxSnapshot = LinuxRuntimeManager.inspect(context.filesDir, savedLinuxUsername)
+            } finally {
+                linuxActionRunning = false
+            }
+        }
+    }
+
     fun installLinuxDesktop() {
         if (linuxActionRunning) return
         linuxScope.launch {
@@ -430,6 +458,7 @@ fun AurvyonApp() {
                         linuxTerminalOutput = linuxTerminalOutput,
                         linuxTerminalCommand = linuxTerminalCommand,
                         onInstallLinux = ::installDebian,
+                        onResetLinuxInstallation = ::resetIncompleteLinuxInstallation,
                         onCreateLinuxAccount = ::createLinuxAccount,
                         onLinuxUsernameChange = { linuxUsername = it },
                         onLinuxPasswordChange = { linuxPassword = it },
@@ -481,6 +510,7 @@ fun AurvyonApp() {
                     linuxTerminalOutput = linuxTerminalOutput,
                     linuxTerminalCommand = linuxTerminalCommand,
                     onInstallLinux = ::installDebian,
+                        onResetLinuxInstallation = ::resetIncompleteLinuxInstallation,
                     onCreateLinuxAccount = ::createLinuxAccount,
                     onLinuxUsernameChange = { linuxUsername = it },
                     onLinuxPasswordChange = { linuxPassword = it },
