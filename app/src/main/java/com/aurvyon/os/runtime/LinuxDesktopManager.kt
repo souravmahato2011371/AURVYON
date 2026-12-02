@@ -164,10 +164,11 @@ class LinuxDesktopManager(
 
                 if (output.contains(guiReady)) {
                     waitForLocalPort(webPort, 10_000L)
-                    val query = "autoconnect=1&reconnect=1&resize=scale&shared=1&password=${Uri.encode(password)}"
+                    val options = "autoconnect=1&reconnect=1&resize=scale&shared=1"
+                    val credentials = "password=${Uri.encode(password)}"
                     return LinuxDesktopConnection(
                         session = session,
-                        url = "http://localhost:$webPort/vnc.html?$query",
+                        url = "http://localhost:$webPort/vnc.html?$options#$credentials",
                         vncPort = vncPort,
                         webPort = webPort,
                         password = password
