@@ -82,11 +82,12 @@ import com.aurvyon.os.ui.theme.SignalOrange
 import com.aurvyon.os.ui.theme.Steel
 import com.aurvyon.os.ui.theme.Warning
 
-internal fun isAllowedLinuxDesktopUrl(rawUrl: String): Boolean = runCatching {
+internal fun isAllowedLinuxDesktopUrl(rawUrl: String, expectedPort: Int): Boolean = runCatching {
     val uri = java.net.URI(rawUrl)
-    uri.scheme.equals("http", ignoreCase = true) &&
+    expectedPort in 1024..65535 &&
+        uri.scheme.equals("http", ignoreCase = true) &&
         uri.host.equals("localhost", ignoreCase = true) &&
-        uri.port == 16000 &&
+        uri.port == expectedPort &&
         uri.userInfo == null
 }.getOrDefault(false)
 
@@ -676,12 +677,18 @@ private fun LinuxPage(
                             settings.allowContentAccess = false
                             settings.javaScriptCanOpenWindowsAutomatically = false
                             webChromeClient = WebChromeClient()
+                            val expectedDesktopPort = runCatching {
+                                java.net.URI(desktopUrl).port
+                            }.getOrDefault(-1)
                             webViewClient = object : WebViewClient() {
                                 override fun shouldOverrideUrlLoading(
                                     view: WebView,
                                     request: WebResourceRequest
                                 ): Boolean {
-                                    return !isAllowedLinuxDesktopUrl(request.url.toString())
+                                    return !isAllowedLinuxDesktopUrl(
+                                        request.url.toString(),
+                                        expectedDesktopPort
+                                    )
                                 }
                             }
                             loadUrl(desktopUrl)
