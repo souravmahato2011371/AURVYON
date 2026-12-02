@@ -1,51 +1,72 @@
 # Direct Linux desktop display
 
-## Decision
+## Goal
 
-AURVYON's Linux desktop must render inside an Android view through an in-process native display backend. VNC, noVNC, websockify, browser rendering, and a VNC password are not part of the target desktop path.
+AURVYON must show Debian 13 Linux applications directly inside its Android desktop view. The production path must not use VNC, noVNC, websockify, a browser, a TCP display port, or a VNC password.
 
-The existing VNC implementation remains a temporary fallback until the direct renderer is built and passes device-level checks. It must not be presented as the new direct implementation.
+The existing VNC path remains an isolated fallback during development. Do not remove it until direct mode passes the device acceptance checks.
+
+## Correct process boundary
+
+The Wayland compositor belongs to the Android application process, not inside the Debian PRoot guest. Android owns the real display surface and graphics context; the compositor owns a private Unix Wayland socket. Debian GUI processes connect to that socket as Wayland clients through PRoot.
+
+This avoids trying to make the PRoot guest open Android's protected display devices.
 
 ## Target architecture
 
-1. **Android presentation surface** — a dedicated Compose desktop page hosts an Android `SurfaceView`. The surface lifecycle and size are delivered to the native renderer.
-2. **Embedded Wayland compositor** — an ARM64 native library owns a Wayland display and EGL/GLES renderer. It composites Linux client buffers directly into the Android surface; it does not expose a TCP display service.
-3. **Frame bridge** — the Android native renderer accepts tightly packed RGBA8888 frames through a direct `ByteBuffer` JNI API and uploads them as GLES textures. A compositor backend must still provide these frames.
-4. **Input bridge** — Android touch, mouse, stylus, hardware keyboard, and IME events are translated to Wayland seat events. Pointer capture and keyboard focus are scoped to the desktop surface.
-5. **Debian session** — AURVYON starts the existing Debian 13 PRoot environment as the configured non-root Linux user. The guest receives a private runtime directory and the compositor's Wayland socket.
-6. **Legacy X11 compatibility** — the guest runs Xwayland against the embedded compositor so the existing XFCE X11 session and ordinary X11 applications can continue to work. Native Wayland clients may connect directly.
-7. **Lifecycle and recovery** — Android surface destruction pauses rendering without silently orphaning the guest session. Stop, activity recreation, process death, and startup failures must clean up the compositor and PRoot session.
+1. **Android host surface** — Compose hosts a lifecycle-aware `SurfaceView`. Kotlin forwards its `Surface`, size, touch, mouse, hardware-keyboard and IME events to the native host.
+2. **In-process compositor** — an ARM64 Rust `cdylib` embeds a Wayland compositor (Smithay is the candidate). It owns the Wayland display, compositor state, input seat, frame scheduling and EGL/GLES rendering directly to the Android `ANativeWindow`.
+3. **Private socket** — the compositor creates a Unix socket in app-private storage. AURVYON binds that directory into the Debian PRoot session and sets `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR`. No network listener is opened.
+4. **Debian GUI clients** — native Wayland applications connect directly to the socket. X11 applications use Xwayland connected to the compositor; the XFCE session is started with the required Wayland/Xwayland environment. Validate the exact XFCE session mode before making it the default.
+5. **Input** — Android pointer/touch events map to Wayland pointer and touch protocol events; hardware keys map through xkbcommon; Android IME text is delivered through a supported text-input protocol. Clipboard integration is a later milestone.
+6. **Lifecycle** — Android surface loss pauses or recreates the renderer without orphaning the guest. Stop, activity recreation and process death clean up the compositor, socket and PRoot processes.
 
-## Implementation constraints
+## Rendering strategy
 
-- Keep the existing Debian 13 ARM64 rootfs and PRoot engine; do not replace the distribution or account setup.
-- Never run the desktop session as root.
-- Keep the display socket in app-private storage with restrictive permissions; do not bind a network listener.
-- Use Android's EGL/GLES surface path first. GPU-specific acceleration must be optional, with a tested software-rendering fallback if supported by the selected renderer.
-- Keep the VNC implementation isolated as a fallback during migration. Do not delete it until direct mode passes the acceptance checks below.
-- Do not claim direct display is working from a successful APK build alone. It requires a real-device test.
+The compositor should render client buffers directly to the Android-owned EGL/GLES surface. Prefer shared-buffer or AHardwareBuffer/dma-buf paths when the device and guest graphics stack support them. Keep a bounded `wl_shm` CPU-copy fallback for compatibility.
 
-## Native integration direction
+The existing `DirectDisplaySurfaceView.submitRgbaFrame(ByteBuffer, width, height)` API is only a temporary frame-ingest prototype. It is not the final compositor architecture: copying a full RGBA frame through JNI on every update wastes memory bandwidth and adds latency. The production Smithay renderer should own the EGL context and present directly to the Android surface, or use a bounded shared-buffer bridge if EGL ownership must remain split. Do not build a second full-frame copy pipeline as the permanent solution.
 
-Use a small ARM64 Rust `cdylib` built for Android and loaded by the existing Kotlin application. The Kotlin/Compose layer owns the Android surface and lifecycle; the native layer owns the Wayland display, compositor state, EGL renderer, and input protocol bridge. Smithay is a candidate compositor framework, subject to an Android-target build spike and dependency/license review. The implementation must not copy GPL-licensed application code into AURVYON without an explicit project licensing decision.
+## Build integration
 
-The Android renderer now has a frame submission API: `DirectDisplaySurfaceView.submitRgbaFrame(ByteBuffer, width, height)`. The buffer must be direct, tightly packed RGBA8888, and contain at least width × height × 4 bytes. The native renderer copies submitted data and uploads it as a GLES texture. This is a transport endpoint only; no Wayland compositor currently calls it.
+- Keep Debian 13 ARM64 and the existing PRoot engine.
+- Add a reproducible Rust Android cross-build for `aarch64-linux-android` and package the compositor `cdylib` as `libaurvyon_compositor.so`.
+- Pin compositor and protocol dependencies; record their licenses and notices.
+- Verify all transitive dependencies can build for Android/Bionic. Do not assume desktop Linux system libraries or device nodes exist in an Android app sandbox.
+- Keep the C++ EGL renderer only as a temporary prototype/test surface until the compositor owns rendering.
+- Preserve the configured non-root Debian user.
+- Keep the socket in app-private storage with restrictive permissions.
 
-The next native milestone is to build the ARM64 Wayland compositor, bind its private socket, and connect its rendered output to the Android frame bridge. Only after a test Wayland client renders should the Debian/XFCE launch path be switched to Wayland/Xwayland.
+## Migration stages
+
+1. **Host surface smoke test** — render a test pattern on the Android SurfaceView and verify repeated create/destroy and rotation.
+2. **Compositor build spike** — cross-compile the selected Rust compositor and load its ARM64 library from the app. Prove it can bind the Android surface and create a private Wayland socket.
+3. **Wayland client test** — launch a minimal Wayland client inside Debian PRoot and render its window directly in the Android app.
+4. **Input test** — verify touch, pointer, hardware keyboard and IME text input.
+5. **XFCE compatibility** — start XFCE as the normal Linux user; use Xwayland for legacy X11 applications and validate terminal, file manager, panel and window management.
+6. **Lifecycle and performance** — test rotation, resizing, background/foreground, repeated starts/stops, memory use and sustained rendering on the target Samsung tablet.
+7. **Remove VNC** — only after every required direct-mode check passes, remove TigerVNC/noVNC/websockify dependencies and VNC credential setup from the normal install.
+
+## Security requirements
+
+- No VNC server or unauthenticated display listener in direct mode.
+- No TCP display port; use a private Unix socket.
+- Restrict the socket directory to the app and its PRoot guest.
+- Run Debian GUI applications as the configured non-root Linux user.
+- Do not log environment secrets or user credentials.
 
 ## Acceptance checks
 
-- [ ] APK builds for `arm64-v8a` with the native renderer packaged.
-- [ ] A native test frame is submitted through the JNI API and appears correctly on the Android `SurfaceView`.
-- [ ] The compositor starts and stops repeatedly without leaking processes, file descriptors, or sockets.
-- [ ] A test Wayland client renders directly into the Android `SurfaceView`.
-- [ ] Touch, mouse, hardware keyboard, and Android IME input reach the test client.
-- [ ] Debian 13 XFCE starts as the configured non-root user through PRoot.
-- [ ] X11 applications render through Xwayland; Wayland clients render directly.
-- [ ] Rotation, resize, background/foreground, and Android activity recreation recover cleanly.
-- [ ] No VNC server, noVNC page, websockify process, or VNC credential is required in direct mode.
-- [ ] Real-device validation is completed on the supported Samsung tablet before direct mode becomes the default.
+- [ ] ARM64 APK packages and loads the native compositor library.
+- [ ] A test Wayland client renders directly to the Android SurfaceView.
+- [ ] Touch, mouse, hardware keyboard and Android IME work.
+- [ ] Debian 13 XFCE starts as the configured non-root user.
+- [ ] X11 applications render through Xwayland; native Wayland applications render directly.
+- [ ] Rotation, resize, background/foreground and activity recreation recover cleanly.
+- [ ] Repeated start/stop leaves no compositor, PRoot or socket resources behind.
+- [ ] No VNC server, noVNC page, websockify process, VNC credential or localhost web page is needed in direct mode.
+- [ ] Device validation succeeds on the supported Samsung tablet.
 
 ## Current status
 
-The Android EGL/GLES renderer and RGBA frame-ingest API are implemented in source. They have not yet been verified by a successful CI build or device test. No Wayland compositor or Linux frame producer is connected, so XFCE still uses the existing TigerVNC/noVNC path. Direct rendering is not yet implemented end to end.
+The Android EGL/GLES proof-of-life renderer and RGBA JNI frame-ingest prototype exist in source. They are not a Wayland compositor and have not been verified by a successful CI build or device test. No Wayland socket, Linux client, input bridge or XFCE direct session is connected. The current Linux desktop still uses TigerVNC/noVNC. Direct mode is not yet complete.
