@@ -23,6 +23,12 @@
 - Localhost-only graphical desktop bridge embedded in an Android WebView.
 - Localhost-only cleartext network policy for that WebView.
 
+### macOS application workspace
+- Dedicated Mac Apps navigation and compatibility page.
+- Local macOS execution explicitly marked unavailable.
+- Remote Mac workspace and local compatibility research paths documented.
+- No macOS runtime or app execution support is claimed.
+
 ### Windows capability assessment
 - Android-reported Vulkan feature metadata and GL renderer/vendor probe.
 - Windows compatibility page distinguishes the Wine + Box64, Proton and DXVK/VKD3D paths.
@@ -37,7 +43,8 @@
 - Floating Mode and background/session service continuity are not implemented.
 - Wine, Box64, DXVK, VKD3D and Proton are not bundled or launchable from AURVYON.
 - Windows compatibility is diagnostics only; no Windows executable is marked supported.
-- macOS and iOS/iPadOS compatibility are research-only.
+- macOS local execution is not implemented; remote Mac host pairing/streaming is not implemented.
+- iOS/iPadOS compatibility is research-only.
 - Play Store publication readiness (privacy/data safety, full QA, signing, accessibility, device testing and policy review) is not established.
 
 ## Build validation
