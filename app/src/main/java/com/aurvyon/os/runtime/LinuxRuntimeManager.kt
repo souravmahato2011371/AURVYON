@@ -1,6 +1,11 @@
 package com.aurvyon.os.runtime
 
 import java.io.File
+import java.io.IOException
+import java.nio.file.FileVisitResult
+import java.nio.file.Files
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 
 enum class LinuxInstallStatus {
     NOT_INSTALLED,
@@ -22,16 +27,17 @@ object LinuxRuntimeManager {
         val prefix = File(appFilesDirectory, "linux/usr")
         val rootfsDirectory = File(prefix, "var/lib/pr/containers/${AurvyonProotHost.DISTRO_ALIAS}/rootfs")
         val legacyRootfs = File(prefix, "var/lib/pr/installed-rootfs/${AurvyonProotHost.DISTRO_ALIAS}")
+        val containerDirectory = File(prefix, "var/lib/pr/containers/${AurvyonProotHost.DISTRO_ALIAS}")
         val rootfs = if (rootfsDirectory.isDirectory) rootfsDirectory else legacyRootfs
         val osRelease = File(rootfs, "etc/os-release")
 
         if (!rootfs.isDirectory) {
-            val partial = File(prefix, "var/lib/pr")
+            val partial = pathExistsOrLink(containerDirectory) || pathExistsOrLink(legacyRootfs)
             return LinuxRuntimeSnapshot(
-                if (partial.exists()) LinuxInstallStatus.INCOMPLETE else LinuxInstallStatus.NOT_INSTALLED,
-                if (partial.exists()) "Linux setup needs recovery" else "Debian is not installed",
-                if (partial.exists()) {
-                    "A previous installation left runtime data. Remove or repair it before starting a session."
+                if (partial) LinuxInstallStatus.INCOMPLETE else LinuxInstallStatus.NOT_INSTALLED,
+                if (partial) "Linux setup needs recovery" else "Debian is not installed",
+                if (partial) {
+                    "A partial Debian installation was found. Reset its incomplete files before retrying."
                 } else {
                     "Install the verified Debian 13 ARM64 image through AURVYON."
                 },
@@ -41,7 +47,7 @@ object LinuxRuntimeManager {
 
         val release = runCatching { osRelease.readText() }.getOrDefault("")
         val isDebian13 = release.contains("ID=debian") &&
-            (release.contains("VERSION_ID=\"13\"") || release.contains("VERSION_ID=13"))
+            (release.contains("VERSION_ID=\\"13\\"") || release.contains("VERSION_ID=13"))
         if (!isDebian13) {
             return LinuxRuntimeSnapshot(
                 LinuxInstallStatus.INCOMPLETE,
@@ -69,6 +75,32 @@ object LinuxRuntimeManager {
         }
     }
 
+    /**
+     * Removes only the AURVYON Debian distribution directory after an explicit
+     * user recovery action. Shared PRoot binaries and download caches are kept.
+     */
+    fun resetIncompleteInstallation(appFilesDirectory: File) {
+        val snapshot = inspect(appFilesDirectory)
+        require(snapshot.status == LinuxInstallStatus.INCOMPLETE) {
+            "There is no incomplete Linux installation to reset."
+        }
+
+        val prefix = File(appFilesDirectory, "linux/usr")
+        deleteChildSafely(
+            File(prefix, "var/lib/pr/containers"),
+            AurvyonProotHost.DISTRO_ALIAS
+        )
+        deleteChildSafely(
+            File(prefix, "var/lib/pr/installed-rootfs"),
+            AurvyonProotHost.DISTRO_ALIAS
+        )
+
+        val afterReset = inspect(appFilesDirectory)
+        check(afterReset.status == LinuxInstallStatus.NOT_INSTALLED) {
+            "The incomplete Debian files could not be fully reset."
+        }
+    }
+
     fun isDesktopInstalled(appFilesDirectory: File): Boolean {
         val prefix = File(appFilesDirectory, "linux/usr")
         val rootfs = File(prefix, "var/lib/pr/containers/${AurvyonProotHost.DISTRO_ALIAS}/rootfs")
@@ -92,6 +124,41 @@ object LinuxRuntimeManager {
         )
         if (username in reserved) return UsernameValidation(false, "That username is reserved by the Linux system.")
         return UsernameValidation(true, "Username format is valid.")
+    }
+
+    private fun pathExistsOrLink(file: File): Boolean =
+        file.exists() || Files.isSymbolicLink(file.toPath())
+
+    private fun deleteChildSafely(parent: File, childName: String) {
+        require(childName == AurvyonProotHost.DISTRO_ALIAS) {
+            "Refusing to reset an unexpected Linux directory."
+        }
+        val target = File(parent, childName)
+        if (!pathExistsOrLink(target)) return
+
+        if (Files.isSymbolicLink(target.toPath())) {
+            Files.delete(target.toPath())
+            return
+        }
+
+        val canonicalParent = parent.canonicalFile
+        val canonicalTarget = target.canonicalFile
+        if (canonicalTarget.parentFile != canonicalParent) {
+            throw IOException("Refusing to delete a Linux path outside AURVYON's runtime directory.")
+        }
+
+        Files.walkFileTree(target.toPath(), object : SimpleFileVisitor<java.nio.file.Path>() {
+            override fun visitFile(file: java.nio.file.Path, attrs: BasicFileAttributes): FileVisitResult {
+                Files.delete(file)
+                return FileVisitResult.CONTINUE
+            }
+
+            override fun postVisitDirectory(dir: java.nio.file.Path, error: IOException?): FileVisitResult {
+                if (error != null) throw error
+                Files.delete(dir)
+                return FileVisitResult.CONTINUE
+            }
+        })
     }
 }
 
