@@ -17,11 +17,12 @@ AURVYON is currently a development project. A successful APK build does not make
 - Test Android SAF folder grants and confirm no private Android app data is exposed.
 
 ### Windows compatibility
-- Wine and Box64 are not included yet.
-- Proton is not included yet.
-- DXVK and VKD3D are not included yet.
-- Per-application compatibility tests do not exist yet.
-- The Windows page is a diagnostic/compatibility assessment screen only.
+- Integrate and license-audit Wine and the selected ARM translation runtime.
+- Verify per-app Windows prefix creation, installer safety, install/update/uninstall, and clean shutdown.
+- Gate DXVK/VKD3D on real Vulkan extension and driver checks; never infer support from Vulkan version alone.
+- Evaluate Proton only as a separate game-focused option with its own dependency/runtime tests.
+- Run repeatable desktop-app and game test matrices on the target Mali GPU; publish only tested compatibility claims.
+- Verify Windows process crashes, hangs, and setup failures cannot crash AURVYON or corrupt other app data.
 
 ### Store and security requirements
 - Production signing key must be created and stored outside the repository in protected release infrastructure.
@@ -31,6 +32,10 @@ AURVYON is currently a development project. A successful APK build does not make
 - Complete dependency and license review, including the pinned PRoot engine.
 - Add crash-safe rootfs install rollback and user-visible recovery.
 - Add background process lifecycle handling before promising session continuity.
+
+## Deferred scope
+
+macOS and iOS/iPadOS are postponed and are not release requirements for the current product.
 
 ## Current distribution
 
