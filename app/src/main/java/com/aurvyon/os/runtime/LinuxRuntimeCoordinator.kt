@@ -133,7 +133,7 @@ class LinuxRuntimeCoordinator(context: Context) {
         if (!result.succeeded || !result.output.contains(savedMarker)) {
             throw IllegalStateException(
                 result.output.takeLast(1200).ifBlank {
-                    "Linux account creation failed (exit \${result.exitCode})."
+                    "Linux account creation failed (exit ${result.exitCode})."
                 }
             )
         }
@@ -251,8 +251,26 @@ class LinuxRuntimeCoordinator(context: Context) {
         }
 
         inputFailure?.let { throw it }
-        val exitCode = session.exitCode ?: 124
+        val exitCode = awaitLinuxProcessExitCode { session.exitCode }
         return LinuxCommandResult(exitCode, output.toString())
+
+internal fun awaitLinuxProcessExitCode(
+    readExitCode: () -> Int?,
+    timeoutMillis: Long = 5_000L
+): Int {
+    require(timeoutMillis >= 0L) { "Exit wait timeout cannot be negative." }
+    val deadline = System.nanoTime() + timeoutMillis * 1_000_000L
+    while (true) {
+        readExitCode()?.let { return it }
+        if (System.nanoTime() >= deadline) return 124
+        try {
+            Thread.sleep(10L)
+        } catch (interrupted: InterruptedException) {
+            Thread.currentThread().interrupt()
+            return 130
+        }
+    }
+}
     }
 }
 
