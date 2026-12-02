@@ -83,6 +83,14 @@ import com.aurvyon.os.ui.theme.Steel
 import com.aurvyon.os.ui.theme.Warning
 
 @Composable
+internal fun isAllowedLinuxDesktopUrl(rawUrl: String): Boolean = runCatching {
+    val uri = java.net.URI(rawUrl)
+    uri.scheme.equals("http", ignoreCase = true) &&
+        uri.host.equals("localhost", ignoreCase = true) &&
+        uri.port == 16000 &&
+        uri.userInfo == null
+}.getOrDefault(false)
+
 fun PageContent(
     section: DeskSection,
     apps: List<LaunchableApp>,
@@ -673,7 +681,7 @@ private fun LinuxPage(
                                     view: WebView,
                                     request: WebResourceRequest
                                 ): Boolean {
-                                    return request.url.host != "localhost"
+                                    return !isAllowedLinuxDesktopUrl(request.url.toString())
                                 }
                             }
                             loadUrl(desktopUrl)
