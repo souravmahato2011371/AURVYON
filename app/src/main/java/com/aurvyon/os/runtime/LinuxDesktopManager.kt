@@ -50,6 +50,20 @@ class LinuxDesktopManager(
     private val host = AurvyonProotHost(appContext)
     private val launcher = ProotLauncher(host)
 
+    /**
+     * Prepares the app-private Wayland socket directory and its Debian PRoot bind target.
+     * The compositor must be started separately before a guest session uses this path.
+     */
+    internal fun prepareDirectWaylandRuntimePaths(): DirectWaylandRuntimePaths {
+        val validation = LinuxRuntimeManager.validateUsername(username)
+        require(validation.isValid) { validation.message }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val identity = LinuxRuntimeCoordinator(appContext).verifyNormalUserIdentity(username)
+        require(identity.uid != 0) { "Refusing to prepare a desktop session for root." }
+        return DirectWaylandRuntime.prepare(appContext.filesDir, host.rootfsDirectory, username)
+    }
+
     fun start(onOutput: (String) -> Unit): LinuxDesktopConnection {
         val validation = LinuxRuntimeManager.validateUsername(username)
         require(validation.isValid) { validation.message }
