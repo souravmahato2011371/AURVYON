@@ -29,6 +29,12 @@ internal data class DirectWaylandRuntimePaths(
     // Insert these arguments after login/user options and before the "--" command separator.
     val prootLoginArguments: List<String>
         get() = listOf("--custom-bind", customBindArgument)
+
+    fun addToProotLoginArguments(arguments: List<String>): List<String> {
+        val separator = arguments.indexOf("--")
+        require(separator >= 0) { "PRoot login arguments must contain the command separator." }
+        return arguments.take(separator) + prootLoginArguments + arguments.drop(separator)
+    }
 }
 
 internal object DirectWaylandRuntime {
