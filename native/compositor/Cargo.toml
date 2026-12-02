@@ -1,0 +1,18 @@
+[package]
+name = "aurvyon-compositor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "aurvyon_compositor"
+crate-type = ["cdylib"]
+
+[dependencies]
+smithay = { version = "=0.5.0", default-features = false, features = ["wayland_frontend", "renderer_gl"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
