@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -99,6 +100,14 @@ fun AurvyonApp() {
     var linuxSession by remember { mutableStateOf<ProotLauncher.Session?>(null) }
     var linuxDesktopReady by remember { mutableStateOf(LinuxRuntimeManager.isDesktopInstalled(context.filesDir)) }
     var linuxDesktopConnection by remember { mutableStateOf<LinuxDesktopConnection?>(null) }
+    val latestLinuxSession by rememberUpdatedState(linuxSession)
+    val latestLinuxDesktopConnection by rememberUpdatedState(linuxDesktopConnection)
+    DisposableEffect(Unit) {
+        onDispose {
+            runCatching { latestLinuxSession?.close() }
+            runCatching { latestLinuxDesktopConnection?.close() }
+        }
+    }
     var linuxTerminalOutput by remember { mutableStateOf("") }
     var linuxTerminalCommand by remember { mutableStateOf("") }
     var sharedFolderUri by remember {
@@ -237,17 +246,16 @@ fun AurvyonApp() {
     LaunchedEffect(linuxDesktopConnection) {
         val connection = linuxDesktopConnection ?: return@LaunchedEffect
         while (linuxDesktopConnection === connection) {
-            val chunk = withContext(Dispatchers.IO) {
+            val result = withContext(Dispatchers.IO) {
                 val buffer = ByteArray(4096)
                 val count = connection.session.read(buffer)
-                if (count > 0) String(buffer, 0, count, StandardCharsets.UTF_8) else null to count
+                count to if (count > 0) String(buffer, 0, count, StandardCharsets.UTF_8) else ""
             }
-            if (chunk is Pair<*, *>) {
-                val text = chunk.first as? String
-                val count = chunk.second as? Int ?: -1
-                if (count < 0) break
-                if (!text.isNullOrEmpty()) appendLinuxLog(text)
-                if (count == 0) delay(20)
+            if (result.first < 0) break
+            if (result.first > 0) {
+                appendLinuxLog(result.second)
+            } else {
+                delay(20)
             }
         }
         if (linuxDesktopConnection === connection) {
