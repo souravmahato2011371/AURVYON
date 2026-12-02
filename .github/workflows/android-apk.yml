@@ -63,7 +63,9 @@ jobs:
           set -euo pipefail
           NDK_BIN="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
           test -x "$NDK_BIN/aarch64-linux-android28-clang"
+          export PATH="$NDK_BIN:$PATH"
           echo "$NDK_BIN" >> "$GITHUB_PATH"
+          command -v aarch64-linux-android28-clang
           cargo build --manifest-path native/compositor/Cargo.toml --target aarch64-linux-android --release
           mkdir -p app/src/main/jniLibs/arm64-v8a
           cp native/compositor/target/aarch64-linux-android/release/libaurvyon_compositor.so app/src/main/jniLibs/arm64-v8a/
