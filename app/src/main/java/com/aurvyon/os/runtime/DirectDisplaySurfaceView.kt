@@ -5,10 +5,13 @@ import android.util.AttributeSet
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import java.nio.ByteBuffer
 
 /**
- * Android-native display surface foundation.
- * This validates Android Surface -> EGL -> GLES only; it is not a Wayland compositor.
+ * Android-native display surface.
+ *
+ * The native renderer owns EGL/GLES and accepts tightly packed RGBA frames.
+ * A Linux compositor/frame transport is still required to supply those frames.
  */
 class DirectDisplaySurfaceView @JvmOverloads constructor(
     context: Context,
@@ -43,6 +46,21 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * Submit one tightly packed RGBA8888 frame to the native renderer.
+     * The buffer must be direct and contain at least width * height * 4 bytes.
+     * The native side copies the bytes before this method returns.
+     */
+    fun submitRgbaFrame(buffer: ByteBuffer, width: Int, height: Int) {
+        require(width > 0 && height > 0) { "Frame dimensions must be positive." }
+        require(buffer.isDirect) { "Frame buffer must be a direct ByteBuffer." }
+        require(buffer.remaining().toLong() >= width.toLong() * height.toLong() * 4L) {
+            "RGBA frame buffer is too small."
+        }
+        check(rendererAttached) { "Direct display surface is not attached." }
+        nativeSubmitFrame(buffer, width, height)
+    }
+
     private fun detachRenderer() {
         if (!rendererAttached) return
         rendererAttached = false
@@ -56,6 +74,7 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
     }
 
     private external fun nativeStart(surface: Surface)
+    private external fun nativeSubmitFrame(buffer: ByteBuffer, width: Int, height: Int)
     private external fun nativeStop()
 
     companion object {
