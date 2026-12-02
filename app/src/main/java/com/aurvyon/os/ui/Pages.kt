@@ -121,6 +121,9 @@ fun PageContent(
     linuxSessionActive: Boolean,
     linuxTerminalOutput: String,
     linuxTerminalCommand: String,
+    linuxPackageResults: List<Pair<String, String>>,
+    onSearchLinuxPackages: (String) -> Unit,
+    onInstallLinuxPackage: (String) -> Unit,
     onInstallLinux: () -> Unit,
     onResetLinuxInstallation: () -> Unit,
     onCreateLinuxAccount: () -> Unit,
@@ -160,6 +163,9 @@ fun PageContent(
             sessionActive = linuxSessionActive,
             terminalOutput = linuxTerminalOutput,
             terminalCommand = linuxTerminalCommand,
+            packageResults = linuxPackageResults,
+            onSearchPackages = onSearchLinuxPackages,
+            onInstallPackage = onInstallLinuxPackage,
             onInstall = onInstallLinux,
             onResetIncomplete = onResetLinuxInstallation,
             onCreateAccount = onCreateLinuxAccount,
@@ -364,6 +370,9 @@ private fun LinuxPage(
     sessionActive: Boolean,
     terminalOutput: String,
     terminalCommand: String,
+    packageResults: List<Pair<String, String>>,
+    onSearchPackages: (String) -> Unit,
+    onInstallPackage: (String) -> Unit,
     onInstall: () -> Unit,
     onResetIncomplete: () -> Unit,
     onCreateAccount: () -> Unit,
@@ -377,6 +386,7 @@ private fun LinuxPage(
     modifier: Modifier = Modifier
 ) {
     var showResetConfirmation by rememberSaveable { mutableStateOf(false) }
+    var packageQuery by rememberSaveable { mutableStateOf("") }
     val ready = snapshot.status == LinuxInstallStatus.READY && accountReady
     val rootfsReady = snapshot.status == LinuxInstallStatus.ROOTFS_READY
 
@@ -623,6 +633,107 @@ private fun LinuxPage(
                         StatusChip("SESSION RUNNING", Lime)
                     }
                 }
+            }
+        }
+
+        if (ready) {
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Eyebrow("DEBIAN REPOSITORIES  /  ARM64 PACKAGES")
+                        Text("Linux App Store", color = Porcelain, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    }
+                    StatusChip("APT", Lime)
+                }
+                Text(
+                    "Find and install apps from Debian's official package repositories. Packages are selected for this Debian ARM64 system.",
+                    color = PorcelainMuted,
+                    fontSize = 10.sp,
+                    lineHeight = 15.sp
+                )
+                OutlinedTextField(
+                    value = packageQuery,
+                    onValueChange = { packageQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("Search Linux apps or packages") },
+                    placeholder = { Text("e.g. firefox, gimp, vlc") },
+                    enabled = !actionRunning
+                )
+                Button(
+                    onClick = { onSearchPackages(packageQuery) },
+                    enabled = !actionRunning && packageQuery.trim().length >= 2,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = ElectricBlue, contentColor = Porcelain)
+                ) {
+                    if (actionRunning) {
+                        CircularProgressIndicator(modifier = Modifier.size(15.dp), strokeWidth = 2.dp, color = Porcelain)
+                        Text("  Working…", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    } else {
+                        Text("Search Debian packages", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Text("QUICK CATEGORIES", color = Steel, fontSize = 8.sp, fontWeight = FontWeight.Bold, fontFamily = AurvyonMono)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("browser", "editor", "media").forEach { category ->
+                        OutlinedButton(
+                            onClick = {
+                                packageQuery = category
+                                onSearchPackages(category)
+                            },
+                            enabled = !actionRunning,
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 9.dp, vertical = 4.dp)
+                        ) {
+                            Text(category.replaceFirstChar { it.uppercase() }, fontSize = 9.sp)
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("development", "terminal", "file manager").forEach { category ->
+                        OutlinedButton(
+                            onClick = {
+                                packageQuery = category
+                                onSearchPackages(category)
+                            },
+                            enabled = !actionRunning,
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 9.dp, vertical = 4.dp)
+                        ) {
+                            Text(category.replaceFirstChar { it.uppercase() }, fontSize = 9.sp)
+                        }
+                    }
+                }
+                if (packageResults.isNotEmpty()) {
+                    SectionLabel("SEARCH RESULTS  /  ${packageResults.size}")
+                    packageResults.forEach { (name, description) ->
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(CarbonRaised).padding(11.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(name, color = Porcelain, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(description, color = PorcelainMuted, fontSize = 9.sp, lineHeight = 13.sp)
+                            }
+                            OutlinedButton(
+                                onClick = { onInstallPackage(name) },
+                                enabled = !actionRunning,
+                                shape = RoundedCornerShape(9.dp)
+                            ) {
+                                Text("Install", fontSize = 9.sp)
+                            }
+                        }
+                    }
+                }
+                Text(
+                    "The terminal below runs commands as your normal Linux user. Package installation from this store uses Debian's package manager with administrator privileges inside the isolated PRoot Debian environment.",
+                    color = Steel,
+                    fontSize = 9.sp,
+                    lineHeight = 13.sp
+                )
             }
         }
 
