@@ -47,7 +47,7 @@ object LinuxRuntimeManager {
 
         val release = runCatching { osRelease.readText() }.getOrDefault("")
         val isDebian13 = release.contains("ID=debian") &&
-            (release.contains("VERSION_ID=\\"13\\"") || release.contains("VERSION_ID=13"))
+            (release.contains("VERSION_ID=\"13\"") || release.contains("VERSION_ID=13"))
         if (!isDebian13) {
             return LinuxRuntimeSnapshot(
                 LinuxInstallStatus.INCOMPLETE,
