@@ -160,7 +160,7 @@ class LinuxRuntimeCoordinator(context: Context) {
             set -e
             export DEBIAN_FRONTEND=noninteractive
             apt-get update
-            apt-cache search --names-only '$cleanQuery' | head -n 60
+            apt-cache search '$cleanQuery' | head -n 60
         """.trimIndent()
         runCommand(
             listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root", "--", "/bin/bash", "-lc", script),
