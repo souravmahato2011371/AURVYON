@@ -19,6 +19,7 @@ The native Android application currently includes:
 - PTY-backed Linux command terminal.
 - Optional XFCE package installation and an embedded localhost-only VNC/noVNC desktop viewer.
 - Windows compatibility assessment UI for Wine/Box64, Proton and graphics translation requirements.
+- Dedicated Mac Apps workspace with honest local-versus-remote compatibility status.
 
 See the implementation status, Linux runtime, Linux desktop, Windows compatibility and release readiness documents for exact capability and validation boundaries.
 
@@ -43,6 +44,7 @@ See the implementation status, Linux runtime, Linux desktop, Windows compatibili
 | Default Linux identity | Named, verified unprivileged guest user |
 | Android apps | Native Android PackageManager / Activity launch |
 | Windows runtime | Not yet integrated; diagnostics only |
+| macOS apps | Roadmap and compatibility workspace; no local runtime |
 | Initial interface | Original AURVYON Desktop Mode |
 
 ## Build and test
