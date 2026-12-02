@@ -14,10 +14,11 @@ import java.io.File
 internal data class LinuxDesktopPorts(val vncPort: Int, val webPort: Int)
 
 internal fun chooseLinuxDesktopPorts(): LinuxDesktopPorts {
-    val vncPort = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { it.localPort }
-    val webPort = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { it.localPort }
-    require(vncPort != webPort) { "Could not allocate distinct local desktop ports." }
-    return LinuxDesktopPorts(vncPort = vncPort, webPort = webPort)
+    ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { vncSocket ->
+        ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { webSocket ->
+            return LinuxDesktopPorts(vncPort = vncSocket.localPort, webPort = webSocket.localPort)
+        }
+    }
 }
 data class LinuxDesktopConnection(
     val session: ProotLauncher.Session,
@@ -104,7 +105,15 @@ class LinuxDesktopManager(
             sleep 0.4
             kill -0 "${'$'}web_pid" 2>/dev/null || { cat "${'$'}log_file"; exit 1; }
             echo "$guiReady"
-            if wait -n "${'        """.trimIndent()
+            if wait -n "${'$'}vnc_pid" "${'$'}desktop_pid" "${'$'}web_pid"; then
+                service_status=0
+            else
+                service_status=${'$'}?
+            fi
+            echo "AURVYON desktop service exited."
+            cat "${'$'}log_file"
+            exit "${'$'}service_status"
+        """.trimIndent()
 
         val args = listOf(
             "login", AurvyonProotHost.DISTRO_ALIAS,
