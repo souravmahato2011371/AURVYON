@@ -271,3 +271,6 @@ data class LinuxIdentityVerification(
 
 internal fun chpasswdInput(username: String, password: String): ByteArray =
     "$username:$password\n\u0004".toByteArray(StandardCharsets.UTF_8)
+
+internal fun linuxTerminalInput(command: String): ByteArray =
+    (command + "\n").toByteArray(StandardCharsets.UTF_8)
