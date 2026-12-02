@@ -110,12 +110,11 @@ class LinuxRuntimeCoordinator(context: Context) {
             else
                 password_status=$?
                 stty echo
-                exit "${'
+                exit "${'$'}password_status"
             fi
             passwd -l root >/dev/null 2>&1 || true
             printf '\n%s\n' '$savedMarker'
-        """.trimIndent().replace("$", "$")
-
+        """.trimIndent()
         val args = listOf(
             "login", AurvyonProotHost.DISTRO_ALIAS,
             "--user", "root",
