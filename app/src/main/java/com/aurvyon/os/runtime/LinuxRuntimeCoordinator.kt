@@ -103,7 +103,178 @@ class LinuxRuntimeCoordinator(context: Context) {
             else
                 password_status=$?
                 stty echo
-                exit "$password_status"
+                exit "${'
+            fi
+            passwd -l root >/dev/null 2>&1 || true
+            printf '\n$savedMarker\n'
+        """.trimIndent()
+
+        val args = listOf(
+            "login", AurvyonProotHost.DISTRO_ALIAS,
+            "--user", "root",
+            "--", "/bin/bash", "-lc", script
+        )
+
+        val result = runInteractiveCommand(args, onOutput) { currentOutput, session ->
+            if (currentOutput.contains(readyMarker)) {
+                val passwordInput = chpasswdInput(username, password)
+                val written = session.write(passwordInput)
+                if (written != passwordInput.size) {
+                    throw IllegalStateException("Could not complete password input to Debian's password utility.")
+                }
+            }
+        }
+
+        if (!result.succeeded || !result.output.contains(savedMarker)) {
+            throw IllegalStateException(
+                result.output.takeLast(1200).ifBlank { "Linux account creation failed (exit ${result.exitCode})." }
+            )
+        }
+
+        val verify = runCommand(
+            listOf(
+                "login", AurvyonProotHost.DISTRO_ALIAS,
+                "--user", "root",
+                "--", "/bin/su", "-l", username,
+                "-c", "id -u; id -un"
+            ),
+            onOutput
+        )
+
+        val values = verify.output
+            .lineSequence()
+            .map { it.trim().replace("\u001B\\[[;\\d]*m".toRegex(), "") }
+            .filter { it.isNotEmpty() }
+            .toList()
+        val numericUid = values.firstNotNullOfOrNull { it.toIntOrNull() }
+        val usernameVerified = values.any { it == username }
+        if (!verify.succeeded || numericUid == null || numericUid == 0 || !usernameVerified) {
+            throw IllegalStateException(
+                "Debian did not prove a non-root login for '$username'. The normal session is disabled."
+            )
+        }
+
+        LinuxCommandResult(0, result.output + "\nVerified guest identity: $username (UID $numericUid).")
+    }
+
+    fun verifyNormalUserIdentity(username: String): LinuxIdentityVerification {
+        val validation = LinuxRuntimeManager.validateUsername(username)
+        require(validation.isValid) { validation.message }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+
+        val result = runCommand(
+            listOf(
+                "login", AurvyonProotHost.DISTRO_ALIAS,
+                "--user", "root",
+                "--", "/bin/su", "-l", username,
+                "-c", "id -u; id -un"
+            ),
+            onOutput = {}
+        )
+        if (!result.succeeded) {
+            throw IllegalStateException(
+                result.output.takeLast(1000).ifBlank { "Could not verify the Linux account." }
+            )
+        }
+
+        val cleanLines = result.output.lineSequence()
+            .map { it.trim().replace("\u001B\\[[;\\d]*m".toRegex(), "") }
+            .filter { it.isNotEmpty() }
+            .toList()
+        val uid = cleanLines.firstNotNullOfOrNull { it.toIntOrNull() }
+        val reportedUsername = cleanLines.firstOrNull { it == username }
+        if (uid == null || uid == 0 || reportedUsername == null) {
+            throw IllegalStateException(
+                "The Linux account did not verify as a non-root user. Interactive session is disabled."
+            )
+        }
+        return LinuxIdentityVerification(username = reportedUsername, uid = uid)
+    }
+
+    fun startNormalUserSession(username: String): ProotLauncher.Session? {
+        val validation = LinuxRuntimeManager.validateUsername(username)
+        require(validation.isValid) { validation.message }
+        val identity = verifyNormalUserIdentity(username)
+        require(identity.uid != 0) { "Refusing to start a root Linux session." }
+        host.prepare()
+        return launcher.runCommand(
+            listOf(
+                "login", AurvyonProotHost.DISTRO_ALIAS,
+                "--user", "root",
+                "--", "/bin/su", "-l", username
+            ),
+            rows = 32,
+            cols = 100
+        )
+    }
+
+    private fun runCommand(
+        args: List<String>,
+        onOutput: (String) -> Unit
+    ): LinuxCommandResult = runInteractiveCommand(args, onOutput, null)
+
+    private fun runInteractiveCommand(
+        args: List<String>,
+        onOutput: (String) -> Unit,
+        inputWhen: ((String, ProotLauncher.Session) -> Unit)?
+    ): LinuxCommandResult {
+        val session = launcher.runCommand(args, rows = 40, cols = 110)
+            ?: throw IllegalStateException("AURVYON could not start its PRoot process.")
+        val output = StringBuilder()
+        val buffer = ByteArray(8192)
+        var inputSent = false
+        var inputFailure: Throwable? = null
+
+        try {
+            while (true) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) continue
+
+                val chunk = String(buffer, 0, count, StandardCharsets.UTF_8)
+                output.append(chunk)
+                if (output.length > 120_000) {
+                    output.delete(0, output.length - 90_000)
+                }
+                onOutput(chunk)
+
+                if (!inputSent && inputWhen != null && output.contains("AURVYON_PASSWORD_INPUT_READY")) {
+                    try {
+                        inputWhen(output.toString(), session)
+                        inputSent = true
+                    } catch (error: Throwable) {
+                        inputFailure = error
+                        break
+                    }
+                }
+            }
+        } finally {
+            session.close()
+        }
+
+        inputFailure?.let { throw it }
+
+        val deadline = System.nanoTime() + 5_000_000_000L
+        while (session.exitCode == null && System.nanoTime() < deadline) {
+            Thread.sleep(20)
+        }
+
+        return LinuxCommandResult(session.exitCode ?: 124, output.toString())
+    }
+}
+
+data class LinuxIdentityVerification(
+    val username: String,
+    val uid: Int
+)
+
+internal fun chpasswdInput(username: String, password: String): ByteArray =
+    "$username:$password\n\u0004".toByteArray(StandardCharsets.UTF_8)
+
+internal fun linuxTerminalInput(command: String): ByteArray =
+    (command + "\n").toByteArray(StandardCharsets.UTF_8)
+}password_status"
             fi
             passwd -l root >/dev/null 2>&1 || true
             printf '\n$savedMarker\n'
