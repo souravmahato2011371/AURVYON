@@ -4,12 +4,13 @@
 
 AURVYON is an Android application hosting a Linux userspace and presenting an original desktop-oriented experience. Android remains the host operating system and supplies the kernel, application lifecycle, permissions, storage framework, graphics drivers, and hardware access.
 
-The initial product must include two application ecosystems:
+The product target is three application ecosystems:
 
 - Android-native applications, started by Android through supported intents and package APIs.
 - Linux ARM64 applications, started inside the Debian userspace and presented through the Linux display integration.
+- Supported Windows applications and games, started through a dedicated compatibility runtime (Wine plus a compatible ARM translation layer and optional graphics translation).
 
-They share AURVYON's launcher and desktop shell, but they do not share an execution environment.
+They share AURVYON's launcher and desktop shell, but they do not share an execution environment. Windows compatibility is conditional and must be validated per app and device.
 
 ## 2. Layered architecture
 
@@ -61,20 +62,12 @@ Native Kotlin application responsible for:
 - Android apps remain native Android activities/windows where the device and Android version support them.
 - Floating Mode is a later mode and must preserve the same Linux processes, files, and session when switching modes.
 
-### F. macOS application layer
+### F. Unified application layer
 
-macOS applications are a later compatibility target, not part of the Debian execution environment. The architecture must keep two distinct routes:
-
-- **Remote Mac workspace:** a user-controlled Mac host runs its own macOS applications; AURVYON pairs securely and streams the remote display/input. Remote apps must be labeled remote, and the Mac host remains responsible for execution, licensing, updates, and file permissions.
-- **Local compatibility research:** investigate Mach-O executable formats, Apple Silicon ARM64, required Apple frameworks/services, code signing, entitlements, and licensing. Do not assume that ARM64 binaries are portable between Linux and macOS. Do not bundle proprietary macOS components or claim compatibility without per-app testing.
-
-AURVYON must not execute imported `.app`, `.dmg`, or `.pkg` files locally unless a separately validated and legally distributable runtime is implemented. Package inspection is not execution support.
-
-### G. Unified application layer
-
-The launcher presents both Android and Linux applications with clear source/runtime metadata. It routes each launch to the correct system:
+The launcher presents Android, Linux, and Windows applications with clear source/runtime metadata. It routes each launch to the correct system:
 - Android package -> Android launch API.
 - Linux desktop entry or executable -> Linux runtime manager.
+- Windows executable or installer -> validated Windows compatibility profile and runtime manager.
 
 A failed or unavailable application must be reported honestly; the launcher must not imply that every installed app is compatible.
 
@@ -120,7 +113,7 @@ Initial engineering target: Android device with 6 GB RAM. This is a design const
 
 - Replacing Android or booting a standalone Linux kernel.
 - Requiring root, bootloader unlocking, custom recovery, or kernel modules.
-- Claiming Windows, macOS, or iOS/iPadOS application compatibility.
+- Claiming Windows application compatibility without a per-app and per-device pass result. macOS and iOS/iPadOS are postponed.
 - Assuming full desktop Linux hardware access.
 - Claiming PRoot provides strong isolation from the Android kernel.
 - Treating a UI mockup as evidence that runtime integration works.
