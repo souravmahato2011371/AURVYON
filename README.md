@@ -19,13 +19,12 @@ The native Android application currently includes:
 - PTY-backed Linux command terminal.
 - Optional XFCE package installation and an embedded localhost-only VNC/noVNC desktop viewer.
 - Windows compatibility assessment UI for Wine/Box64, Proton and graphics translation requirements.
-- Dedicated Mac Apps workspace with honest local-versus-remote compatibility status.
 
 See the implementation status, Linux runtime, Linux desktop, Windows compatibility and release readiness documents for exact capability and validation boundaries.
 
 ## Product principles
 
-- **Two application ecosystems:** Android-native and Debian Linux apps remain in their correct runtime.
+- **Three targeted application ecosystems:** Android-native, Debian Linux, and supported Windows apps/games each run through their own appropriate runtime.
 - **Normal Linux user by default:** AURVYON creates a named account and verifies the guest UID/username before enabling terminal or desktop sessions. It refuses UID 0.
 - **Desktop first:** the initial interface is AURVYON Desktop Mode. Floating Mode with session continuity is a later milestone.
 - **Original visual language:** Neo-Constructivist Pop, designed for AURVYON rather than copied from another OS.
@@ -44,7 +43,6 @@ See the implementation status, Linux runtime, Linux desktop, Windows compatibili
 | Default Linux identity | Named, verified unprivileged guest user |
 | Android apps | Native Android PackageManager / Activity launch |
 | Windows runtime | Not yet integrated; diagnostics only |
-| macOS apps | Roadmap and compatibility workspace; no local runtime |
 | Initial interface | Original AURVYON Desktop Mode |
 
 ## Build and test
@@ -63,10 +61,10 @@ Open AURVYON Releases, choose the latest successful development build, and downl
 - A user-selected folder grant is not represented as a Linux mount until an explicit, validated file bridge exists.
 - PRoot's emulated identity is not Android root.
 
-## Later stages
+## Delivery priorities
 
-1. Validate Debian/PRoot and XFCE on the actual target tablet.
-2. Complete Linux application discovery and launch integration.
-3. Floating Mode with persistent sessions.
-4. Wine + Box64 and optional Proton compatibility research, with GPU-specific validation.
-5. macOS and iOS/iPadOS application feasibility research.
+1. **Android native applications:** complete launcher discovery, launch safety, lifecycle handling, tablet UI, and crash diagnostics.
+2. **Linux applications:** finish Debian installation/recovery, normal-user sessions, desktop-entry discovery, GUI launch/close, file bridge, and resource controls.
+3. **Windows applications and games:** integrate a legally distributable Wine + ARM translation runtime, then graphics translation and optional game-focused components only where the device supports them. Maintain a per-application compatibility matrix.
+
+macOS and iOS/iPadOS are explicitly postponed. Floating Mode follows after the three application ecosystems are stable.
