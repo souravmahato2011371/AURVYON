@@ -295,7 +295,7 @@ fun AurvyonApp() {
         if (command.isBlank()) return
         linuxTerminalCommand = ""
         linuxScope.launch(Dispatchers.IO) {
-            session.write((command + "\n").toByteArray(StandardCharsets.UTF_8))
+            session.write(com.aurvyon.os.runtime.linuxTerminalInput(command))
         }
     }
 
