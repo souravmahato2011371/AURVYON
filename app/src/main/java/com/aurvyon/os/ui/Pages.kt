@@ -248,7 +248,7 @@ private fun WorkspacePage(
                 Text("A", color = Carbon, fontWeight = FontWeight.Black, fontSize = 20.sp)
             }
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text("One desktop. Two app worlds.", color = Porcelain, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text("One desktop. Three app worlds.", color = Porcelain, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 Text("Android-native now. Debian userspace is the next runtime milestone.", color = PorcelainMuted, fontSize = 10.sp)
             }
             Text("01", color = SignalOrange, fontWeight = FontWeight.Black, fontSize = 17.sp)
