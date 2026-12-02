@@ -64,29 +64,29 @@ class LinuxDesktopManager(
         val script = """
             set -eu
             export DISPLAY=:$display
-            export XDG_RUNTIME_DIR="$HOME/.cache/aurvyon-xdg-runtime"
+            export XDG_RUNTIME_DIR="${'$'}HOME/.cache/aurvyon-xdg-runtime"
             export XDG_CURRENT_DESKTOP=XFCE
             export XDG_SESSION_TYPE=x11
-            mkdir -p "$XDG_RUNTIME_DIR" "$HOME/.vnc" /tmp/.X11-unix
-            chmod 700 "$XDG_RUNTIME_DIR"
-            password_file="$HOME/.vnc/aurvyon.passwd"
-            log_file="$HOME/.vnc/aurvyon.log"
+            mkdir -p "${'$'}XDG_RUNTIME_DIR" "${'$'}HOME/.vnc" /tmp/.X11-unix
+            chmod 700 "${'$'}XDG_RUNTIME_DIR"
+            password_file="${'$'}HOME/.vnc/aurvyon.passwd"
+            log_file="${'$'}HOME/.vnc/aurvyon.log"
             rm -f /tmp/.X100-lock /tmp/.X11-unix/X100
             stty -echo
             echo "$passwordReady"
-            tigervncpasswd -f > "$password_file"
+            tigervncpasswd -f > "${'$'}password_file"
             stty echo
-            chmod 600 "$password_file"
+            chmod 600 "${'$'}password_file"
             Xtigervnc :$display -rfbport $vncPort -geometry 1280x800 -depth 24 \
-                -SecurityTypes VncAuth -PasswordFile "$password_file" -localhost \
-                > "$log_file" 2>&1 &
-            vnc_pid=$!
+                -SecurityTypes VncAuth -PasswordFile "${'$'}password_file" -localhost \
+                > "${'$'}log_file" 2>&1 &
+            vnc_pid=${'$'}!
             desktop_pid=
             web_pid=
             cleanup() {
-                [ -n "$web_pid" ] && kill "$web_pid" 2>/dev/null || true
-                [ -n "$desktop_pid" ] && kill "$desktop_pid" 2>/dev/null || true
-                [ -n "$vnc_pid" ] && kill "$vnc_pid" 2>/dev/null || true
+                [ -n "${'$'}web_pid" ] && kill "${'$'}web_pid" 2>/dev/null || true
+                [ -n "${'$'}desktop_pid" ] && kill "${'$'}desktop_pid" 2>/dev/null || true
+                [ -n "${'$'}vnc_pid" ] && kill "${'$'}vnc_pid" 2>/dev/null || true
                 rm -f /tmp/.X100-lock /tmp/.X11-unix/X100
             }
             trap cleanup EXIT INT TERM
@@ -96,27 +96,27 @@ class LinuxDesktopManager(
                     ready=true
                     break
                 fi
-                kill -0 "$vnc_pid" 2>/dev/null || { cat "$log_file"; exit 1; }
+                kill -0 "${'$'}vnc_pid" 2>/dev/null || { cat "${'$'}log_file"; exit 1; }
                 sleep 0.1
             done
-            [ "$ready" = true ] || { cat "$log_file"; exit 1; }
-            dbus-run-session -- startxfce4 >> "$log_file" 2>&1 &
-            desktop_pid=$!
+            [ "${'$'}ready" = true ] || { cat "${'$'}log_file"; exit 1; }
+            dbus-run-session -- startxfce4 >> "${'$'}log_file" 2>&1 &
+            desktop_pid=${'$'}!
             sleep 1
-            kill -0 "$desktop_pid" 2>/dev/null || { cat "$log_file"; exit 1; }
-            websockify --web=/usr/share/novnc 127.0.0.1:$webPort 127.0.0.1:$vncPort >> "$log_file" 2>&1 &
-            web_pid=$!
+            kill -0 "${'$'}desktop_pid" 2>/dev/null || { cat "${'$'}log_file"; exit 1; }
+            websockify --web=/usr/share/novnc 127.0.0.1:$webPort 127.0.0.1:$vncPort >> "${'$'}log_file" 2>&1 &
+            web_pid=${'$'}!
             sleep 0.4
-            kill -0 "$web_pid" 2>/dev/null || { cat "$log_file"; exit 1; }
+            kill -0 "${'$'}web_pid" 2>/dev/null || { cat "${'$'}log_file"; exit 1; }
             echo "$guiReady"
-            if wait -n "$vnc_pid" "$desktop_pid" "$web_pid"; then
+            if wait -n "${'$'}vnc_pid" "${'$'}desktop_pid" "${'$'}web_pid"; then
                 service_status=0
             else
-                service_status=$?
+                service_status=${'$'}?
             fi
             echo "AURVYON desktop service exited."
-            cat "$log_file"
-            exit "$service_status"
+            cat "${'$'}log_file"
+            exit "${'$'}service_status"
         """.trimIndent()
 
         val args = listOf(
