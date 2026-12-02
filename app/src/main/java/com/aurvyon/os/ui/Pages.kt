@@ -30,6 +30,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,6 +39,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -111,6 +113,7 @@ fun PageContent(
     linuxTerminalOutput: String,
     linuxTerminalCommand: String,
     onInstallLinux: () -> Unit,
+    onResetLinuxInstallation: () -> Unit,
     onCreateLinuxAccount: () -> Unit,
     onLinuxUsernameChange: (String) -> Unit,
     onLinuxPasswordChange: (String) -> Unit,
@@ -149,6 +152,7 @@ fun PageContent(
             terminalOutput = linuxTerminalOutput,
             terminalCommand = linuxTerminalCommand,
             onInstall = onInstallLinux,
+            onResetIncomplete = onResetLinuxInstallation,
             onCreateAccount = onCreateLinuxAccount,
             onUsernameChange = onLinuxUsernameChange,
             onPasswordChange = onLinuxPasswordChange,
@@ -352,6 +356,7 @@ private fun LinuxPage(
     terminalOutput: String,
     terminalCommand: String,
     onInstall: () -> Unit,
+    onResetIncomplete: () -> Unit,
     onCreateAccount: () -> Unit,
     onUsernameChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
@@ -362,8 +367,34 @@ private fun LinuxPage(
     onSendTerminalCommand: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var showResetConfirmation by rememberSaveable { mutableStateOf(false) }
     val ready = snapshot.status == LinuxInstallStatus.READY && accountReady
     val rootfsReady = snapshot.status == LinuxInstallStatus.ROOTFS_READY
+
+    if (showResetConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirmation = false },
+            title = { Text("Reset incomplete Debian installation?") },
+            text = {
+                Text("This removes only the incomplete AURVYON Debian distribution files. The Android PRoot engine and its shared download cache are kept.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showResetConfirmation = false
+                        onResetIncomplete()
+                    }
+                ) {
+                    Text("Reset installation")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetConfirmation = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp),
@@ -449,6 +480,16 @@ private fun LinuxPage(
                             Text("  Installing Debian…", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         } else {
                             Text("Install Debian 13 ARM64", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    if (snapshot.status == LinuxInstallStatus.INCOMPLETE) {
+                        OutlinedButton(
+                            onClick = { showResetConfirmation = true },
+                            enabled = !actionRunning,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(13.dp)
+                        ) {
+                            Text("Reset incomplete installation", fontSize = 11.sp)
                         }
                     }
                 }
