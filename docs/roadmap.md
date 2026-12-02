@@ -38,56 +38,45 @@ Acceptance:
 - Offline startup works after installation.
 - PRoot limitations and resource costs are measured and documented.
 
-## Stage 3 — Two App Ecosystems in One Desktop
+## Stage 3 — Windows Applications and Games
 
 Deliverables:
-- Unified launcher with Android and Linux app categories.
-- Android package discovery and launching.
-- Linux application metadata and launch routing.
-- Linux graphical display bridge selected and tested on target device.
-- Terminal with optional automatic Fastfetch startup.
-- Clear errors for unsupported architectures, missing libraries, and display failures.
+- Windows runtime architecture and a device capability gate for the target Android tablet.
+- Legally distributable Wine runtime and ARM64-to-x86/x86-64 translation components, with pinned versions and license notices.
+- Isolated per-application Windows prefixes, profiles, environment variables, and install/uninstall/backup flows.
+- Windows executable and installer import with format validation, safe extraction, and explicit user consent.
+- Optional DXVK/VKD3D graphics translation only when the detected driver and required extensions pass capability checks.
+- A separate game profile and input mapping; Proton is evaluated as an optional game-focused route, not assumed to be a drop-in Android runtime.
+- Compatibility database recording app version, runtime version, device/GPU profile, settings, launch result, stability, and known limitations.
+- Process supervision, bounded logs, timeouts, clean shutdown, and rollback after failed setup.
+- Clear unsupported-app messages and a safe fallback to the desktop.
 
 Acceptance:
-- A native Android app and a Linux ARM64 app can both be launched from AURVYON's desktop.
-- Each app runs in its correct environment.
-- Linux GUI rendering, input, and process shutdown are verified.
-- Fastfetch is optional and runs only in interactive terminal sessions.
+- The Windows runtime installs and launches only on devices that pass its minimum capability checks.
+- A known-good Windows test application installs, launches, renders, receives input, and exits cleanly on the target tablet.
+- A known-good game is tested separately; no game compatibility is inferred from a successful desktop app.
+- Each application is marked supported only after a repeatable test on the exact runtime and graphics profile.
+- A failed Windows process cannot crash the AURVYON host or corrupt another app's prefix.
+- Runtime downloads are checksum-verified, version-pinned, license-audited, and recoverable.
+- Unsupported graphics paths are disabled rather than silently selected.
 
-## Stage 4 — Floating Mode
+## Stage 4 — Cross-ecosystem stability and Floating Mode
 
 Deliverables:
-- Android multi-window integration where supported.
-- Internal floating-window fallback where appropriate.
-- Desktop/Floating mode switch.
-- Session and process continuity across mode changes.
+- Android/Linux/Windows app lifecycle supervision and crash isolation.
+- Per-app resource limits, process termination, storage accounting, and diagnostics.
+- Android multi-window integration where supported and an internal floating-window fallback.
+- Desktop/Floating mode switch with explicit session continuity behavior.
+- Automated regression, interruption, low-memory, rotation, screen-off, and recovery tests.
 
 Acceptance:
-- Mode switching does not unintentionally terminate Linux processes.
+- One app's crash does not terminate the desktop or unrelated apps.
+- Mode switching does not unexpectedly terminate supported Linux or Windows sessions.
 - Unsupported device behavior is clearly communicated.
 
-## Stage 5 — Windows Applications and Games Research
+## Deferred platforms
 
-Investigate Wine, ARM translation, graphics translation, input, and per-application compatibility. Publish a tested compatibility matrix before making support claims.
-
-## Stage 6 — macOS Application Support
-
-Deliverables:
-- Dedicated Mac Apps workspace with explicit compatibility status.
-- macOS application package metadata inspection for supported file types, without pretending that an imported package is executable.
-- Remote Mac workspace architecture for a user-owned Mac host, including authenticated pairing, encrypted transport, display/input streaming, session lifecycle, and clear host ownership.
-- Local compatibility feasibility research covering Mach-O formats, Apple Silicon ARM64, required macOS frameworks/services, signing, licensing, and runtime constraints.
-- Per-application compatibility records and a deny-by-default launch policy.
-
-Acceptance:
-- AURVYON never labels a Mac app locally launchable without a working local runtime and a recorded device test.
-- Remote execution is clearly labeled as remote and requires explicit pairing with a user-controlled Mac.
-- No macOS system files, frameworks, or proprietary components are redistributed without authorization.
-- Compatibility claims are limited to individually tested applications.
-
-## Stage 7 — iOS/iPadOS Application Research
-
-Investigate technical, signing, runtime, hardware, and licensing restrictions. Do not imply that iOS applications can generally run on Android.
+macOS and iOS/iPadOS are postponed. No navigation, runtime, or compatibility claims for those platforms are part of the current delivery scope.
 
 ## Development rule
 
