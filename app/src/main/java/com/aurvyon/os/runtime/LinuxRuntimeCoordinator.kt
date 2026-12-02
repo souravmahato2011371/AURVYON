@@ -98,8 +98,13 @@ class LinuxRuntimeCoordinator(context: Context) {
             fi
             stty -echo
             printf '\n$readyMarker\n'
-            chpasswd
-            stty echo
+            if chpasswd; then
+                stty echo
+            else
+                password_status=$?
+                stty echo
+                exit "$password_status"
+            fi
             passwd -l root >/dev/null 2>&1 || true
             printf '\n$savedMarker\n'
         """.trimIndent()
@@ -112,10 +117,10 @@ class LinuxRuntimeCoordinator(context: Context) {
 
         val result = runInteractiveCommand(args, onOutput) { currentOutput, session ->
             if (currentOutput.contains(readyMarker)) {
-                val secretLine = "$username:$password\n".toByteArray(StandardCharsets.UTF_8)
-                val written = session.write(secretLine)
-                if (written != secretLine.size) {
-                    throw IllegalStateException("Could not send the password to Debian's password utility.")
+                val passwordInput = chpasswdInput(username, password)
+                val written = session.write(passwordInput)
+                if (written != passwordInput.size) {
+                    throw IllegalStateException("Could not complete password input to Debian's password utility.")
                 }
             }
         }
@@ -263,3 +268,6 @@ data class LinuxIdentityVerification(
     val username: String,
     val uid: Int
 )
+
+internal fun chpasswdInput(username: String, password: String): ByteArray =
+    "$username:$password\n\u0004".toByteArray(StandardCharsets.UTF_8)
