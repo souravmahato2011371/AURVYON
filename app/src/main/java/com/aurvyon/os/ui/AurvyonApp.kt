@@ -205,7 +205,7 @@ fun AurvyonApp() {
                 if (!linuxDesktopReady) {
                     throw IllegalStateException("The desktop packages installed but the required XFCE/VNC files are missing.")
                 }
-                linuxActionLogs += "\\nAURVYON graphical desktop is ready."
+                linuxActionLogs += "\nAURVYON graphical desktop is ready."
             } catch (error: Exception) {
                 linuxActionError = error.message ?: "Could not install the Linux graphical desktop."
                 linuxDesktopReady = LinuxRuntimeManager.isDesktopInstalled(context.filesDir)
@@ -260,7 +260,7 @@ fun AurvyonApp() {
         }
         if (linuxDesktopConnection === connection) {
             linuxDesktopConnection = null
-            appendLinuxLog("\\n[Linux graphical desktop session ended]")
+            appendLinuxLog("\n[Linux graphical desktop session ended]")
         }
     }
 
@@ -274,7 +274,7 @@ fun AurvyonApp() {
                 val session = withContext(Dispatchers.IO) {
                     linuxCoordinator.startNormalUserSession(username)
                 } ?: throw IllegalStateException("AURVYON could not start the Linux terminal.")
-                linuxTerminalOutput = "AURVYON Linux session: $username\\n"
+                linuxTerminalOutput = "AURVYON Linux session: $username\n"
                 linuxSession = session
             } catch (error: Exception) {
                 linuxActionError = error.message ?: "Could not start the Linux session."
@@ -295,7 +295,7 @@ fun AurvyonApp() {
         if (command.isBlank()) return
         linuxTerminalCommand = ""
         linuxScope.launch(Dispatchers.IO) {
-            session.write((command + "\\n").toByteArray(StandardCharsets.UTF_8))
+            session.write((command + "\n").toByteArray(StandardCharsets.UTF_8))
         }
     }
 
@@ -316,7 +316,7 @@ fun AurvyonApp() {
             }
         }
         if (linuxSession === session) {
-            linuxTerminalOutput += "\\n[Linux session ended]"
+            linuxTerminalOutput += "\n[Linux session ended]"
             linuxSession = null
         }
     }
