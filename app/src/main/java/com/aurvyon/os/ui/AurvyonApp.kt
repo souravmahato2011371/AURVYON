@@ -423,67 +423,18 @@ fun AurvyonApp() {
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(Carbon).padding(10.dp)) {
-        val desktopLayout = maxWidth >= 820.dp
-        if (desktopLayout) {
-            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Sidebar(selectedSection) { selectedSection = it }
-                Column(
-                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(26.dp))
-                        .background(Panel).padding(horizontal = 22.dp, vertical = 16.dp)
-                ) {
-                    TopBar(deviceSnapshot)
-                    PageContent(
-                        section = selectedSection,
-                        apps = visibleApps,
-                        allAppCount = launchableApps.size,
-                        loadingApps = loadingApps,
-                        appLoadError = appLoadError,
-                        deviceSnapshot = deviceSnapshot,
-                        linuxSnapshot = linuxSnapshot,
-                                                linuxDesktopReady = linuxDesktopReady,
-                                                linuxDesktopUrl = linuxDesktopConnection?.url,
-                                                onInstallLinuxDesktop = ::installLinuxDesktop,
-                                                onOpenLinuxDesktop = ::openLinuxDesktop,
-                                                onCloseLinuxDesktop = ::closeLinuxDesktop,
-                        windowsSnapshot = windowsSnapshot,
-                        linuxActionRunning = linuxActionRunning,
-                        linuxActionLogs = linuxActionLogs,
-                        linuxActionError = linuxActionError,
-                        linuxUsername = linuxUsername,
-                        linuxPassword = linuxPassword,
-                        linuxPasswordConfirm = linuxPasswordConfirm,
-                        linuxAccountReady = savedLinuxUsername != null && linuxSnapshot.status == com.aurvyon.os.runtime.LinuxInstallStatus.READY,
-                        linuxSessionActive = linuxSession != null,
-                        linuxTerminalOutput = linuxTerminalOutput,
-                        linuxTerminalCommand = linuxTerminalCommand,
-                        onInstallLinux = ::installDebian,
-                        onResetLinuxInstallation = ::resetIncompleteLinuxInstallation,
-                        onCreateLinuxAccount = ::createLinuxAccount,
-                        onLinuxUsernameChange = { linuxUsername = it },
-                        onLinuxPasswordChange = { linuxPassword = it },
-                        onLinuxPasswordConfirmChange = { linuxPasswordConfirm = it },
-                        onOpenLinuxTerminal = ::openLinuxTerminal,
-                        onCloseLinuxTerminal = ::closeLinuxTerminal,
-                        onLinuxTerminalCommandChange = { linuxTerminalCommand = it },
-                        onSendLinuxTerminalCommand = ::sendLinuxTerminalCommand,
-                        sharedFolderUri = sharedFolderUri,
-                        compactGrid = compactGrid,
-                        showSystemApps = showSystemApps,
-                        isDefaultHome = isDefaultHome,
-                        onSetDefaultHome = ::requestHomeRole,
-                        onOpenApp = ::openAndroidApp,
-                        onRefreshApps = { refreshCounter++ },
-                        onShowApps = { selectedSection = DeskSection.APPLICATIONS },
-                        onPickFolder = { folderPicker.launch(null) },
-                        onCompactGridChange = { compactGrid = it },
-                        onShowSystemAppsChange = { showSystemApps = it },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        } else {
-            Column(Modifier.fillMaxSize().clip(RoundedCornerShape(23.dp)).background(Panel).padding(horizontal = 14.dp, vertical = 12.dp)) {
+    BoxWithConstraints(
+        Modifier.fillMaxSize().background(Carbon)
+            .padding(horizontal = if (maxWidth < 600.dp) 4.dp else 10.dp, vertical = if (maxWidth < 600.dp) 4.dp else 10.dp)
+    ) {
+        val phoneLayout = maxWidth < 600.dp
+        val fullSidebarLayout = maxWidth >= 900.dp
+
+        if (phoneLayout) {
+            Column(
+                Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)).background(Panel)
+                    .padding(horizontal = 10.dp, vertical = 9.dp)
+            ) {
                 TopBar(deviceSnapshot, compact = true)
                 PageContent(
                     section = selectedSection,
@@ -493,11 +444,11 @@ fun AurvyonApp() {
                     appLoadError = appLoadError,
                     deviceSnapshot = deviceSnapshot,
                     linuxSnapshot = linuxSnapshot,
-                                            linuxDesktopReady = linuxDesktopReady,
-                                            linuxDesktopUrl = linuxDesktopConnection?.url,
-                                            onInstallLinuxDesktop = ::installLinuxDesktop,
-                                            onOpenLinuxDesktop = ::openLinuxDesktop,
-                                            onCloseLinuxDesktop = ::closeLinuxDesktop,
+                    linuxDesktopReady = linuxDesktopReady,
+                    linuxDesktopUrl = linuxDesktopConnection?.url,
+                    onInstallLinuxDesktop = ::installLinuxDesktop,
+                    onOpenLinuxDesktop = ::openLinuxDesktop,
+                    onCloseLinuxDesktop = ::closeLinuxDesktop,
                     windowsSnapshot = windowsSnapshot,
                     linuxActionRunning = linuxActionRunning,
                     linuxActionLogs = linuxActionLogs,
@@ -510,7 +461,7 @@ fun AurvyonApp() {
                     linuxTerminalOutput = linuxTerminalOutput,
                     linuxTerminalCommand = linuxTerminalCommand,
                     onInstallLinux = ::installDebian,
-                        onResetLinuxInstallation = ::resetIncompleteLinuxInstallation,
+                    onResetLinuxInstallation = ::resetIncompleteLinuxInstallation,
                     onCreateLinuxAccount = ::createLinuxAccount,
                     onLinuxUsernameChange = { linuxUsername = it },
                     onLinuxPasswordChange = { linuxPassword = it },
@@ -532,8 +483,70 @@ fun AurvyonApp() {
                     onShowSystemAppsChange = { showSystemApps = it },
                     modifier = Modifier.weight(1f)
                 )
-                Spacer(Modifier.padding(top = 8.dp))
+                Spacer(Modifier.height(7.dp))
                 BottomNavigation(selectedSection) { selectedSection = it }
+            }
+        } else {
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (fullSidebarLayout) {
+                    Sidebar(selectedSection) { selectedSection = it }
+                } else {
+                    CompactNavigationRail(selectedSection) { selectedSection = it }
+                }
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(24.dp))
+                        .background(Panel)
+                        .padding(horizontal = if (fullSidebarLayout) 22.dp else 16.dp, vertical = 15.dp)
+                ) {
+                    TopBar(deviceSnapshot)
+                    PageContent(
+                        section = selectedSection,
+                    apps = visibleApps,
+                    allAppCount = launchableApps.size,
+                    loadingApps = loadingApps,
+                    appLoadError = appLoadError,
+                    deviceSnapshot = deviceSnapshot,
+                    linuxSnapshot = linuxSnapshot,
+                    linuxDesktopReady = linuxDesktopReady,
+                    linuxDesktopUrl = linuxDesktopConnection?.url,
+                    onInstallLinuxDesktop = ::installLinuxDesktop,
+                    onOpenLinuxDesktop = ::openLinuxDesktop,
+                    onCloseLinuxDesktop = ::closeLinuxDesktop,
+                    windowsSnapshot = windowsSnapshot,
+                    linuxActionRunning = linuxActionRunning,
+                    linuxActionLogs = linuxActionLogs,
+                    linuxActionError = linuxActionError,
+                    linuxUsername = linuxUsername,
+                    linuxPassword = linuxPassword,
+                    linuxPasswordConfirm = linuxPasswordConfirm,
+                    linuxAccountReady = savedLinuxUsername != null && linuxSnapshot.status == com.aurvyon.os.runtime.LinuxInstallStatus.READY,
+                    linuxSessionActive = linuxSession != null,
+                    linuxTerminalOutput = linuxTerminalOutput,
+                    linuxTerminalCommand = linuxTerminalCommand,
+                    onInstallLinux = ::installDebian,
+                    onResetLinuxInstallation = ::resetIncompleteLinuxInstallation,
+                    onCreateLinuxAccount = ::createLinuxAccount,
+                    onLinuxUsernameChange = { linuxUsername = it },
+                    onLinuxPasswordChange = { linuxPassword = it },
+                    onLinuxPasswordConfirmChange = { linuxPasswordConfirm = it },
+                    onOpenLinuxTerminal = ::openLinuxTerminal,
+                    onCloseLinuxTerminal = ::closeLinuxTerminal,
+                    onLinuxTerminalCommandChange = { linuxTerminalCommand = it },
+                    onSendLinuxTerminalCommand = ::sendLinuxTerminalCommand,
+                    sharedFolderUri = sharedFolderUri,
+                    compactGrid = compactGrid,
+                    showSystemApps = showSystemApps,
+                    isDefaultHome = isDefaultHome,
+                    onSetDefaultHome = ::requestHomeRole,
+                    onOpenApp = ::openAndroidApp,
+                    onRefreshApps = { refreshCounter++ },
+                    onShowApps = { selectedSection = DeskSection.APPLICATIONS },
+                    onPickFolder = { folderPicker.launch(null) },
+                    onCompactGridChange = { compactGrid = it },
+                    onShowSystemAppsChange = { showSystemApps = it },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
     }
