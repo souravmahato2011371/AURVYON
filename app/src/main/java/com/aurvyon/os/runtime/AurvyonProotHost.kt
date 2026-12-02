@@ -13,7 +13,7 @@ class AurvyonProotHost(context: Context) : ProotHost {
     override val prefixDir = File(appContext.filesDir, "linux/usr")
     override val homeDir = File(appContext.filesDir, "linux/home")
     override val packageName: String = appContext.packageName
-    override val cacheDir = File(appContext.cacheDir, "aurvyon-proot")
+    override val cacheDir = File(appContext.filesDir, "cache")
 
     override val dnsServers: List<String>
         get() = runCatching {
@@ -41,7 +41,8 @@ class AurvyonProotHost(context: Context) : ProotHost {
             File(prefixDir, "var/lib/pr/containers"),
             File(prefixDir, "var/lib/pr/dlcache"),
             homeDir,
-            cacheDir
+            cacheDir,
+            File(appContext.filesDir, "cache")
         )
         directories.forEach { directory ->
             if (!directory.mkdirs() && !directory.isDirectory) {
