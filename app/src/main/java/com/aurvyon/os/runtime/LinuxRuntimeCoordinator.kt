@@ -187,6 +187,25 @@ class LinuxRuntimeCoordinator(context: Context) {
         )
     }
 
+    suspend fun updateSystemPackages(onOutput: (String) -> Unit): LinuxCommandResult =
+        withContext(Dispatchers.IO) {
+            host.prepare()
+            require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+            val script = """
+                set -e
+                export DEBIAN_FRONTEND=noninteractive
+                apt-get update
+                apt-get upgrade -y
+                apt-get clean
+                rm -rf /var/lib/apt/lists/*
+            """.trimIndent()
+            runCommand(
+                listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                    "--", "/bin/bash", "-lc", script),
+                onOutput
+            )
+        }
+
     fun verifyNormalUserIdentity(
         username: String,
         onOutput: (String) -> Unit = {}
