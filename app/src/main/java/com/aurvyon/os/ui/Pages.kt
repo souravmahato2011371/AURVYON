@@ -98,6 +98,7 @@ fun PageContent(
     linuxDesktopReady: Boolean,
     directDisplayFile: File?,
     onInstallLinuxDesktop: () -> Unit,
+    onUpdateLinuxSystem: () -> Unit,
     onOpenLinuxDesktop: () -> Unit,
     onCloseLinuxDesktop: () -> Unit,
     onLinuxPointer: (String, Int, Int) -> Unit,
@@ -156,6 +157,7 @@ fun PageContent(
             desktopReady = linuxDesktopReady,
             directDisplayFile = directDisplayFile,
             onInstallDesktop = onInstallLinuxDesktop,
+            onUpdateSystem = onUpdateLinuxSystem,
             onOpenDesktop = onOpenLinuxDesktop,
             onCloseDesktop = onCloseLinuxDesktop,
             onPointer = onLinuxPointer,
@@ -416,6 +418,7 @@ private fun LinuxPage(
     desktopReady: Boolean,
     directDisplayFile: File?,
     onInstallDesktop: () -> Unit,
+    onUpdateSystem: () -> Unit,
     onOpenDesktop: () -> Unit,
     onCloseDesktop: () -> Unit,
     onPointer: (String, Int, Int) -> Unit,
@@ -726,6 +729,14 @@ private fun LinuxPage(
                     fontSize = 10.sp,
                     lineHeight = 15.sp
                 )
+                OutlinedButton(
+                    onClick = onUpdateSystem,
+                    enabled = !actionRunning,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Update Debian system packages", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
                 OutlinedTextField(
                     value = packageQuery,
                     onValueChange = { packageQuery = it },
