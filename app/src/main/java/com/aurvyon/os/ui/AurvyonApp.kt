@@ -266,6 +266,16 @@ fun AurvyonApp() {
         }
     }
 
+    fun sendLinuxPointer(action: String, x: Int, y: Int) {
+        val connection = linuxDesktopConnection ?: return
+        linuxScope.launch(Dispatchers.IO) {
+            synchronized(connection) {
+                runCatching { connection.sendPointer(action, x, y) }
+                    .onFailure { android.util.Log.w("AurvyonLinuxInput", "Pointer event was not delivered", it) }
+            }
+        }
+    }
+
     fun closeLinuxDesktop() {
         val connection = linuxDesktopConnection ?: return
         linuxDesktopConnection = null
@@ -541,6 +551,7 @@ fun AurvyonApp() {
                     onInstallLinuxDesktop = ::installLinuxDesktop,
                     onOpenLinuxDesktop = ::openLinuxDesktop,
                     onCloseLinuxDesktop = ::closeLinuxDesktop,
+                    onLinuxPointer = ::sendLinuxPointer,
                     windowsSnapshot = windowsSnapshot,
                     linuxActionRunning = linuxActionRunning,
                     linuxActionLogs = linuxActionLogs,
@@ -611,6 +622,7 @@ fun AurvyonApp() {
                     onInstallLinuxDesktop = ::installLinuxDesktop,
                     onOpenLinuxDesktop = ::openLinuxDesktop,
                     onCloseLinuxDesktop = ::closeLinuxDesktop,
+                    onLinuxPointer = ::sendLinuxPointer,
                     windowsSnapshot = windowsSnapshot,
                     linuxActionRunning = linuxActionRunning,
                     linuxActionLogs = linuxActionLogs,
