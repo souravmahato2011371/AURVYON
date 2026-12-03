@@ -370,16 +370,12 @@ fun AurvyonApp() {
             linuxActionError = null
             linuxActionLogs = "Preparing Linux display and launching $packageName…"
             try {
-                var connection = linuxDesktopConnection
-                if (connection == null) {
-                    connection = withContext(Dispatchers.IO) {
-                        DirectLinuxDesktopManager(context, username).start(::appendLinuxLog)
-                    }
-                    linuxDesktopConnection = connection
-                }
+                val activeConnection = linuxDesktopConnection ?: withContext(Dispatchers.IO) {
+                    DirectLinuxDesktopManager(context, username).start(::appendLinuxLog)
+                }.also { linuxDesktopConnection = it }
                 val result = withContext(Dispatchers.IO) {
                     DirectLinuxDesktopManager(context, username)
-                        .launchApplication(connection.display, executable)
+                        .launchApplication(activeConnection.display, executable)
                 }
                 linuxActionLogs = result
             } catch (error: Exception) {
