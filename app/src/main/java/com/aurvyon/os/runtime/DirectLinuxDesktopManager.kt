@@ -136,6 +136,89 @@ class DirectLinuxDesktopManager(
         }
     }
 
+    /**
+     * Starts one installed GUI application on the already-running direct X11 display.
+     * Only a single executable name is accepted; shell arguments and metacharacters are rejected.
+     */
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="${'(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}HOME/.Xauthority"
+            export XDG_RUNTIME_DIR="${'(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}HOME/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo AURVYON_APP_LAUNCH_REQUESTED
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf(
+                "login", AurvyonProotHost.DISTRO_ALIAS,
+                "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script
+            ),
+            rows = 24,
+            cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { if (it != 0) throw IllegalStateException(output.toString().ifBlank { "Linux application launch failed with exit code $it." }) }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains("AURVYON_APP_LAUNCH_REQUESTED")) {
+                    return "Launch requested: $executable"
+                }
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
     companion object {
         fun isDirectDesktopInstalled(rootfs: File): Boolean {
             val required = listOf(
