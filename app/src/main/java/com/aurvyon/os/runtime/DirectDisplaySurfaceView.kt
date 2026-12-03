@@ -18,6 +18,7 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : SurfaceView(context, attrs), SurfaceHolder.Callback {
     @Volatile private var rendererAttached = false
+    val isRendererAttached: Boolean get() = rendererAttached
 
     init {
         holder.addCallback(this)
