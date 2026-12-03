@@ -193,8 +193,6 @@ private fun WorkspacePage(
 ) {
     val linuxLabel = when (linux.status) {
         LinuxInstallStatus.NOT_INSTALLED -> "NOT INSTALLED"
-        LinuxInstallStatus.DOWNLOADING -> "DOWNLOADING"
-        LinuxInstallStatus.EXTRACTING -> "SETTING UP"
         LinuxInstallStatus.ROOTFS_READY -> "ACCOUNT NEEDED"
         LinuxInstallStatus.READY -> "READY"
         else -> linux.status.name.replace('_', ' ')
