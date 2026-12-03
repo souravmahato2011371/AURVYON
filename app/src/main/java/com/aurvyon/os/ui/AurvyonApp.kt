@@ -634,6 +634,7 @@ fun AurvyonApp() {
                     onOpenLinuxDesktop = ::openLinuxDesktop,
                     onCloseLinuxDesktop = ::closeLinuxDesktop,
                     onLinuxPointer = ::sendLinuxPointer,
+                        onLinuxKey = ::sendLinuxKey,
                     windowsSnapshot = windowsSnapshot,
                     linuxActionRunning = linuxActionRunning,
                     linuxActionLogs = linuxActionLogs,
