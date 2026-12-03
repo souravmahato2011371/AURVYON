@@ -4,7 +4,7 @@
 
 AURVYON must show Debian 13 Linux applications directly inside its Android desktop view. The production path must not use VNC, noVNC, websockify, a browser, a TCP display port, or a VNC password.
 
-The existing VNC path remains an isolated fallback during development. Do not remove it until direct mode passes the device acceptance checks.
+VNC is not part of the product path. The legacy VNC manager has been removed from the application source.
 
 ## Verified reference architecture
 
@@ -75,4 +75,4 @@ The existing `DirectDisplaySurfaceView.submitRgbaFrame(ByteBuffer, width, height
 
 ## Current status
 
-The Android EGL/GLES proof-of-life renderer and RGBA JNI frame-ingest prototype exist in source. They are not a Wayland compositor and have not been verified by a successful CI build or device test. No Wayland socket, Linux client, input bridge or XFCE direct session is connected. The current Linux desktop still uses TigerVNC/noVNC. Direct mode is not yet complete.
+The Android EGL/GLES proof-of-life renderer and RGBA JNI frame-ingest prototype exist in source. They are not a Wayland compositor and have not been verified by a successful CI build or device test. No Wayland socket, Linux client, input bridge or XFCE direct session is connected. The application now launches the Xvfb framebuffer direct-display path and no longer contains the legacy TigerVNC/noVNC manager. Direct mode is still incomplete: touch and keyboard forwarding, sustained rendering, lifecycle recovery, and device validation remain outstanding. The current framebuffer prototype is not a native Wayland compositor.
