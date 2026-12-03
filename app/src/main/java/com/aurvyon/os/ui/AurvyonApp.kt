@@ -350,6 +350,43 @@ fun AurvyonApp() {
         }
     }
 
+    fun launchLinuxPackage(packageName: String) {
+        val connection = linuxDesktopConnection
+        val username = savedLinuxUsername ?: return
+        if (connection == null || linuxActionRunning) {
+            linuxActionError = "Open the Linux display first, then launch the application."
+            return
+        }
+        val executable = when (packageName) {
+            "firefox", "firefox-esr" -> "firefox-esr"
+            "vlc" -> "vlc"
+            "gimp" -> "gimp"
+            "libreoffice", "libreoffice-writer", "libreoffice-calc" -> "libreoffice"
+            "thunar" -> "thunar"
+            "mousepad" -> "mousepad"
+            "xfce4-terminal" -> "xfce4-terminal"
+            "evince" -> "evince"
+            "ristretto" -> "ristretto"
+            else -> packageName
+        }
+        linuxScope.launch {
+            linuxActionRunning = true
+            linuxActionError = null
+            linuxActionLogs = "Launching $packageName…"
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    DirectLinuxDesktopManager(context, username)
+                        .launchApplication(connection.display, executable)
+                }
+                linuxActionLogs = result
+            } catch (error: Exception) {
+                linuxActionError = error.message ?: "Could not launch $packageName."
+            } finally {
+                linuxActionRunning = false
+            }
+        }
+    }
+
     fun openLinuxTerminal() {
         val username = savedLinuxUsername ?: return
         if (linuxActionRunning || linuxSession != null) return
@@ -519,6 +556,7 @@ fun AurvyonApp() {
                     linuxPackageResults = linuxPackageResults,
                     onSearchLinuxPackages = ::searchLinuxPackages,
                     onInstallLinuxPackage = ::installLinuxPackage,
+                    onLaunchLinuxPackage = ::launchLinuxPackage,
                     onInstallLinux = ::installDebian,
                     onResetLinuxInstallation = ::resetIncompleteLinuxInstallation,
                     onCreateLinuxAccount = ::createLinuxAccount,
@@ -588,6 +626,7 @@ fun AurvyonApp() {
                     linuxPackageResults = linuxPackageResults,
                     onSearchLinuxPackages = ::searchLinuxPackages,
                     onInstallLinuxPackage = ::installLinuxPackage,
+                    onLaunchLinuxPackage = ::launchLinuxPackage,
                     onInstallLinux = ::installDebian,
                     onResetLinuxInstallation = ::resetIncompleteLinuxInstallation,
                     onCreateLinuxAccount = ::createLinuxAccount,
