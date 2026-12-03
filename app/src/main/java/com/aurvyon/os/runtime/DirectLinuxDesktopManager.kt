@@ -141,6 +141,7 @@ class DirectLinuxDesktopManager(
             val required = listOf(
                 "usr/bin/Xvfb",
                 "usr/bin/xauth",
+                "usr/bin/xdotool",
                 "usr/bin/startxfce4",
                 "usr/bin/dbus-run-session"
             )
