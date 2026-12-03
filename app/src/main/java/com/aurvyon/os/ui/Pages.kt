@@ -607,7 +607,7 @@ private fun LinuxPage(
                             Text(if (actionRunning) "Installing XFCE…" else "Install graphical desktop", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                         Text(
-                            "Optional: installs XFCE, TigerVNC and noVNC inside Debian. Requires network access and extra storage.",
+                            "Installs XFCE and an Xvfb framebuffer. AURVYON renders Linux frames directly on an Android SurfaceView without VNC. Requires network access and extra storage.",
                             color = Steel,
                             fontSize = 9.sp,
                             lineHeight = 13.sp
