@@ -119,6 +119,7 @@ fun PageContent(
     linuxPackageResults: List<Pair<String, String>>,
     onSearchLinuxPackages: (String) -> Unit,
     onInstallLinuxPackage: (String) -> Unit,
+    onLaunchLinuxPackage: (String) -> Unit,
     onInstallLinux: () -> Unit,
     onResetLinuxInstallation: () -> Unit,
     onCreateLinuxAccount: () -> Unit,
@@ -161,6 +162,7 @@ fun PageContent(
             packageResults = linuxPackageResults,
             onSearchPackages = onSearchLinuxPackages,
             onInstallPackage = onInstallLinuxPackage,
+            onLaunchPackage = onLaunchLinuxPackage,
             onInstall = onInstallLinux,
             onResetIncomplete = onResetLinuxInstallation,
             onCreateAccount = onCreateLinuxAccount,
@@ -368,6 +370,7 @@ private fun LinuxPage(
     packageResults: List<Pair<String, String>>,
     onSearchPackages: (String) -> Unit,
     onInstallPackage: (String) -> Unit,
+    onLaunchPackage: (String) -> Unit,
     onInstall: () -> Unit,
     onResetIncomplete: () -> Unit,
     onCreateAccount: () -> Unit,
@@ -731,12 +734,21 @@ private fun LinuxPage(
                                 Text(name, color = Porcelain, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 Text(description, color = PorcelainMuted, fontSize = 9.sp, lineHeight = 13.sp)
                             }
-                            OutlinedButton(
+                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                OutlinedButton(
+                                    onClick = { onLaunchPackage(name) },
+                                    enabled = !actionRunning && directDisplayFile != null,
+                                    shape = RoundedCornerShape(9.dp)
+                                ) {
+                                    Text("Launch", fontSize = 9.sp)
+                                }
+                                OutlinedButton(
                                 onClick = { onInstallPackage(name) },
                                 enabled = !actionRunning,
                                 shape = RoundedCornerShape(9.dp)
                             ) {
                                 Text("Install", fontSize = 9.sp)
+                                }
                             }
                         }
                     }
