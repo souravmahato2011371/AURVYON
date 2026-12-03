@@ -581,6 +581,7 @@ fun AurvyonApp() {
                     linuxDesktopReady = linuxDesktopReady,
                     directDisplayFile = linuxDesktopConnection?.framebufferFile,
                     onInstallLinuxDesktop = ::installLinuxDesktop,
+                    onUpdateLinuxSystem = ::updateLinuxSystem,
                     onOpenLinuxDesktop = ::openLinuxDesktop,
                     onCloseLinuxDesktop = ::closeLinuxDesktop,
                     onLinuxPointer = ::sendLinuxPointer,
