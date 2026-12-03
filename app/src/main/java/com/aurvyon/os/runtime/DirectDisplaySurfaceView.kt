@@ -6,6 +6,7 @@ import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.MotionEvent
+import android.view.KeyEvent
 import java.nio.ByteBuffer
 
 /**
@@ -20,10 +21,13 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
 ) : SurfaceView(context, attrs), SurfaceHolder.Callback {
     @Volatile private var rendererAttached = false
     @Volatile var onPointerAction: ((String, Int, Int) -> Unit)? = null
+    @Volatile var onKeyAction: ((String) -> Unit)? = null
     val isRendererAttached: Boolean get() = rendererAttached
 
     init {
         holder.addCallback(this)
+        isFocusable = true
+        isFocusableInTouchMode = true
         setWillNotDraw(true)
     }
 
@@ -57,6 +61,45 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
         if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
             parent?.requestDisallowInterceptTouchEvent(false)
         }
+        return true
+    }
+
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val base = when {
+            keyCode in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z ->
+                ('a'.code + keyCode - KeyEvent.KEYCODE_A).toChar().toString()
+            keyCode in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 ->
+                ('0'.code + keyCode - KeyEvent.KEYCODE_0).toChar().toString()
+            keyCode in KeyEvent.KEYCODE_F1..KeyEvent.KEYCODE_F12 ->
+                "F${keyCode - KeyEvent.KEYCODE_F1 + 1}"
+            else -> when (keyCode) {
+                KeyEvent.KEYCODE_ENTER -> "Return"
+                KeyEvent.KEYCODE_DEL -> "BackSpace"
+                KeyEvent.KEYCODE_FORWARD_DEL -> "Delete"
+                KeyEvent.KEYCODE_TAB -> "Tab"
+                KeyEvent.KEYCODE_ESCAPE -> "Escape"
+                KeyEvent.KEYCODE_SPACE -> "space"
+                KeyEvent.KEYCODE_MOVE_HOME -> "Home"
+                KeyEvent.KEYCODE_MOVE_END -> "End"
+                KeyEvent.KEYCODE_DPAD_LEFT -> "Left"
+                KeyEvent.KEYCODE_DPAD_RIGHT -> "Right"
+                KeyEvent.KEYCODE_DPAD_UP -> "Up"
+                KeyEvent.KEYCODE_DPAD_DOWN -> "Down"
+                KeyEvent.KEYCODE_PAGE_UP -> "Page_Up"
+                KeyEvent.KEYCODE_PAGE_DOWN -> "Page_Down"
+                KeyEvent.KEYCODE_INSERT -> "Insert"
+                else -> null
+            }
+        } ?: return super.onKeyDown(keyCode, event)
+        val modifiers = buildList {
+            if (event.isCtrlPressed) add("ctrl")
+            if (event.isAltPressed) add("alt")
+            if (event.isShiftPressed) add("shift")
+        }
+        val key = (modifiers + base).joinToString("+").lowercase()
+        runCatching { onKeyAction?.invoke(key) }
+            .onFailure { android.util.Log.w(TAG, "Could not forward Linux keyboard input", it) }
         return true
     }
 
