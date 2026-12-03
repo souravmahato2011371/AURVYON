@@ -144,96 +144,20 @@ class DirectLinuxDesktopManager(
         host.prepare()
         require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
         val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
         val script = """
             set -eu
             export DISPLAY=$display
-            export XAUTHORITY="${'        fun isDirectDesktopInstalled(rootfs: File): Boolean {
-            val required = listOf(
-                "usr/bin/Xvfb",
-                "usr/bin/xauth",
-                "usr/bin/xdotool",
-                "usr/bin/startxfce4",
-                "usr/bin/dbus-run-session"
-            )
-            return required.all { File(rootfs, it).isFile }
-        }
-    }
-}
-}HOME/.Xauthority"
-            export XDG_RUNTIME_DIR="${'        fun isDirectDesktopInstalled(rootfs: File): Boolean {
-            val required = listOf(
-                "usr/bin/Xvfb",
-                "usr/bin/xauth",
-                "usr/bin/xdotool",
-                "usr/bin/startxfce4",
-                "usr/bin/dbus-run-session"
-            )
-            return required.all { File(rootfs, it).isFile }
-        }
-    }
-}
-}HOME/.cache/aurvyon-xdg-runtime"
-            mkdir -p "${'        fun isDirectDesktopInstalled(rootfs: File): Boolean {
-            val required = listOf(
-                "usr/bin/Xvfb",
-                "usr/bin/xauth",
-                "usr/bin/xdotool",
-                "usr/bin/startxfce4",
-                "usr/bin/dbus-run-session"
-            )
-            return required.all { File(rootfs, it).isFile }
-        }
-    }
-}
-}XDG_RUNTIME_DIR"
-            chmod 700 "${'        fun isDirectDesktopInstalled(rootfs: File): Boolean {
-            val required = listOf(
-                "usr/bin/Xvfb",
-                "usr/bin/xauth",
-                "usr/bin/xdotool",
-                "usr/bin/startxfce4",
-                "usr/bin/dbus-run-session"
-            )
-            return required.all { File(rootfs, it).isFile }
-        }
-    }
-}
-}XDG_RUNTIME_DIR"
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
             if ! command -v '$executable' >/dev/null 2>&1; then
                 echo "Application executable '$executable' was not found. Install its Linux package first."
                 exit 127
             fi
             nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
-            app_pid=${'        fun isDirectDesktopInstalled(rootfs: File): Boolean {
-            val required = listOf(
-                "usr/bin/Xvfb",
-                "usr/bin/xauth",
-                "usr/bin/xdotool",
-                "usr/bin/startxfce4",
-                "usr/bin/dbus-run-session"
-            )
-            return required.all { File(rootfs, it).isFile }
-        }
-    }
-}
-}!
-            sleep 0.4
-            if ! kill -0 "${'        fun isDirectDesktopInstalled(rootfs: File): Boolean {
-            val required = listOf(
-                "usr/bin/Xvfb",
-                "usr/bin/xauth",
-                "usr/bin/xdotool",
-                "usr/bin/startxfce4",
-                "usr/bin/dbus-run-session"
-            )
-            return required.all { File(rootfs, it).isFile }
-        }
-    }
-}
-}app_pid" 2>/dev/null; then
-                cat /tmp/aurvyon-linux-app.log 2>/dev/null || true
-                exit 1
-            fi
+            sleep 0.25
             echo $marker
         """.trimIndent()
         val session = launcher.runCommand(
