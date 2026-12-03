@@ -18,13 +18,13 @@ The native Android application currently includes:
 - Guest identity verification requiring a nonzero UID and expected username before terminal or desktop sessions.
 - PTY-backed Linux command terminal.
 - Optional XFCE package installation and an embedded localhost-only VNC/noVNC desktop viewer.
-- Windows compatibility assessment UI for Wine/Box64, Proton and graphics translation requirements.
+- Windows compatibility assessment UI is informational only; Windows runtime support is deferred and is not part of the current release scope.
 
 See the implementation status, Linux runtime, Linux desktop, Windows compatibility and release readiness documents for exact capability and validation boundaries.
 
 ## Product principles
 
-- **Three targeted application ecosystems:** Android-native, Debian Linux, and supported Windows apps/games each run through their own appropriate runtime.
+- **Two current application ecosystems:** Android-native and Debian Linux are the immediate product scope. Windows apps/games are a future, separately gated capability.
 - **Normal Linux user by default:** AURVYON creates a named account and verifies the guest UID/username before enabling terminal or desktop sessions. It refuses UID 0.
 - **Desktop first:** the initial interface is AURVYON Desktop Mode. Floating Mode with session continuity is a later milestone.
 - **Original visual language:** Neo-Constructivist Pop, designed for AURVYON rather than copied from another OS.
@@ -42,7 +42,7 @@ See the implementation status, Linux runtime, Linux desktop, Windows compatibili
 | Linux GUI | Optional XFCE via TigerVNC + noVNC on localhost |
 | Default Linux identity | Named, verified unprivileged guest user |
 | Android apps | Native Android PackageManager / Activity launch |
-| Windows runtime | Not yet integrated; diagnostics only |
+| Windows runtime | Deferred; diagnostics only, not supported in the current release |
 | Initial interface | Original AURVYON Desktop Mode |
 
 ## Build and test
@@ -63,8 +63,8 @@ Open AURVYON Releases, choose the latest successful development build, and downl
 
 ## Delivery priorities
 
-1. **Android native applications:** complete launcher discovery, launch safety, lifecycle handling, tablet UI, and crash diagnostics.
-2. **Linux applications:** finish Debian installation/recovery, normal-user sessions, desktop-entry discovery, GUI launch/close, file bridge, and resource controls.
-3. **Windows applications and games:** integrate a legally distributable Wine + ARM translation runtime, then graphics translation and optional game-focused components only where the device supports them. Maintain a per-application compatibility matrix.
+1. **Android native applications:** deliver reliable launcher discovery, safe launching, lifecycle handling, tablet UI, and crash diagnostics.
+2. **Linux applications:** deliver reliable Debian installation/recovery, normal-user sessions, desktop launch and viewing, Linux App Store, terminal, file access, and resource controls.
+3. **Windows applications and games (future):** do not block the Android/Linux release on this work. Reconsider only after a legally distributable Wine and CPU-translation stack, graphics support, and a per-device/per-app test matrix demonstrate stable results. Never advertise universal compatibility.
 
 macOS and iOS/iPadOS are explicitly postponed. Floating Mode follows after the three application ecosystems are stable.
