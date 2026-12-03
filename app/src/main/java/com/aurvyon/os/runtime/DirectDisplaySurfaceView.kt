@@ -49,6 +49,7 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
         val y = (event.y / height.toFloat() * 800f).toInt().coerceIn(0, 799)
         val action = when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                requestFocus()
                 parent?.requestDisallowInterceptTouchEvent(true)
                 "D"
             }
@@ -97,7 +98,7 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
             if (event.isAltPressed) add("alt")
             if (event.isShiftPressed) add("shift")
         }
-        val key = (modifiers + base).joinToString("+").lowercase()
+        val key = (modifiers + base).joinToString("+")
         runCatching { onKeyAction?.invoke(key) }
             .onFailure { android.util.Log.w(TAG, "Could not forward Linux keyboard input", it) }
         return true
