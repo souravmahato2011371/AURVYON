@@ -157,7 +157,7 @@ class DirectLinuxDesktopManager(
             stty -echo 2>/dev/null || true
             echo "$marker"
             while IFS=' ' read -r action x y; do
-                case "$x:$y" in
+                case "${':${'" in
                     *[!0-9:]*|:*) continue ;;
                 esac
                 [ "$x" -ge 0 ] && [ "$x" -le 1279 ] || continue
@@ -166,6 +166,5072 @@ class DirectLinuxDesktopManager(
                     M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
                     D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
                     U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x:$y" in
+                    *[!0-9:]*|:*) continue ;;
+                esac
+                [ "${'" -ge 0 ] && [ "$x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -ge 0 ] && [ "${'" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" in
+                    *[!0-9:]*|:*) continue ;;
+                esac
+                [ "$x" -ge 0 ] && [ "$x" -le 1279 ] || continue
+                [ "${'" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x:$y" in
+                    *[!0-9:]*|:*) continue ;;
+                esac
+                [ "${'" -ge 0 ] && [ "$x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -ge 0 ] && [ "${'" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" -ge 0 ] && [ "${'" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x:$y" in
+                    *[!0-9:]*|:*) continue ;;
+                esac
+                [ "${'" -ge 0 ] && [ "$x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -ge 0 ] && [ "${'" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "${'" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x:$y" in
+                    *[!0-9:]*|:*) continue ;;
+                esac
+                [ "${'" -ge 0 ] && [ "$x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -ge 0 ] && [ "${'" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "${'" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x:$y" in
+                    *[!0-9:]*|:*) continue ;;
+                esac
+                [ "${'" -ge 0 ] && [ "$x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -ge 0 ] && [ "${'" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "${'" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x:$y" in
+                    *[!0-9:]*|:*) continue ;;
+                esac
+                [ "${'" -ge 0 ] && [ "$x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -ge 0 ] && [ "${'" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x:${'" in
+                    *[!0-9:]*|:*) continue ;;
+                esac
+                [ "${'" -ge 0 ] && [ "$x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -ge 0 ] && [ "${'" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" in
+                    *[!0-9:]*|:*) continue ;;
+                esac
+                [ "${'" -ge 0 ] && [ "$x" -le 1279 ] || continue
+                [ "${'" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -ge 0 ] && [ "${'" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" -ge 0 ] && [ "${'" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -ge 0 ] && [ "${'" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "${'" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -ge 0 ] && [ "${'" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "${'" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -ge 0 ] && [ "${'" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "${'" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -ge 0 ] && [ "${'" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -ge 0 ] && [ "${'" -le 1279 ] || continue
+                [ "${'" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" -ge 0 ] && [ "${'" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "${'" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "${'" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "${'" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" -le 1279 ] || continue
+                [ "${'" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" -ge 0 ] && [ "${'" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "${'" "${'" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "${'" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "${'" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "${'" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "${'" "${'" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "${'" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "${'" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "${'" "${'" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}x" "${'" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+}y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
                 esac
             done
         """.trimIndent()
