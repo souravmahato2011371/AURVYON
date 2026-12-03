@@ -42,7 +42,7 @@ class DirectLinuxDesktopManager(
         val framebuffer = File(rootfs, "home/${'$'}username/.cache/aurvyon-framebuffer/Xvfb_screen0")
         val script = """
             set -eu
-            export DISPLAY=${'$'}display
+            export DISPLAY=$display
             export XAUTHORITY="${'$'}HOME/.Xauthority"
             export XDG_RUNTIME_DIR="${'$'}HOME/.cache/aurvyon-xdg-runtime"
             export XDG_CURRENT_DESKTOP=XFCE
