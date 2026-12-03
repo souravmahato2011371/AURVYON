@@ -234,7 +234,7 @@ fun AurvyonApp() {
                 }
                 linuxDesktopReady = LinuxRuntimeManager.isDesktopInstalled(context.filesDir)
                 if (!linuxDesktopReady) {
-                    throw IllegalStateException("The desktop packages installed but the required XFCE/VNC files are missing.")
+                    throw IllegalStateException("The desktop packages installed but the required direct-display components are missing.")
                 }
                 linuxActionLogs += "\nAURVYON graphical desktop is ready."
             } catch (error: Exception) {
