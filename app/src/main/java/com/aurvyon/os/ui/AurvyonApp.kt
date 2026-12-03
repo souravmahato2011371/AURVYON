@@ -276,6 +276,16 @@ fun AurvyonApp() {
         }
     }
 
+    fun sendLinuxKey(key: String) {
+        val connection = linuxDesktopConnection ?: return
+        linuxScope.launch(Dispatchers.IO) {
+            synchronized(connection) {
+                runCatching { connection.sendKey(key) }
+                    .onFailure { android.util.Log.w("AurvyonLinuxInput", "Keyboard event was not delivered", it) }
+            }
+        }
+    }
+
     fun closeLinuxDesktop() {
         val connection = linuxDesktopConnection ?: return
         linuxDesktopConnection = null
@@ -552,6 +562,7 @@ fun AurvyonApp() {
                     onOpenLinuxDesktop = ::openLinuxDesktop,
                     onCloseLinuxDesktop = ::closeLinuxDesktop,
                     onLinuxPointer = ::sendLinuxPointer,
+                    onLinuxKey = ::sendLinuxKey,
                     windowsSnapshot = windowsSnapshot,
                     linuxActionRunning = linuxActionRunning,
                     linuxActionLogs = linuxActionLogs,
