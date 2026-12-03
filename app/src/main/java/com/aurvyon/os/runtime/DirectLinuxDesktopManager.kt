@@ -50,7 +50,7 @@ class DirectLinuxDesktopManager(
         require(rootfs.isDirectory) { "Debian 13 is not installed." }
         val identity = LinuxRuntimeCoordinator(appContext).verifyNormalUserIdentity(username)
         require(identity.uid > 0) { "Refusing to start the Linux desktop as root." }
-        require(isDirectDesktopInstalled(rootfs)) {
+        require(DirectLinuxDesktopManager.isDirectDesktopInstalled(rootfs)) {
             "Install the direct-display desktop components before opening XFCE."
         }
 
