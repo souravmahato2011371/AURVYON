@@ -191,104 +191,156 @@ private fun WorkspacePage(
     onShowApps: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
+    val linuxLabel = when (linux.status) {
+        LinuxInstallStatus.NOT_INSTALLED -> "NOT INSTALLED"
+        LinuxInstallStatus.DOWNLOADING -> "DOWNLOADING"
+        LinuxInstallStatus.EXTRACTING -> "SETTING UP"
+        LinuxInstallStatus.ROOTFS_READY -> "ACCOUNT NEEDED"
+        LinuxInstallStatus.READY -> "READY"
+        else -> linux.status.name.replace('_', ' ')
+    }
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             Column {
-                Eyebrow("PERSONAL COMPUTING  /  001")
-                Text("Make room for\nwhat matters.", color = Porcelain, fontSize = 34.sp, lineHeight = 37.sp, fontWeight = FontWeight.Black, letterSpacing = (-1.1).sp, modifier = Modifier.padding(top = 8.dp))
+                Eyebrow("AURVYON OS  /  PERSONAL COMPUTING")
+                Text(
+                    "Your workspace.",
+                    color = Porcelain,
+                    fontSize = 31.sp,
+                    lineHeight = 36.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = (-1.1).sp,
+                    modifier = Modifier.padding(top = 5.dp)
+                )
+                Text("One place for Android and Linux.", color = PorcelainMuted, fontSize = 12.sp)
             }
             Column(horizontalAlignment = Alignment.End) {
-                StatusChip("HOST ONLINE", Lime)
-                Text("BUILD 0.1.0", color = Steel, fontSize = 9.sp, letterSpacing = 1.sp, modifier = Modifier.padding(top = 7.dp))
+                StatusChip("ANDROID ONLINE", Lime)
+                Text("ARM64  /  TABLET", color = Steel, fontSize = 8.sp, letterSpacing = 1.sp,
+                    modifier = Modifier.padding(top = 7.dp))
             }
         }
-        HeroPanel()
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(19.dp)).background(CarbonRaised).padding(15.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+
+        Box(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+                .background(CarbonRaised).padding(18.dp)
         ) {
-            Column(Modifier.weight(1f)) {
-                Eyebrow(if (isDefaultHome) "DESKTOP INTEGRATION  /  ACTIVE" else "DESKTOP INTEGRATION")
+            Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(SignalOrange),
+                        contentAlignment = Alignment.Center) {
+                        Text("A", color = Carbon, fontSize = 21.sp, fontWeight = FontWeight.Black)
+                    }
+                    Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                        Text("AURVYON", color = Porcelain, fontSize = 15.sp,
+                            fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
+                        Text("THE PERSONAL COMPUTING LAYER", color = Steel, fontSize = 8.sp,
+                            letterSpacing = 1.sp)
+                    }
+                    StatusChip("PREVIEW", Warning)
+                }
                 Text(
-                    if (isDefaultHome) "AURVYON is your Home" else "Make AURVYON your Home",
+                    "Your device.\nYour environments.",
                     color = Porcelain,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 4.dp)
+                    fontSize = 30.sp,
+                    lineHeight = 33.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = (-0.8).sp
                 )
                 Text(
-                    if (isDefaultHome) "Your desktop opens when you press the Home button."
-                    else "Choose AURVYON in Android's system Home app confirmation.",
+                    "Launch Android apps, build a Debian Linux workspace, and manage the system from one interface.",
                     color = PorcelainMuted,
-                    fontSize = 10.sp,
-                    lineHeight = 14.sp,
-                    modifier = Modifier.padding(top = 3.dp)
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp
                 )
-            }
-            if (isDefaultHome) {
-                StatusChip("ACTIVE", Lime)
-            } else {
-                Button(
-                    onClick = onSetDefaultHome,
-                    colors = ButtonDefaults.buttonColors(containerColor = SignalOrange, contentColor = Carbon),
-                    shape = RoundedCornerShape(11.dp)
-                ) {
-                    Text("Set as Home", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(color = ElectricBlue, shape = RoundedCornerShape(7.dp)) {
+                        Text("ANDROID", color = Porcelain, fontSize = 8.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                    }
+                    Surface(color = PanelSoft, shape = RoundedCornerShape(7.dp)) {
+                        Text("DEBIAN 13", color = Porcelain, fontSize = 8.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                    }
+                    Surface(color = PanelSoft, shape = RoundedCornerShape(7.dp)) {
+                        Text("ARM64", color = Porcelain, fontSize = 8.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                    }
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricCard(Modifier.weight(1f), "ANDROID APPS", apps.size.toString(), "Ready to launch", SignalOrange)
-            MetricCard(Modifier.weight(1f), "LINUX SYSTEM", if (linux.status == LinuxInstallStatus.NOT_INSTALLED) "PENDING" else "CHECK", "Debian 13 ARM64", ElectricBlue)
-            MetricCard(Modifier.weight(1f), "MEMORY", if (device.totalMemoryMb > 0) (device.availableMemoryMb / 1024L).toString() + " GB" else "—", "Currently available", Lime)
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Column {
-                Eyebrow("YOUR APPLICATIONS")
-                Text("Quick launch", color = Porcelain, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                .background(Panel).padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(if (isDefaultHome) Lime else ElectricBlue),
+                contentAlignment = Alignment.Center) {
+                Text(if (isDefaultHome) "✓" else "⌂", color = Carbon, fontSize = 20.sp, fontWeight = FontWeight.Black)
             }
-            Text("VIEW ALL  ↗", color = Lime, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.clickable(onClick = onShowApps).padding(8.dp))
+            Column(Modifier.weight(1f)) {
+                Text(if (isDefaultHome) "Default launcher enabled" else "Make AURVYON your launcher",
+                    color = Porcelain, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(if (isDefaultHome) "AURVYON is selected as the Android Home app."
+                    else "Set AURVYON as Home to use this workspace as your launcher.",
+                    color = PorcelainMuted, fontSize = 10.sp, lineHeight = 14.sp)
+            }
+            if (!isDefaultHome) {
+                Button(onClick = onSetDefaultHome,
+                    colors = ButtonDefaults.buttonColors(containerColor = SignalOrange, contentColor = Carbon),
+                    shape = RoundedCornerShape(10.dp)) {
+                    Text("Set up", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            MetricCard(Modifier.weight(1f), "ANDROID APPS", apps.size.toString(), "Detected", SignalOrange)
+            MetricCard(Modifier.weight(1f), "LINUX STATUS", linuxLabel, "Debian 13 ARM64", ElectricBlue)
+            MetricCard(Modifier.weight(1f), "FREE MEMORY",
+                if (device.totalMemoryMb > 0) "${device.availableMemoryMb / 1024L} GB" else "—",
+                "Currently available", Lime)
+        }
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically) {
+            Column {
+                Eyebrow("APP LIBRARY")
+                Text("Recently available", color = Porcelain, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            }
+            Text("ALL APPS  ↗", color = Lime, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp, modifier = Modifier.clickable(onClick = onShowApps).padding(8.dp))
         }
         if (apps.isEmpty()) {
-            EmptyPanel("Your launch space is clear.", "Installable Android apps will appear here when the catalogue finishes scanning.")
+            EmptyPanel("No apps in the launcher yet", "Android apps will appear here after the app catalogue scan completes.")
         } else {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(apps.take(8), key = { it.packageName }) { app ->
+                items(apps.take(10), key = { it.packageName }) { app ->
                     AppTile(app, { onOpenApp(app) }, 112.dp)
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarbonRaised).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(Lavender), contentAlignment = Alignment.Center) {
-                Text("A", color = Carbon, fontWeight = FontWeight.Black, fontSize = 20.sp)
-            }
-            Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text("One desktop. Three app worlds.", color = Porcelain, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                Text("Android-native now. Debian userspace is the next runtime milestone.", color = PorcelainMuted, fontSize = 10.sp)
-            }
-            Text("01", color = SignalOrange, fontWeight = FontWeight.Black, fontSize = 17.sp)
-        }
-    }
-}
 
-@Composable
-private fun HeroPanel() {
-    Box(Modifier.fillMaxWidth().height(205.dp).clip(RoundedCornerShape(24.dp)).background(ElectricBlue)) {
-        Box(Modifier.align(Alignment.CenterEnd).padding(end = 26.dp).size(150.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.08f)))
-        Box(Modifier.align(Alignment.CenterEnd).padding(end = 55.dp).size(92.dp).clip(RoundedCornerShape(26.dp)).background(SignalOrange))
-        Box(Modifier.align(Alignment.CenterEnd).padding(end = 88.dp).size(42.dp).clip(CircleShape).background(Lime))
-        Column(Modifier.fillMaxHeight().fillMaxWidth(0.72f).padding(22.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(color = Carbon, shape = RoundedCornerShape(5.dp)) {
-                    Text("A / 001", color = Lime, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
-                }
-                Text("  THE NEW DESKTOP", color = Porcelain, fontSize = 9.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Bold)
-            }
-            Column {
-                Text("Your space.\nReconfigured.", color = Porcelain, fontSize = 27.sp, lineHeight = 30.sp, fontWeight = FontWeight.Black, letterSpacing = (-0.6).sp)
-                Text("A new dimension of computing.", color = Porcelain.copy(alpha = 0.85f), fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
-            }
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(Panel).padding(15.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Eyebrow("SYSTEM PRINCIPLES")
+            Text("A native Android shell. A real Linux userspace.",
+                color = Porcelain, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text("Linux runs in an isolated PRoot environment. Android remains the host operating system; desktop integration is being built and validated separately.",
+                color = PorcelainMuted, fontSize = 10.sp, lineHeight = 15.sp)
+            Text("AURVYON  /  EARLY ACCESS BUILD", color = SignalOrange, fontSize = 8.sp,
+                fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         }
     }
 }
