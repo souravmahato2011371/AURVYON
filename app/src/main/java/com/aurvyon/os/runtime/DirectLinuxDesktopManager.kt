@@ -14,7 +14,7 @@ data class DirectLinuxDesktopConnection(
     fun sendPointer(action: String, x: Int, y: Int) {
         require(action in setOf("M", "D", "U")) { "Unsupported pointer action." }
         require(x in 0..1279 && y in 0..799) { "Pointer coordinates are outside the Linux display." }
-        inputSession.write("$action $x $y\n")
+        inputSession.write("$action $x $y\n".toByteArray(StandardCharsets.UTF_8))
     }
 
     fun close() {
