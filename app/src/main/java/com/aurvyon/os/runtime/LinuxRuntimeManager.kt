@@ -107,7 +107,7 @@ object LinuxRuntimeManager {
         val legacy = File(prefix, "var/lib/pr/installed-rootfs/${AurvyonProotHost.DISTRO_ALIAS}")
         val actualRootfs = if (rootfs.isDirectory) rootfs else legacy
         val marker = File(actualRootfs, "usr/share/aurvyon/desktop-environment")
-        return marker.isFile && LinuxDesktopManager.isDesktopEnvironmentInstalled(actualRootfs)
+        return marker.isFile && DirectLinuxDesktopManager.isDirectDesktopInstalled(actualRootfs)
     }
 
     fun validateUsername(input: String): UsernameValidation {
