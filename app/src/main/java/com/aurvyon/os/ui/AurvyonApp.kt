@@ -44,8 +44,8 @@ import com.aurvyon.os.data.AndroidAppRepository
 import com.aurvyon.os.data.DeviceDiagnostics
 import com.aurvyon.os.data.DeviceSnapshot
 import com.aurvyon.os.data.LaunchableApp
-import com.aurvyon.os.runtime.LinuxDesktopManager
-import com.aurvyon.os.runtime.LinuxDesktopConnection
+import com.aurvyon.os.runtime.DirectLinuxDesktopManager
+import com.aurvyon.os.runtime.DirectLinuxDesktopConnection
 import com.aurvyon.os.runtime.LinuxRuntimeCoordinator
 import com.aurvyon.os.runtime.LinuxRuntimeManager
 import com.aurvyon.os.runtime.LinuxRuntimeSnapshot
@@ -101,7 +101,7 @@ fun AurvyonApp() {
     var linuxPasswordConfirm by remember { mutableStateOf("") }
     var linuxSession by remember { mutableStateOf<ProotLauncher.Session?>(null) }
     var linuxDesktopReady by remember { mutableStateOf(LinuxRuntimeManager.isDesktopInstalled(context.filesDir)) }
-    var linuxDesktopConnection by remember { mutableStateOf<LinuxDesktopConnection?>(null) }
+    var linuxDesktopConnection by remember { mutableStateOf<DirectLinuxDesktopConnection?>(null) }
     val latestLinuxSession by rememberUpdatedState(linuxSession)
     val latestLinuxDesktopConnection by rememberUpdatedState(linuxDesktopConnection)
     DisposableEffect(Unit) {
@@ -255,7 +255,7 @@ fun AurvyonApp() {
             linuxActionLogs = ""
             try {
                 val connection = withContext(Dispatchers.IO) {
-                    LinuxDesktopManager(context, username).start(::appendLinuxLog)
+                    DirectLinuxDesktopManager(context, username).start(::appendLinuxLog)
                 }
                 linuxDesktopConnection = connection
             } catch (error: Exception) {
@@ -501,7 +501,7 @@ fun AurvyonApp() {
                     deviceSnapshot = deviceSnapshot,
                     linuxSnapshot = linuxSnapshot,
                     linuxDesktopReady = linuxDesktopReady,
-                    linuxDesktopUrl = linuxDesktopConnection?.url,
+                    directDisplayFile = linuxDesktopConnection?.framebufferFile,
                     onInstallLinuxDesktop = ::installLinuxDesktop,
                     onOpenLinuxDesktop = ::openLinuxDesktop,
                     onCloseLinuxDesktop = ::closeLinuxDesktop,
