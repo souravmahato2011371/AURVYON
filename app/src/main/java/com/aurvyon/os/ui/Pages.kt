@@ -25,11 +25,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.ui.viewinterop.AndroidView
+import com.aurvyon.os.runtime.DirectDisplaySurfaceView
+import com.aurvyon.os.runtime.XwdFramebufferSource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.nio.ByteBuffer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -42,6 +45,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,15 +86,6 @@ import com.aurvyon.os.ui.theme.SignalOrange
 import com.aurvyon.os.ui.theme.Steel
 import com.aurvyon.os.ui.theme.Warning
 
-internal fun isAllowedLinuxDesktopUrl(rawUrl: String, expectedPort: Int): Boolean = runCatching {
-    val uri = java.net.URI(rawUrl)
-    expectedPort in 1024..65535 &&
-        uri.scheme.equals("http", ignoreCase = true) &&
-        uri.host.equals("localhost", ignoreCase = true) &&
-        uri.port == expectedPort &&
-        uri.userInfo == null
-}.getOrDefault(false)
-
 @Composable
 fun PageContent(
     section: DeskSection,
@@ -101,7 +96,7 @@ fun PageContent(
     deviceSnapshot: DeviceSnapshot,
     linuxSnapshot: LinuxRuntimeSnapshot,
     linuxDesktopReady: Boolean,
-    linuxDesktopUrl: String?,
+    directDisplayFile: File?,
     onInstallLinuxDesktop: () -> Unit,
     onOpenLinuxDesktop: () -> Unit,
     onCloseLinuxDesktop: () -> Unit,
@@ -156,7 +151,7 @@ fun PageContent(
             passwordConfirm = linuxPasswordConfirm,
             accountReady = linuxAccountReady,
             desktopReady = linuxDesktopReady,
-            desktopUrl = linuxDesktopUrl,
+            directDisplayFile = directDisplayFile,
             onInstallDesktop = onInstallLinuxDesktop,
             onOpenDesktop = onOpenLinuxDesktop,
             onCloseDesktop = onCloseLinuxDesktop,
@@ -363,7 +358,7 @@ private fun LinuxPage(
     passwordConfirm: String,
     accountReady: Boolean,
     desktopReady: Boolean,
-    desktopUrl: String?,
+    directDisplayFile: File?,
     onInstallDesktop: () -> Unit,
     onOpenDesktop: () -> Unit,
     onCloseDesktop: () -> Unit,
@@ -389,6 +384,24 @@ private fun LinuxPage(
     var packageQuery by rememberSaveable { mutableStateOf("") }
     val ready = snapshot.status == LinuxInstallStatus.READY && accountReady
     val rootfsReady = snapshot.status == LinuxInstallStatus.ROOTFS_READY
+    val directDisplayView = remember(directDisplayFile) { mutableStateOf<DirectDisplaySurfaceView?>(null) }
+
+    LaunchedEffect(directDisplayFile, directDisplayView.value) {
+        val framebuffer = directDisplayFile ?: return@LaunchedEffect
+        val surfaceView = directDisplayView.value ?: return@LaunchedEffect
+        val source = XwdFramebufferSource(framebuffer)
+        while (true) {
+            val frame = withContext(Dispatchers.IO) { source.readLatest() }
+            if (frame != null && surfaceView.isRendererAttached) {
+                val buffer = ByteBuffer.allocateDirect(frame.rgba.size).apply {
+                    put(frame.rgba)
+                    flip()
+                }
+                runCatching { surfaceView.submitRgbaFrame(buffer, frame.width, frame.height) }
+            }
+            delay(100)
+        }
+    }
 
     if (showResetConfirmation) {
         AlertDialog(
@@ -599,7 +612,7 @@ private fun LinuxPage(
                             fontSize = 9.sp,
                             lineHeight = 13.sp
                         )
-                    } else if (desktopUrl == null) {
+                    } else if (directDisplayFile == null) {
                         Button(
                             onClick = onOpenDesktop,
                             enabled = !actionRunning,
@@ -737,55 +750,38 @@ private fun LinuxPage(
             }
         }
 
-        if (desktopUrl != null) {
+        if (directDisplayFile != null) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarbonRaised).padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column {
-                        Eyebrow("LOCALHOST  /  VNC AUTHENTICATED")
+                        Eyebrow("DIRECT ANDROID SURFACE  /  X11 FRAMEBUFFER")
                         Text("XFCE desktop", color = Porcelain, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
-                    StatusChip("127.0.0.1", Lime)
+                    StatusChip("NO VNC", Lime)
                 }
                 AndroidView(
                     factory = { viewContext ->
-                        WebView(viewContext).apply {
-                            settings.javaScriptEnabled = true
-                            settings.domStorageEnabled = true
-                            settings.allowFileAccess = false
-                            settings.allowContentAccess = false
-                            settings.javaScriptCanOpenWindowsAutomatically = false
-                            webChromeClient = WebChromeClient()
-                            val expectedDesktopPort = runCatching {
-                                java.net.URI(desktopUrl).port
-                            }.getOrDefault(-1)
-                            webViewClient = object : WebViewClient() {
-                                override fun shouldOverrideUrlLoading(
-                                    view: WebView,
-                                    request: WebResourceRequest
-                                ): Boolean {
-                                    return !isAllowedLinuxDesktopUrl(
-                                        request.url.toString(),
-                                        expectedDesktopPort
-                                    )
-                                }
-                            }
-                            loadUrl(desktopUrl)
-                        }
+                        DirectDisplaySurfaceView(viewContext).also { directDisplayView.value = it }
                     },
-                    update = { webView ->
-                        if (webView.url != desktopUrl) webView.loadUrl(desktopUrl)
-                    },
+                    update = { view -> if (directDisplayView.value !== view) directDisplayView.value = view },
                     modifier = Modifier.fillMaxWidth().height(520.dp)
                 )
                 Text(
-                    "This desktop is served only from AURVYON's localhost connection. Close it when finished to stop the Linux GUI processes.",
+                    "Linux draws into an Xvfb memory-mapped framebuffer. AURVYON renders those frames on this native Android surface without a VNC server or browser bridge.",
                     color = Steel,
                     fontSize = 9.sp,
                     lineHeight = 13.sp
                 )
+                OutlinedButton(
+                    onClick = onCloseDesktop,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Close graphical desktop", fontSize = 11.sp)
+                }
             }
         }
 
