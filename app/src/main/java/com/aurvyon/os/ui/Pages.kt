@@ -100,6 +100,7 @@ fun PageContent(
     onInstallLinuxDesktop: () -> Unit,
     onOpenLinuxDesktop: () -> Unit,
     onCloseLinuxDesktop: () -> Unit,
+    onLinuxPointer: (String, Int, Int) -> Unit,
     windowsSnapshot: WindowsCompatibilitySnapshot?,
     sharedFolderUri: String?,
     compactGrid: Boolean,
@@ -156,6 +157,7 @@ fun PageContent(
             onInstallDesktop = onInstallLinuxDesktop,
             onOpenDesktop = onOpenLinuxDesktop,
             onCloseDesktop = onCloseLinuxDesktop,
+            onPointer = onLinuxPointer,
             sessionActive = linuxSessionActive,
             terminalOutput = linuxTerminalOutput,
             terminalCommand = linuxTerminalCommand,
@@ -414,6 +416,7 @@ private fun LinuxPage(
     onInstallDesktop: () -> Unit,
     onOpenDesktop: () -> Unit,
     onCloseDesktop: () -> Unit,
+    onPointer: (String, Int, Int) -> Unit,
     sessionActive: Boolean,
     terminalOutput: String,
     terminalCommand: String,
@@ -826,9 +829,15 @@ private fun LinuxPage(
                 }
                 AndroidView(
                     factory = { viewContext ->
-                        DirectDisplaySurfaceView(viewContext).also { directDisplayView.value = it }
+                        DirectDisplaySurfaceView(viewContext).also { view ->
+                            view.onPointerAction = onPointer
+                            directDisplayView.value = view
+                        }
                     },
-                    update = { view -> if (directDisplayView.value !== view) directDisplayView.value = view },
+                    update = { view ->
+                        view.onPointerAction = onPointer
+                        if (directDisplayView.value !== view) directDisplayView.value = view
+                    },
                     modifier = Modifier.fillMaxWidth().height(520.dp)
                 )
                 Text(
