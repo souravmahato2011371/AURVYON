@@ -305,12 +305,11 @@ class LinuxDesktopManager(
 
         fun isDesktopEnvironmentInstalled(rootfs: File): Boolean {
             val required = listOf(
-                "usr/bin/Xtigervnc",
-                "usr/bin/tigervncpasswd",
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
                 "usr/bin/startxfce4",
                 "usr/bin/xfce4-terminal",
-                "usr/bin/websockify",
-                "usr/share/novnc/vnc.html",
                 "usr/bin/dbus-run-session"
             )
             return required.all { File(rootfs, it).isFile }
