@@ -351,12 +351,8 @@ fun AurvyonApp() {
     }
 
     fun launchLinuxPackage(packageName: String) {
-        val connection = linuxDesktopConnection
         val username = savedLinuxUsername ?: return
-        if (connection == null || linuxActionRunning) {
-            linuxActionError = "Open the Linux display first, then launch the application."
-            return
-        }
+        if (linuxActionRunning) return
         val executable = when (packageName) {
             "firefox", "firefox-esr" -> "firefox-esr"
             "vlc" -> "vlc"
@@ -372,8 +368,15 @@ fun AurvyonApp() {
         linuxScope.launch {
             linuxActionRunning = true
             linuxActionError = null
-            linuxActionLogs = "Launching $packageName…"
+            linuxActionLogs = "Preparing Linux display and launching $packageName…"
             try {
+                var connection = linuxDesktopConnection
+                if (connection == null) {
+                    connection = withContext(Dispatchers.IO) {
+                        DirectLinuxDesktopManager(context, username).start(::appendLinuxLog)
+                    }
+                    linuxDesktopConnection = connection
+                }
                 val result = withContext(Dispatchers.IO) {
                     DirectLinuxDesktopManager(context, username)
                         .launchApplication(connection.display, executable)
