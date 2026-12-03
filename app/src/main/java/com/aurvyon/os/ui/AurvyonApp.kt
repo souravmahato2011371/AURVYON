@@ -370,6 +370,28 @@ fun AurvyonApp() {
         }
     }
 
+    fun updateLinuxSystem() {
+        if (linuxActionRunning) return
+        linuxScope.launch {
+            linuxActionRunning = true
+            linuxActionError = null
+            linuxActionLogs = "Checking Debian repositories and applying available stable updates…\\n"
+            try {
+                val result = linuxCoordinator.updateSystemPackages(::appendLinuxLog)
+                if (!result.succeeded) {
+                    throw IllegalStateException(result.output.takeLast(1400).ifBlank {
+                        "Debian system update failed with exit code ${result.exitCode}."
+                    })
+                }
+                linuxActionLogs += "\\nDebian package update completed."
+            } catch (error: Exception) {
+                linuxActionError = error.message ?: "Could not update Debian packages."
+            } finally {
+                linuxActionRunning = false
+            }
+        }
+    }
+
     fun launchLinuxPackage(packageName: String) {
         val username = savedLinuxUsername ?: return
         if (linuxActionRunning) return
