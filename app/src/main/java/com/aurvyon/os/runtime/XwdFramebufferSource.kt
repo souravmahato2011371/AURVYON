@@ -1,0 +1,27 @@
+package com.aurvyon.os.runtime
+
+import java.io.File
+import java.io.FileInputStream
+
+/** Reads Xvfb's live, memory-mapped XWD screen file from the Debian rootfs. */
+internal class XwdFramebufferSource(private val framebufferFile: File) {
+    fun readLatest(): XwdFrameDecoder.Frame? {
+        if (!framebufferFile.isFile) return null
+        val length = framebufferFile.length()
+        if (length !in 100L..20_000_000L) return null
+        return runCatching {
+            val snapshot = FileInputStream(framebufferFile).use { input ->
+                val bytes = ByteArray(length.toInt())
+                var offset = 0
+                while (offset < bytes.size) {
+                    val count = input.read(bytes, offset, bytes.size - offset)
+                    if (count < 0) break
+                    offset += count
+                }
+                if (offset != bytes.size) return null
+                bytes
+            }
+            XwdFrameDecoder.decode(snapshot)
+        }.getOrNull()
+    }
+}
