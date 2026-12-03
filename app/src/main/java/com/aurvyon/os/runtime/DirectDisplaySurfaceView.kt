@@ -5,6 +5,7 @@ import android.util.AttributeSet
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import android.view.MotionEvent
 import java.nio.ByteBuffer
 
 /**
@@ -18,6 +19,7 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : SurfaceView(context, attrs), SurfaceHolder.Callback {
     @Volatile private var rendererAttached = false
+    @Volatile var onPointerAction: ((String, Int, Int) -> Unit)? = null
     val isRendererAttached: Boolean get() = rendererAttached
 
     init {
@@ -35,6 +37,21 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
         detachRenderer()
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!rendererAttached || width <= 0 || height <= 0) return false
+        val x = (event.x / width.toFloat() * 1280f).toInt().coerceIn(0, 1279)
+        val y = (event.y / height.toFloat() * 800f).toInt().coerceIn(0, 799)
+        val action = when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> "D"
+            MotionEvent.ACTION_MOVE -> "M"
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> "U"
+            else -> return true
+        }
+        runCatching { onPointerAction?.invoke(action, x, y) }
+            .onFailure { android.util.Log.w(TAG, "Could not forward Linux pointer input", it) }
+        return true
     }
 
     private fun attachRenderer(surface: Surface) {
