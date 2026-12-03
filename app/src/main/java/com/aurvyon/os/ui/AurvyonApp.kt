@@ -570,7 +570,7 @@ fun AurvyonApp() {
                     deviceSnapshot = deviceSnapshot,
                     linuxSnapshot = linuxSnapshot,
                     linuxDesktopReady = linuxDesktopReady,
-                    linuxDesktopUrl = linuxDesktopConnection?.url,
+                    directDisplayFile = linuxDesktopConnection?.framebufferFile,
                     onInstallLinuxDesktop = ::installLinuxDesktop,
                     onOpenLinuxDesktop = ::openLinuxDesktop,
                     onCloseLinuxDesktop = ::closeLinuxDesktop,
