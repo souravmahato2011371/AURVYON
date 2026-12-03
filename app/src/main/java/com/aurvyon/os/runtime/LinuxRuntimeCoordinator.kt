@@ -46,18 +46,17 @@ class LinuxRuntimeCoordinator(context: Context) {
                 apt-get update
                 apt-get install -y --no-install-recommends \
                     xfce4 \
-                    tigervnc-standalone-server \
-                    tigervnc-tools \
+                    xvfb \
+                    xauth \
+                    xdotool \
                     dbus-daemon \
                     dbus-x11 \
                     xfce4-terminal \
                     xfonts-base \
-                    novnc \
-                    websockify \
                     xdg-utils \
                     x11-xserver-utils
                 mkdir -p /usr/share/aurvyon
-                echo 'AURVYON_XFCE_VNC_V1' > /usr/share/aurvyon/desktop-environment
+                echo 'AURVYON_XFCE_DIRECT_X11_V1' > /usr/share/aurvyon/desktop-environment
                 apt-get clean
                 rm -rf /var/lib/apt/lists/*
             """.trimIndent()
