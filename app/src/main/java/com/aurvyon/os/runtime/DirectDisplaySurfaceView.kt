@@ -93,10 +93,11 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
                 else -> null
             }
         } ?: return super.onKeyDown(keyCode, event)
-        val modifiers = buildList {
-            if (event.isCtrlPressed) add("ctrl")
-            if (event.isAltPressed) add("alt")
-            if (event.isShiftPressed) add("shift")
+        val modifiers = when {
+            event.isCtrlPressed -> listOf("ctrl")
+            event.isAltPressed -> listOf("alt")
+            event.isShiftPressed -> listOf("shift")
+            else -> emptyList()
         }
         val key = (modifiers + base).joinToString("+")
         runCatching { onKeyAction?.invoke(key) }
