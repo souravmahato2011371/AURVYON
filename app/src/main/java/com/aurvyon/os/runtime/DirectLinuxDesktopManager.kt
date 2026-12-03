@@ -7,10 +7,20 @@ import java.nio.charset.StandardCharsets
 
 data class DirectLinuxDesktopConnection(
     val session: ProotLauncher.Session,
+    val inputSession: ProotLauncher.Session,
     val framebufferFile: File,
     val display: String
 ) {
-    fun close() = session.close()
+    fun sendPointer(action: String, x: Int, y: Int) {
+        require(action in setOf("M", "D", "U")) { "Unsupported pointer action." }
+        require(x in 0..1279 && y in 0..799) { "Pointer coordinates are outside the Linux display." }
+        inputSession.write("$action $x $y\\n")
+    }
+
+    fun close() {
+        runCatching { inputSession.close() }
+        runCatching { session.close() }
+    }
 }
 
 /**
@@ -122,7 +132,8 @@ class DirectLinuxDesktopManager(
                     val frameDeadline = System.nanoTime() + 10_000_000_000L
                     while (System.nanoTime() < frameDeadline) {
                         if (framebuffer.isFile && framebuffer.length() >= 100L) {
-                            return DirectLinuxDesktopConnection(session, framebuffer, display)
+                            val inputSession = startPointerInput(display)
+                            return DirectLinuxDesktopConnection(session, inputSession, framebuffer, display)
                         }
                         Thread.sleep(50)
                     }
@@ -132,6 +143,57 @@ class DirectLinuxDesktopManager(
             throw IllegalStateException("Direct Linux display startup timed out.\n" + output.toString().takeLast(2500))
         } catch (error: Throwable) {
             session.close()
+            throw error
+        }
+    }
+
+    private fun startPointerInput(display: String): ProotLauncher.Session {
+        val marker = "AURVYON_POINTER_INPUT_READY"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            stty -echo 2>/dev/null || true
+            echo "$marker"
+            while IFS=' ' read -r action x y; do
+                case "$x:$y" in
+                    *[!0-9:]*|:*) continue ;;
+                esac
+                [ "$x" -ge 0 ] && [ "$x" -le 1279 ] || continue
+                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
+                case "$action" in
+                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
+                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
             throw error
         }
     }
