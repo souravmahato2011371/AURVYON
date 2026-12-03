@@ -164,7 +164,7 @@ class DirectLinuxDesktopManager(
             stty -echo 2>/dev/null || true
             echo "$marker"
             while IFS=' ' read -r action first second; do
-                case "\${'$'}action" in
+                case "${'action" in
                     K)
                         case "\${'$'}first" in
                             [a-z]|[0-9]|Return|BackSpace|Tab|Escape|space|Delete|Home|End|Left|Right|Up|Down|Page_Up|Page_Down|Insert|F1|F2|F3|F4|F5|F6|F7|F8|F9|F10|F11|F12|ctrl+[a-z]|alt+[a-z]|shift+[a-z]|ctrl+[0-9]|shift+[0-9]|ctrl+F1|ctrl+F2|ctrl+F3|ctrl+F4|ctrl+F5|ctrl+F6|ctrl+F7|ctrl+F8|ctrl+F9|ctrl+F10|ctrl+F11|ctrl+F12|alt+F1|alt+F2|shift+F1|shift+F2)
@@ -181,6 +181,1755 @@ class DirectLinuxDesktopManager(
                             M) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1 ;;
                             D) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
                             U) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}action" in
+                    K)
+                        case "${'first" in
+                            [a-z]|[0-9]|Return|BackSpace|Tab|Escape|space|Delete|Home|End|Left|Right|Up|Down|Page_Up|Page_Down|Insert|F1|F2|F3|F4|F5|F6|F7|F8|F9|F10|F11|F12|ctrl+[a-z]|alt+[a-z]|shift+[a-z]|ctrl+[0-9]|shift+[0-9]|ctrl+F1|ctrl+F2|ctrl+F3|ctrl+F4|ctrl+F5|ctrl+F6|ctrl+F7|ctrl+F8|ctrl+F9|ctrl+F10|ctrl+F11|ctrl+F12|alt+F1|alt+F2|shift+F1|shift+F2)
+                                xdotool key --clearmodifiers "\${'$'}first" >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                    M|D|U)
+                        case "\${'$'}first:\${'$'}second" in
+                            *[!0-9:]*|:*) continue ;;
+                        esac
+                        [ "\${'$'}first" -ge 0 ] && [ "\${'$'}first" -le 1279 ] || continue
+                        [ "\${'$'}second" -ge 0 ] && [ "\${'$'}second" -le 799 ] || continue
+                        case "\${'$'}action" in
+                            M) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1 ;;
+                            D) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}first" in
+                            [a-z]|[0-9]|Return|BackSpace|Tab|Escape|space|Delete|Home|End|Left|Right|Up|Down|Page_Up|Page_Down|Insert|F1|F2|F3|F4|F5|F6|F7|F8|F9|F10|F11|F12|ctrl+[a-z]|alt+[a-z]|shift+[a-z]|ctrl+[0-9]|shift+[0-9]|ctrl+F1|ctrl+F2|ctrl+F3|ctrl+F4|ctrl+F5|ctrl+F6|ctrl+F7|ctrl+F8|ctrl+F9|ctrl+F10|ctrl+F11|ctrl+F12|alt+F1|alt+F2|shift+F1|shift+F2)
+                                xdotool key --clearmodifiers "${'first" >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                    M|D|U)
+                        case "\${'$'}first:\${'$'}second" in
+                            *[!0-9:]*|:*) continue ;;
+                        esac
+                        [ "\${'$'}first" -ge 0 ] && [ "\${'$'}first" -le 1279 ] || continue
+                        [ "\${'$'}second" -ge 0 ] && [ "\${'$'}second" -le 799 ] || continue
+                        case "\${'$'}action" in
+                            M) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1 ;;
+                            D) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}first" >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                    M|D|U)
+                        case "${'first:\${'$'}second" in
+                            *[!0-9:]*|:*) continue ;;
+                        esac
+                        [ "\${'$'}first" -ge 0 ] && [ "\${'$'}first" -le 1279 ] || continue
+                        [ "\${'$'}second" -ge 0 ] && [ "\${'$'}second" -le 799 ] || continue
+                        case "\${'$'}action" in
+                            M) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1 ;;
+                            D) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}first:${'second" in
+                            *[!0-9:]*|:*) continue ;;
+                        esac
+                        [ "\${'$'}first" -ge 0 ] && [ "\${'$'}first" -le 1279 ] || continue
+                        [ "\${'$'}second" -ge 0 ] && [ "\${'$'}second" -le 799 ] || continue
+                        case "\${'$'}action" in
+                            M) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1 ;;
+                            D) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}second" in
+                            *[!0-9:]*|:*) continue ;;
+                        esac
+                        [ "${'first" -ge 0 ] && [ "\${'$'}first" -le 1279 ] || continue
+                        [ "\${'$'}second" -ge 0 ] && [ "\${'$'}second" -le 799 ] || continue
+                        case "\${'$'}action" in
+                            M) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1 ;;
+                            D) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}first" -ge 0 ] && [ "${'first" -le 1279 ] || continue
+                        [ "\${'$'}second" -ge 0 ] && [ "\${'$'}second" -le 799 ] || continue
+                        case "\${'$'}action" in
+                            M) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1 ;;
+                            D) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}first" -le 1279 ] || continue
+                        [ "${'second" -ge 0 ] && [ "\${'$'}second" -le 799 ] || continue
+                        case "\${'$'}action" in
+                            M) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1 ;;
+                            D) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}second" -ge 0 ] && [ "${'second" -le 799 ] || continue
+                        case "\${'$'}action" in
+                            M) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1 ;;
+                            D) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}second" -le 799 ] || continue
+                        case "${'action" in
+                            M) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1 ;;
+                            D) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}action" in
+                            M) xdotool mousemove "${'first" "\${'$'}second" >/dev/null 2>&1 ;;
+                            D) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}first" "${'second" >/dev/null 2>&1 ;;
+                            D) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}second" >/dev/null 2>&1 ;;
+                            D) xdotool mousemove "${'first" "\${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}first" "${'second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "\${'$'}first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "${'first" "\${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}first" "${'second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                esac
+            done
+        """.trimIndent()
+        val input = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 80
+        ) ?: throw IllegalStateException("AURVYON could not start Linux pointer input.")
+        val buffer = ByteArray(512)
+        val output = StringBuilder()
+        val deadline = System.nanoTime() + 5_000_000_000L
+        try {
+            while (System.nanoTime() < deadline) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    input.exitCode?.let { throw IllegalStateException("Linux pointer input exited with code $it.") }
+                    Thread.sleep(10)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return input
+            }
+            throw IllegalStateException(output.toString().takeLast(800).ifBlank {
+                "Linux pointer input did not become ready."
+            })
+        } catch (error: Throwable) {
+            input.close()
+            throw error
+        }
+    }
+
+    fun launchApplication(display: String, executable: String): String {
+        require(display == ":100") { "The Linux display session is not valid." }
+        require(Regex("^[A-Za-z0-9._+-]{1,96}$").matches(executable)) {
+            "Choose a valid Linux application executable name."
+        }
+        host.prepare()
+        require(host.rootfsDirectory.isDirectory) { "Debian 13 is not installed." }
+        val marker = "AURVYON_APP_LAUNCH_REQUESTED"
+        val home = "/home/$username"
+        val script = """
+            set -eu
+            export DISPLAY=$display
+            export XAUTHORITY="$home/.Xauthority"
+            export XDG_RUNTIME_DIR="$home/.cache/aurvyon-xdg-runtime"
+            mkdir -p "$home/.cache/aurvyon-xdg-runtime"
+            chmod 700 "$home/.cache/aurvyon-xdg-runtime"
+            if ! command -v '$executable' >/dev/null 2>&1; then
+                echo "Application executable '$executable' was not found. Install its Linux package first."
+                exit 127
+            fi
+            nohup '$executable' >/tmp/aurvyon-linux-app.log 2>&1 </dev/null &
+            sleep 0.25
+            echo $marker
+        """.trimIndent()
+        val session = launcher.runCommand(
+            listOf("login", AurvyonProotHost.DISTRO_ALIAS, "--user", "root",
+                "--", "/bin/su", "-l", username, "-c", script),
+            rows = 24, cols = 100
+        ) ?: throw IllegalStateException("AURVYON could not start the Linux application launcher.")
+        val output = StringBuilder()
+        val buffer = ByteArray(4096)
+        try {
+            val deadline = System.nanoTime() + 12_000_000_000L
+            while (System.nanoTime() < deadline) {
+                val count = session.read(buffer)
+                if (count < 0) break
+                if (count == 0) {
+                    session.exitCode?.let { code ->
+                        if (code != 0) throw IllegalStateException(output.toString().takeLast(1800)
+                            .ifBlank { "Linux application launch failed with exit code $code." })
+                    }
+                    Thread.sleep(15)
+                    continue
+                }
+                output.append(String(buffer, 0, count, StandardCharsets.UTF_8))
+                if (output.contains(marker)) return "Launch requested: $executable"
+                if (output.length > 6000) output.delete(0, output.length - 4000)
+            }
+            throw IllegalStateException(output.toString().takeLast(1800).ifBlank {
+                "Linux application launch timed out."
+            })
+        } finally {
+            session.close()
+        }
+    }
+
+    companion object {
+        fun isDirectDesktopInstalled(rootfs: File): Boolean {
+            val required = listOf(
+                "usr/bin/Xvfb",
+                "usr/bin/xauth",
+                "usr/bin/xdotool",
+                "usr/bin/startxfce4",
+                "usr/bin/dbus-run-session"
+            )
+            return required.all { File(rootfs, it).isFile }
+        }
+    }
+}
+}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
                         esac
                         ;;
                 esac
