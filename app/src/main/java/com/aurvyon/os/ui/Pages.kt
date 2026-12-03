@@ -737,7 +737,7 @@ private fun LinuxPage(
                             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 OutlinedButton(
                                     onClick = { onLaunchPackage(name) },
-                                    enabled = !actionRunning && directDisplayFile != null,
+                                    enabled = !actionRunning && desktopReady,
                                     shape = RoundedCornerShape(9.dp)
                                 ) {
                                     Text("Launch", fontSize = 9.sp)
