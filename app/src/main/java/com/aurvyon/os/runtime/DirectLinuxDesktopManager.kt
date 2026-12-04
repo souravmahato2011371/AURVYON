@@ -21,7 +21,7 @@ data class DirectLinuxDesktopConnection(
         require(Regex("^(ctrl\\+|alt\\+|shift\\+)?[A-Za-z0-9_]+$").matches(key)) {
             "Unsupported Linux key."
         }
-        inputSession.write("K $key\\n".toByteArray(StandardCharsets.UTF_8))
+        inputSession.write("K $key\n".toByteArray(StandardCharsets.UTF_8))
     }
 
     fun close() {
