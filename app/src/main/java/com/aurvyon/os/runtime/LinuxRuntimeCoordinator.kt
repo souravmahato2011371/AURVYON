@@ -54,25 +54,25 @@ class LinuxRuntimeCoordinator(context: Context) {
                     xfce4-terminal \
                     xfonts-base \
                     xdg-utils \
-                    x11-xserver-utils \\
+                    x11-xserver-utils \
                     box64
                 mkdir -p /usr/share/aurvyon /usr/local/bin
                 cat > /usr/local/bin/aurvyon-run-amd64 <<'AURVYON_BOX64_WRAPPER'
                 #!/bin/sh
                 set -eu
-                if [ "\$#" -lt 1 ]; then
+                if [ "${'$'}#" -lt 1 ]; then
                     echo "Usage: aurvyon-run-amd64 /path/to/x86_64-linux-app [arguments...]" >&2
                     exit 64
                 fi
-                if [ ! -e "\$1" ]; then
-                    echo "AURVYON: application not found: \$1" >&2
+                if [ ! -e "${'$'}1" ]; then
+                    echo "AURVYON: application not found: ${'$'}1" >&2
                     exit 66
                 fi
-                exec /usr/bin/box64 "\$@"
+                exec /usr/bin/box64 "${'$'}@"
                 AURVYON_BOX64_WRAPPER
                 chmod 0755 /usr/local/bin/aurvyon-run-amd64
                 echo 'AURVYON_XFCE_DIRECT_X11_BOX64_V1' > /usr/share/aurvyon/desktop-environment
-                printf '%s\\n' 'AMD64 Linux apps: aurvyon-run-amd64 /path/to/application' > /usr/share/aurvyon/amd64-compatibility
+                printf '%s\n' 'AMD64 Linux apps: aurvyon-run-amd64 /path/to/application' > /usr/share/aurvyon/amd64-compatibility
                 apt-get clean
                 rm -rf /var/lib/apt/lists/*
             """.trimIndent()
