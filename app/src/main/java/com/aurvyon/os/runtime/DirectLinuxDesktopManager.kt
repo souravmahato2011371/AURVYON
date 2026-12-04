@@ -70,9 +70,9 @@ class DirectLinuxDesktopManager(
             chmod 700 "${'$'}XDG_RUNTIME_DIR" "${'$'}fbdir"
             rm -f "${'$'}fbdir/Xvfb_screen0" /tmp/.X100-lock /tmp/.X11-unix/X100
             cookie="${'$'}(od -An -N16 -tx1 /dev/urandom | tr -d ' \\n')"
-            xauth -f "${'$'}XAUTHORITY" add "${'" MIT-MAGIC-COOKIE-1 "${'$'}cookie"
+            xauth -f "${'$'}XAUTHORITY" add "${'$'}DISPLAY" MIT-MAGIC-COOKIE-1 "${'$'}cookie"
             chmod 600 "${'$'}XAUTHORITY"
-            Xvfb "${'$'}display" -screen 0 1280x800x24 -fbdir "${'$'}fbdir" \\
+            Xvfb "${'$'}DISPLAY" -screen 0 1280x800x24 -fbdir "${'$'}fbdir" \\
                 -nolisten tcp -noreset -auth "${'$'}XAUTHORITY" >"${'$'}log_file" 2>&1 &
             xvfb_pid=${'$'}!
             desktop_pid=
@@ -286,7 +286,7 @@ class DirectLinuxDesktopManager(
 }
 }DISPLAY" MIT-MAGIC-COOKIE-1 "${'$'}cookie"
             chmod 600 "${'$'}XAUTHORITY"
-            Xvfb "${'" -screen 0 1280x800x24 -fbdir "${'$'}fbdir" \\
+            Xvfb "${'$'}DISPLAY" -screen 0 1280x800x24 -fbdir "${'$'}fbdir" \\
                 -nolisten tcp -noreset -auth "${'$'}XAUTHORITY" >"${'$'}log_file" 2>&1 &
             xvfb_pid=${'$'}!
             desktop_pid=
