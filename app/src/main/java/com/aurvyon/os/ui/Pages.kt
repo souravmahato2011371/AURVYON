@@ -669,7 +669,7 @@ private fun LinuxPage(
                             Text(if (actionRunning) "Installing XFCE…" else "Install graphical desktop", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                         Text(
-                            "Installs XFCE and an Xvfb framebuffer. AURVYON renders Linux frames directly on an Android SurfaceView without VNC. Requires network access and extra storage.",
+                            "Installs XFCE, an Xvfb framebuffer and Box64 for compatible x86_64 Linux applications. Run an AMD64 app from the Linux terminal with aurvyon-run-amd64 /path/to/app. AURVYON renders the desktop directly without VNC. Requires network access and extra storage.",
                             color = Steel,
                             fontSize = 9.sp,
                             lineHeight = 13.sp
