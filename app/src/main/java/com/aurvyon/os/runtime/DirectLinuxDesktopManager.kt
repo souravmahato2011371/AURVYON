@@ -18,7 +18,7 @@ data class DirectLinuxDesktopConnection(
     }
 
     fun sendKey(key: String) {
-        require(Regex("^(ctrl\\\\+|alt\\\\+|shift\\\\+)?[A-Za-z0-9_]+$").matches(key)) {
+        require(Regex("^(ctrl\\+|alt\\+|shift\\+)?[A-Za-z0-9_]+$").matches(key)) {
             "Unsupported Linux key."
         }
         inputSession.write("K $key\\n".toByteArray(StandardCharsets.UTF_8))
@@ -56,7 +56,7 @@ class DirectLinuxDesktopManager(
 
         val display = ":100"
         val readyMarker = "AURVYON_DIRECT_X11_READY"
-        val framebuffer = File(rootfs, "home/${'$'}username/.cache/aurvyon-framebuffer/Xvfb_screen0")
+        val framebuffer = File(rootfs, "home/$username/.cache/aurvyon-framebuffer/Xvfb_screen0")
         val script = """
             set -eu
             export DISPLAY=$display
