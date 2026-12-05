@@ -17,6 +17,13 @@ data class DirectLinuxDesktopConnection(
         inputSession.write("$action $x $y\n".toByteArray(StandardCharsets.UTF_8))
     }
 
+    fun sendKey(key: String) {
+        require(Regex("^(ctrl\\\\+|alt\\\\+|shift\\\\+)?[A-Za-z0-9_]+$").matches(key)) {
+            "Unsupported Linux key."
+        }
+        inputSession.write("K $key\\n".toByteArray(StandardCharsets.UTF_8))
+    }
+
     fun close() {
         runCatching { inputSession.close() }
         runCatching { session.close() }
@@ -156,16 +163,26 @@ class DirectLinuxDesktopManager(
             export XAUTHORITY="$home/.Xauthority"
             stty -echo 2>/dev/null || true
             echo "$marker"
-            while IFS=' ' read -r action x y; do
-                case "$x:$y" in
-                    *[!0-9:]*|:*) continue ;;
-                esac
-                [ "$x" -ge 0 ] && [ "$x" -le 1279 ] || continue
-                [ "$y" -ge 0 ] && [ "$y" -le 799 ] || continue
-                case "$action" in
-                    M) xdotool mousemove "$x" "$y" >/dev/null 2>&1 ;;
-                    D) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
-                    U) xdotool mousemove "$x" "$y" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+            while IFS=' ' read -r action first second; do
+                case "${'$'}action" in
+                    K)
+                        case "${'$'}first" in
+                            [a-z]|[0-9]|Return|BackSpace|Tab|Escape|space|Delete|Home|End|Left|Right|Up|Down|Page_Up|Page_Down|Insert|F1|F2|F3|F4|F5|F6|F7|F8|F9|F10|F11|F12|ctrl+[a-z]|alt+[a-z]|shift+[a-z]|ctrl+[0-9]|shift+[0-9]|ctrl+F1|ctrl+F2|ctrl+F3|ctrl+F4|ctrl+F5|ctrl+F6|ctrl+F7|ctrl+F8|ctrl+F9|ctrl+F10|ctrl+F11|ctrl+F12|alt+F1|alt+F2|shift+F1|shift+F2)
+                                xdotool key --clearmodifiers "${'$'}first" >/dev/null 2>&1 ;;
+                        esac
+                        ;;
+                    M|D|U)
+                        case "${'$'}first:${'$'}second" in
+                            *[!0-9:]*|:*) continue ;;
+                        esac
+                        [ "${'$'}first" -ge 0 ] && [ "${'$'}first" -le 1279 ] || continue
+                        [ "${'$'}second" -ge 0 ] && [ "${'$'}second" -le 799 ] || continue
+                        case "${'$'}action" in
+                            M) xdotool mousemove "${'$'}first" "${'$'}second" >/dev/null 2>&1 ;;
+                            D) xdotool mousemove "${'$'}first" "${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "${'$'}first" "${'$'}second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
+                        ;;
                 esac
             done
         """.trimIndent()
