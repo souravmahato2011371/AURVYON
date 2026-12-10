@@ -39,12 +39,14 @@ import com.aurvyon.os.ui.theme.Steel
 
 enum class DeskSection(val title: String, val iconRes: Int) {
     WORKSPACE("Workspace", R.drawable.ic_home),
-    APPLICATIONS("Applications", R.drawable.ic_applications),
-    LINUX("Linux system", R.drawable.ic_terminal),
+    APPLICATIONS("Get apps", R.drawable.ic_applications),
+    LINUX("Linux", R.drawable.ic_terminal),
     WINDOWS("Windows apps", R.drawable.ic_computer),
     FILES("Files", R.drawable.ic_files),
-    CONTROL("Control", R.drawable.ic_settings)
+    CONTROL("Settings", R.drawable.ic_settings)
 }
+
+private val primaryNavigationSections = listOf(DeskSection.LINUX, DeskSection.APPLICATIONS, DeskSection.CONTROL)
 
 private fun DeskSection.shortTitle(): String = when (this) {
     DeskSection.WORKSPACE -> "Home"
@@ -74,7 +76,7 @@ fun Sidebar(selected: DeskSection, onSelect: (DeskSection) -> Unit) {
         Spacer(Modifier.height(27.dp))
         Text("WORKSPACE", color = Steel, fontSize = 8.sp, fontWeight = FontWeight.Bold,
             letterSpacing = 1.8.sp, modifier = Modifier.padding(start = 9.dp, bottom = 8.dp))
-        DeskSection.entries.forEach { section ->
+        primaryNavigationSections.forEach { section ->
             NavigationItem(section, selected == section) { onSelect(section) }
         }
         Spacer(Modifier.weight(1f))
