@@ -1,6 +1,8 @@
 package com.aurvyon.os.ui
 
+import android.app.Activity
 import android.app.role.RoleManager
+import android.view.WindowManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -80,6 +82,14 @@ fun AurvyonApp() {
     val appPreferences = remember { context.getSharedPreferences("aurvyon_preferences", Context.MODE_PRIVATE) }
     var showSystemApps by remember { mutableStateOf(appPreferences.getBoolean("show_system_apps", false)) }
     var compactGrid by remember { mutableStateOf(appPreferences.getBoolean("compact_grid", false)) }
+    var keepScreenOn by remember { mutableStateOf(appPreferences.getBoolean("keep_screen_on", false)) }
+    var showDeviceDiagnostics by remember { mutableStateOf(appPreferences.getBoolean("show_device_diagnostics", true)) }
+
+    LaunchedEffect(keepScreenOn) {
+        val activity = context as? Activity ?: return@LaunchedEffect
+        if (keepScreenOn) activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
 
     val deviceSnapshot = remember { DeviceDiagnostics.read(context) }
     var windowsSnapshot by remember { mutableStateOf<WindowsCompatibilitySnapshot?>(null) }
@@ -475,7 +485,7 @@ fun AurvyonApp() {
             }
             if (result.first < 0) break
             if (result.first > 0) {
-                linuxTerminalOutput = (linuxTerminalOutput + result.second).takeLast(18000)
+                linuxTerminalOutput = sanitizeTerminalOutput(linuxTerminalOutput + result.second).takeLast(18000)
             } else {
                 delay(12)
             }
@@ -625,6 +635,10 @@ fun AurvyonApp() {
                     onPickFolder = { folderPicker.launch(null) },
                     onCompactGridChange = { value -> compactGrid = value; appPreferences.edit().putBoolean("compact_grid", value).apply() },
                     onShowSystemAppsChange = { value -> showSystemApps = value; appPreferences.edit().putBoolean("show_system_apps", value).apply() },
+                    keepScreenOn = keepScreenOn,
+                    showDeviceDiagnostics = showDeviceDiagnostics,
+                    onKeepScreenOnChange = { value -> keepScreenOn = value; appPreferences.edit().putBoolean("keep_screen_on", value).apply() },
+                    onShowDeviceDiagnosticsChange = { value -> showDeviceDiagnostics = value; appPreferences.edit().putBoolean("show_device_diagnostics", value).apply() },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -736,4 +750,16 @@ private fun isAurvyonHome(context: Context): Boolean {
         )
         resolved?.activityInfo?.packageName == context.packageName
     }
+}
+
+
+private fun sanitizeTerminalOutput(raw: String): String {
+    val withoutAnsi = raw
+        .replace(Regex("\\u001B(?:\\[[0-?]*[ -/]*[@-~]|\\][^\\u0007]*(?:\\u0007|\\u001B\\\\))"), "")
+        .replace(Regex("\\u001B\\[[0-?]*[ -/]*[@-~]"), "")
+    return buildString(withoutAnsi.length) {
+        withoutAnsi.forEach { character ->
+            if (character == '\\n' || character == '\\t' || character >= ' ') append(character)
+        }
+    }.replace("\\r", "")
 }
