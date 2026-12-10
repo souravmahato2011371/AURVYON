@@ -22,6 +22,12 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
     @Volatile private var rendererAttached = false
     @Volatile var onPointerAction: ((String, Int, Int) -> Unit)? = null
     @Volatile var onKeyAction: ((String) -> Unit)? = null
+    @Volatile var trackpadMode: Boolean = false
+    private var pointerX = 640
+    private var pointerY = 400
+    private var lastTouchX = 0f
+    private var lastTouchY = 0f
+    private var trackpadMoved = false
     val isRendererAttached: Boolean get() = rendererAttached
 
     init {
@@ -45,6 +51,35 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!rendererAttached || width <= 0 || height <= 0) return false
+        if (trackpadMode) {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    requestFocus()
+                    lastTouchX = event.x
+                    lastTouchY = event.y
+                    trackpadMoved = false
+                    runCatching { onPointerAction?.invoke("D", pointerX, pointerY) }
+                    return true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.x - lastTouchX
+                    val dy = event.y - lastTouchY
+                    if (kotlin.math.abs(dx) + kotlin.math.abs(dy) > 1.5f) trackpadMoved = true
+                    pointerX = (pointerX + (dx * 2.0f).toInt()).coerceIn(0, 1279)
+                    pointerY = (pointerY + (dy * 2.0f).toInt()).coerceIn(0, 799)
+                    lastTouchX = event.x
+                    lastTouchY = event.y
+                    runCatching { onPointerAction?.invoke("M", pointerX, pointerY) }
+                    return true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    runCatching { onPointerAction?.invoke("U", pointerX, pointerY) }
+                    performClick()
+                    return true
+                }
+            }
+            return true
+        }
         val x = (event.x / width.toFloat() * 1280f).toInt().coerceIn(0, 1279)
         val y = (event.y / height.toFloat() * 800f).toInt().coerceIn(0, 799)
         val action = when (event.actionMasked) {
@@ -58,9 +93,14 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
         }
         runCatching { onPointerAction?.invoke(action, x, y) }
             .onFailure { android.util.Log.w(TAG, "Could not forward Linux pointer input", it) }
+        if (event.actionMasked == MotionEvent.ACTION_UP) performClick()
         return true
     }
 
+    override fun performClick(): Boolean {
+        super.performClick()
+        return true
+    }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         val base = when {
@@ -89,11 +129,11 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
                 else -> null
             }
         } ?: return super.onKeyDown(keyCode, event)
-        val modifiers = when {
-            event.isCtrlPressed -> listOf("ctrl")
-            event.isAltPressed -> listOf("alt")
-            event.isShiftPressed -> listOf("shift")
-            else -> emptyList()
+        val modifiers = buildList {
+            if (event.isCtrlPressed) add("ctrl")
+            if (event.isAltPressed) add("alt")
+            if (event.isShiftPressed) add("shift")
+            if (event.isMetaPressed) add("super")
         }
         val key = (modifiers + base).joinToString("+")
         runCatching { onKeyAction?.invoke(key) }
