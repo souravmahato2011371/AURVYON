@@ -710,6 +710,10 @@ fun AurvyonApp() {
                     onPickFolder = { folderPicker.launch(null) },
                     onCompactGridChange = { value -> compactGrid = value; appPreferences.edit().putBoolean("compact_grid", value).apply() },
                     onShowSystemAppsChange = { value -> showSystemApps = value; appPreferences.edit().putBoolean("show_system_apps", value).apply() },
+                    keepScreenOn = keepScreenOn,
+                    showDeviceDiagnostics = showDeviceDiagnostics,
+                    onKeepScreenOnChange = { value -> keepScreenOn = value; appPreferences.edit().putBoolean("keep_screen_on", value).apply() },
+                    onShowDeviceDiagnosticsChange = { value -> showDeviceDiagnostics = value; appPreferences.edit().putBoolean("show_device_diagnostics", value).apply() },
                         modifier = Modifier.weight(1f)
                     )
                 }
