@@ -892,35 +892,25 @@ private fun LinuxPage(
 
 
         if (linuxTab == "Desktop") {
-        if (actionRunning || actionLogs.isNotBlank()) {
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CarbonRaised).padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    SectionLabel("INSTALLER OUTPUT")
-                    if (actionRunning) {
-                        CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = Lime)
-                    }
+            if (actionRunning) {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(CarbonRaised).padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = Lime)
+                    Text("Preparing Linux in the background…", color = PorcelainMuted, fontSize = 10.sp)
                 }
-                Text(
-                    actionLogs.takeLast(7000).ifBlank { "Preparing Linux runtime…" },
-                    color = PorcelainMuted,
-                    fontFamily = AurvyonMono,
-                    fontSize = 9.sp,
-                    lineHeight = 13.sp
-                )
             }
-        }
 
-        if (actionError != null) {
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Warning.copy(alpha = 0.10f)).padding(14.dp)
-            ) {
-                Text("SETUP NEEDS ATTENTION", color = Warning, fontSize = 9.sp, fontWeight = FontWeight.Black, fontFamily = AurvyonMono)
-                Text(actionError, color = Porcelain, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+            if (actionError != null) {
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Warning.copy(alpha = 0.10f)).padding(14.dp)
+                ) {
+                    Text("LINUX SETUP NEEDS ATTENTION", color = Warning, fontSize = 9.sp, fontWeight = FontWeight.Black, fontFamily = AurvyonMono)
+                    Text(actionError, color = Porcelain, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+                }
             }
-        }
         }
 
         if (linuxTab == "Terminal") {
@@ -982,19 +972,7 @@ private fun LinuxPage(
             }
         }
 
-        if (linuxTab == "Desktop") {
-        SectionLabel("RUNTIME BOUNDARIES")
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Panel).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            PrincipleLine("01", "Android remains the host", "Debian userspace shares the Android kernel; it is not a virtual machine.")
-            PrincipleLine("02", "Rootless execution", "PRoot emulates guest filesystem and identity behavior without Android root.")
-            PrincipleLine("03", "Private root filesystem", "Linux data stays inside AURVYON app storage.")
-            PrincipleLine("04", "Normal user by default", "Interactive sessions are opened with the configured Debian user, never the root shell.")
-        }
 
-        }
     }
 
 @Composable
