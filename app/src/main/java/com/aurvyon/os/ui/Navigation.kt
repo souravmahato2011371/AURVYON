@@ -46,13 +46,13 @@ enum class DeskSection(val title: String, val iconRes: Int) {
     CONTROL("Settings", R.drawable.ic_settings)
 }
 
-private val primaryNavigationSections = listOf(DeskSection.WORKSPACE, DeskSection.LINUX, DeskSection.APPLICATIONS, DeskSection.WINDOWS, DeskSection.FILES, DeskSection.CONTROL)
+private val primaryNavigationSections = listOf(DeskSection.LINUX, DeskSection.APPLICATIONS, DeskSection.CONTROL)
 
 private fun DeskSection.shortTitle(): String = when (this) {
     DeskSection.WORKSPACE -> "Home"
     DeskSection.APPLICATIONS -> "Apps"
     DeskSection.LINUX -> "Linux"
-    DeskSection.WINDOWS -> "Win"
+    DeskSection.WINDOWS -> "Windows"
     DeskSection.FILES -> "Files"
     DeskSection.CONTROL -> "Settings"
 }
@@ -158,8 +158,43 @@ fun CompactNavigationRail(selected: DeskSection, onSelect: (DeskSection) -> Unit
                     modifier = Modifier.size(18.dp)
                 )
                 Text(section.shortTitle(), color = if (selected == section) Porcelain else Steel,
-                    fontSize = 8.sp, fontWeight = if (selected == section) FontWeight.Bold else FontWeight.Medium,
+                    fontSize = 7.sp, fontWeight = if (selected == section) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+fun PortraitNavigation(selected: DeskSection, onSelect: (DeskSection) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Carbon)
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        primaryNavigationSections.forEach { section ->
+            Row(
+                Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                    .background(if (selected == section) ElectricBlue else Carbon)
+                    .clickable { onSelect(section) }
+                    .padding(horizontal = 5.dp, vertical = 11.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(section.iconRes),
+                    contentDescription = section.title,
+                    tint = if (selected == section) Lime else PorcelainMuted,
+                    modifier = Modifier.size(15.dp)
+                )
+                Text(
+                    section.shortTitle(),
+                    color = if (selected == section) Porcelain else PorcelainMuted,
+                    fontSize = 10.sp,
+                    fontWeight = if (selected == section) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 5.dp)
+                )
             }
         }
     }
@@ -190,7 +225,7 @@ fun BottomNavigation(selected: DeskSection, onSelect: (DeskSection) -> Unit) {
                 Text(
                     section.shortTitle(),
                     color = if (selected == section) Porcelain else Steel,
-                    fontSize = 8.sp,
+                    fontSize = 7.sp,
                     fontWeight = if (selected == section) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1, softWrap = false, overflow = TextOverflow.Clip
                 )
