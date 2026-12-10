@@ -13,7 +13,11 @@ data class DirectLinuxDesktopConnection(
 ) {
     fun sendPointer(action: String, x: Int, y: Int) {
         require(action in setOf("M", "D", "U", "W")) { "Unsupported pointer action." }
-        require(x in 0..1023 && y in 0..639) { "Pointer coordinates are outside the Linux display." }
+        if (action == "W") {
+            require(x in -1..1 && y == 0) { "Invalid Linux scroll direction." }
+        } else {
+            require(x in 0..1023 && y in 0..639) { "Pointer coordinates are outside the Linux display." }
+        }
         inputSession.write("$action $x $y\n".toByteArray(StandardCharsets.UTF_8))
     }
 
@@ -186,16 +190,24 @@ class DirectLinuxDesktopManager(
                         esac
                         [ -n "$typed" ] && xdotool type --clearmodifiers --delay 0 -- "$typed" >/dev/null 2>&1 || true
                         ;;
-                    M|D|U|W)
-                        case "${'$'}first:${'$'}second" in
+                    W)
+                        if [ "$first" -gt 0 ]; then
+                            xdotool click 4 >/dev/null 2>&1
+                        else
+                            xdotool click 5 >/dev/null 2>&1
+                        fi
+                        ;;
+                    M|D|U)
+                        case "$first:$second" in
                             *[!0-9:]*|:*) continue ;;
                         esac
-                        [ "${'$'}first" -ge 0 ] && [ "${'$'}first" -le 1279 ] || continue
-                        [ "${'$'}second" -ge 0 ] && [ "${'$'}second" -le 799 ] || continue
-                        case "${'$'}action" in
-                            M) xdotool mousemove "${'$'}first" "${'$'}second" >/dev/null 2>&1 ;;
-                            D) xdotool mousemove "${'$'}first" "${'$'}second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
-                            U) xdotool mousemove "${'
+                        [ "$first" -ge 0 ] && [ "$first" -le 1023 ] || continue
+                        [ "$second" -ge 0 ] && [ "$second" -le 639 ] || continue
+                        case "$action" in
+                            M) xdotool mousemove "$first" "$second" >/dev/null 2>&1 ;;
+                            D) xdotool mousemove "$first" "$second" >/dev/null 2>&1; xdotool mousedown 1 >/dev/null 2>&1 ;;
+                            U) xdotool mousemove "$first" "$second" >/dev/null 2>&1; xdotool mouseup 1 >/dev/null 2>&1 ;;
+                        esac
                         ;;
                 esac
             done
