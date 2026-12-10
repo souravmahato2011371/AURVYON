@@ -1335,11 +1335,10 @@ private fun DebianInstallCheckpoints(output: String, running: Boolean) {
     val normalized = output.lowercase()
     val complete = output.contains("AURVYON_DEBIAN_INSTALL_COMPLETE")
     val activeStep = when {
-        complete -> 5
-        "finished." in normalized -> 4
-        "creating file" in normalized || "writing file" in normalized -> 3
-        "downloading oci layer" in normalized -> 2
-        "installing oci image" in normalized -> 1
+        complete -> 4
+        "finished." in normalized -> 3
+        "creating file" in normalized || "writing file" in normalized -> 2
+        "downloading oci layer" in normalized || "installing oci image" in normalized -> 1
         else -> 0
     }
     val steps = listOf(
@@ -1380,8 +1379,7 @@ private fun DebianInstallCheckpoints(output: String, running: Boolean) {
                     contentAlignment = Alignment.Center
                 ) {
                     if (done) {
-                        Icon(
-                            Text("✓", color = Lime, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("✓", color = Lime, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     } else if (current) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(13.dp),
