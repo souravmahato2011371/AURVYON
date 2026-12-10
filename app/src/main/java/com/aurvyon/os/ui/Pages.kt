@@ -463,6 +463,24 @@ private fun LinuxPage(
     val ready = snapshot.status == LinuxInstallStatus.READY && accountReady
     val rootfsReady = snapshot.status == LinuxInstallStatus.ROOTFS_READY
     val directDisplayView = remember(directDisplayFile) { mutableStateOf<DirectDisplaySurfaceView?>(null) }
+    val softTextHandler: (String) -> Unit = { value ->
+        val modifiers = buildList {
+            if (ctrlHeld) add("ctrl")
+            if (altHeld) add("alt")
+            if (shiftHeld) add("shift")
+        }
+        if (modifiers.isEmpty()) {
+            onText(value)
+        } else {
+            value.forEach { character ->
+                if (character.isLetterOrDigit()) onKey((modifiers + character.toString()).joinToString("+"))
+                else onText(character.toString())
+            }
+            ctrlHeld = false
+            altHeld = false
+            shiftHeld = false
+        }
+    }
 
     LaunchedEffect(directDisplayFile, directDisplayView.value) {
         val framebuffer = directDisplayFile ?: return@LaunchedEffect
@@ -927,7 +945,7 @@ private fun LinuxPage(
                         DirectDisplaySurfaceView(viewContext).also { view ->
                             view.onPointerAction = onPointer
                             view.onKeyAction = onKey
-                            view.onTextAction = onText
+                            view.onTextAction = softTextHandler
                             view.trackpadMode = trackpadMode
                             directDisplayView.value = view
                         }
