@@ -525,41 +525,6 @@ private fun LinuxPage(
             }
         }
 
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(CarbonRaised).padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                Modifier.size(58.dp).clip(RoundedCornerShape(18.dp)).background(PanelSoft),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_terminal),
-                    contentDescription = "Linux terminal",
-                    tint = Lavender,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-            Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                Eyebrow("DEBIAN 13  /  ARM64")
-                Text(snapshot.title, color = Porcelain, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text(snapshot.detail, color = PorcelainMuted, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
-            }
-            StatusChip(
-                when (snapshot.status) {
-                    LinuxInstallStatus.NOT_INSTALLED -> "NOT INSTALLED"
-                    LinuxInstallStatus.ROOTFS_READY -> "ACCOUNT NEEDED"
-                    LinuxInstallStatus.READY -> "READY"
-                    LinuxInstallStatus.INCOMPLETE -> "CHECK REQUIRED"
-                },
-                when (snapshot.status) {
-                    LinuxInstallStatus.READY -> Lime
-                    LinuxInstallStatus.ROOTFS_READY -> Warning
-                    else -> Warning
-                }
-            )
-        }
-
         if (linuxTab == "Desktop") {
         when {
             snapshot.status == LinuxInstallStatus.NOT_INSTALLED ||
@@ -568,7 +533,11 @@ private fun LinuxPage(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    SectionLabel(if (snapshot.status == LinuxInstallStatus.NOT_INSTALLED) "FIRST-RUN INSTALLATION" else "INSTALLATION RECOVERY")
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Eyebrow("DEBIAN 13  /  ARM64")
+                        StatusChip(if (snapshot.status == LinuxInstallStatus.NOT_INSTALLED) "NOT INSTALLED" else "CHECK REQUIRED", Warning)
+                    }
+                    SectionLabel(if (snapshot.status == LinuxInstallStatus.NOT_INSTALLED) "LINUX DESKTOP SETUP" else "INSTALLATION RECOVERY")
                     Text(
                         if (snapshot.status == LinuxInstallStatus.NOT_INSTALLED) "Install Debian 13" else "Review Linux installation",
                         color = Porcelain,
@@ -626,7 +595,11 @@ private fun LinuxPage(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    SectionLabel("CREATE YOUR LINUX ACCOUNT")
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Eyebrow("DEBIAN 13  /  ARM64")
+                        StatusChip("ACCOUNT NEEDED", Warning)
+                    }
+                    SectionLabel("CONTINUE DESKTOP SETUP")
                     Text("Choose your Linux identity", color = Porcelain, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     Text(
                         "This creates a normal Debian user. AURVYON verifies the actual guest UID and username before enabling the interactive session.",
@@ -682,7 +655,11 @@ private fun LinuxPage(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    SectionLabel("NORMAL USER SESSION")
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Eyebrow("DEBIAN 13  /  ARM64")
+                        StatusChip(if (desktopReady) "DESKTOP READY" else "LINUX READY", Lime)
+                    }
+                    SectionLabel("LINUX DESKTOP")
                     Text("Linux is ready", color = Porcelain, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     Text(
                         "Configured account: ${snapshot.username ?: username}. The first-run account flow verified the guest identity. AURVYON opens the shell through su as this user.",
