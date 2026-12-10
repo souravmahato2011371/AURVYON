@@ -108,6 +108,15 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
         return true
     }
 
+    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        if (event.action == MotionEvent.ACTION_SCROLL && trackpadMode) {
+            val direction = if (event.getAxisValue(MotionEvent.AXIS_VSCROLL) > 0f) 1 else -1
+            runCatching { onPointerAction?.invoke("W", direction, 0) }
+            return true
+        }
+        return super.onGenericMotionEvent(event)
+    }
+
     override fun onCheckIsTextEditor(): Boolean = true
 
     override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection {
