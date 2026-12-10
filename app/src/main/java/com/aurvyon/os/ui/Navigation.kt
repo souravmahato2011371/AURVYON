@@ -46,13 +46,13 @@ enum class DeskSection(val title: String, val iconRes: Int) {
     CONTROL("Settings", R.drawable.ic_settings)
 }
 
-private val primaryNavigationSections = listOf(DeskSection.LINUX, DeskSection.APPLICATIONS, DeskSection.CONTROL)
+private val primaryNavigationSections = listOf(DeskSection.WORKSPACE, DeskSection.LINUX, DeskSection.APPLICATIONS, DeskSection.WINDOWS, DeskSection.FILES, DeskSection.CONTROL)
 
 private fun DeskSection.shortTitle(): String = when (this) {
     DeskSection.WORKSPACE -> "Home"
     DeskSection.APPLICATIONS -> "Apps"
     DeskSection.LINUX -> "Linux"
-    DeskSection.WINDOWS -> "Windows"
+    DeskSection.WINDOWS -> "Win"
     DeskSection.FILES -> "Files"
     DeskSection.CONTROL -> "Settings"
 }
@@ -158,7 +158,7 @@ fun CompactNavigationRail(selected: DeskSection, onSelect: (DeskSection) -> Unit
                     modifier = Modifier.size(18.dp)
                 )
                 Text(section.shortTitle(), color = if (selected == section) Porcelain else Steel,
-                    fontSize = 7.sp, fontWeight = if (selected == section) FontWeight.Bold else FontWeight.Medium,
+                    fontSize = 8.sp, fontWeight = if (selected == section) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1)
             }
         }
@@ -190,7 +190,7 @@ fun BottomNavigation(selected: DeskSection, onSelect: (DeskSection) -> Unit) {
                 Text(
                     section.shortTitle(),
                     color = if (selected == section) Porcelain else Steel,
-                    fontSize = 7.sp,
+                    fontSize = 8.sp,
                     fontWeight = if (selected == section) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1, softWrap = false, overflow = TextOverflow.Clip
                 )
