@@ -139,6 +139,10 @@ fun PageContent(
     onPickFolder: () -> Unit,
     onCompactGridChange: (Boolean) -> Unit,
     onShowSystemAppsChange: (Boolean) -> Unit,
+    keepScreenOn: Boolean,
+    showDeviceDiagnostics: Boolean,
+    onKeepScreenOnChange: (Boolean) -> Unit,
+    onShowDeviceDiagnosticsChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     when (section) {
@@ -182,7 +186,7 @@ fun PageContent(
             modifier = modifier
         )
         DeskSection.FILES -> FilesPage(deviceSnapshot, sharedFolderUri, onPickFolder, modifier)
-        DeskSection.CONTROL -> ControlPage(deviceSnapshot, allAppCount, compactGrid, showSystemApps, onCompactGridChange, onShowSystemAppsChange, onRefreshApps, modifier)
+        DeskSection.CONTROL -> ControlPage(deviceSnapshot, allAppCount, compactGrid, showSystemApps, onCompactGridChange, onShowSystemAppsChange, keepScreenOn, showDeviceDiagnostics, onKeepScreenOnChange, onShowDeviceDiagnosticsChange, onRefreshApps, modifier)
     }
 }
 
@@ -443,6 +447,10 @@ private fun LinuxPage(
     modifier: Modifier = Modifier
 ) {
     var showResetConfirmation by rememberSaveable { mutableStateOf(false) }
+    val terminalScrollState = rememberScrollState()
+    LaunchedEffect(terminalOutput) {
+        terminalScrollState.animateScrollTo(terminalScrollState.maxValue)
+    }
     var packageQuery by rememberSaveable { mutableStateOf("") }
     var linuxTab by rememberSaveable { mutableStateOf("Desktop") }
     val ready = snapshot.status == LinuxInstallStatus.READY && accountReady
@@ -952,7 +960,7 @@ private fun LinuxPage(
                     fontFamily = AurvyonMono,
                     fontSize = 10.sp,
                     lineHeight = 14.sp,
-                    modifier = Modifier.fillMaxWidth().height(250.dp).verticalScroll(rememberScrollState())
+                    modifier = Modifier.fillMaxWidth().height(250.dp).verticalScroll(terminalScrollState)
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
@@ -1168,25 +1176,34 @@ private fun ControlPage(
     showSystemApps: Boolean,
     onCompactGridChange: (Boolean) -> Unit,
     onShowSystemAppsChange: (Boolean) -> Unit,
+    keepScreenOn: Boolean,
+    showDeviceDiagnostics: Boolean,
+    onKeepScreenOnChange: (Boolean) -> Unit,
+    onShowDeviceDiagnosticsChange: (Boolean) -> Unit,
     onRefreshApps: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        PageHeading("PREFERENCES  /  SYSTEM", "Control", "The host is Android. AURVYON shapes the workspace around it.")
+        PageHeading("PREFERENCES  /  SYSTEM", "Settings", "Configure the AURVYON workspace and Linux experience.")
         SectionLabel("WORKSPACE")
         SettingRow("Compact application grid", "Use smaller tiles in the application catalogue.", compactGrid, onCompactGridChange)
         SettingRow("Show system applications", "Include launcher-visible Android system apps in the catalogue.", showSystemApps, onShowSystemAppsChange)
+        SectionLabel("DISPLAY")
+        SettingRow("Keep screen awake", "Prevent Android from sleeping while AURVYON is open.", keepScreenOn, onKeepScreenOnChange)
+        SectionLabel("DIAGNOSTICS")
+        SettingRow("Show device diagnostics", "Display device and runtime information in Settings.", showDeviceDiagnostics, onShowDeviceDiagnosticsChange)
         OutlinedButton(onClick = onRefreshApps, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp)) {
             Text("Refresh Android app catalogue", fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
-        SectionLabel("DEVICE DIAGNOSTICS")
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            DiagnosticLine("Device", device.manufacturerAndModel)
-            DiagnosticLine("Android", device.androidRelease + "  /  API " + device.apiLevel)
-            DiagnosticLine("Primary ABI", device.architecture)
-            DiagnosticLine("Physical memory", if (device.totalMemoryMb > 0) (device.totalMemoryMb / 1024L).toString() + " GB" else "Unavailable")
-            DiagnosticLine("Available memory", if (device.availableMemoryMb > 0) (device.availableMemoryMb / 1024L).toString() + " GB" else "Unavailable")
-            DiagnosticLine("Launcher-visible apps", appCount.toString())
+        if (showDeviceDiagnostics) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(17.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                DiagnosticLine("Device", device.manufacturerAndModel)
+                DiagnosticLine("Android", device.androidRelease + "  /  API " + device.apiLevel)
+                DiagnosticLine("Primary ABI", device.architecture)
+                DiagnosticLine("Physical memory", if (device.totalMemoryMb > 0) (device.totalMemoryMb / 1024L).toString() + " GB" else "Unavailable")
+                DiagnosticLine("Available memory", if (device.availableMemoryMb > 0) (device.availableMemoryMb / 1024L).toString() + " GB" else "Unavailable")
+                DiagnosticLine("Launcher-visible apps", appCount.toString())
+            }
         }
         SectionLabel("PROJECT PRINCIPLES")
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarbonRaised).padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
