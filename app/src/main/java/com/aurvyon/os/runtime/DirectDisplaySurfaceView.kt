@@ -33,7 +33,6 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
     private var pointerY = 320
     private var lastTouchX = 0f
     private var lastTouchY = 0f
-    private var trackpadMoved = false
     private var lastScrollY = 0f
     val isRendererAttached: Boolean get() = rendererAttached
 
@@ -61,14 +60,16 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
         if (trackpadMode) {
             when (event.actionMasked) {
                 MotionEvent.ACTION_POINTER_DOWN -> {
-                    if (event.pointerCount >= 2) lastScrollY = (event.getY(0) + event.getY(1)) / 2f
+                    if (event.pointerCount >= 2) {
+                        runCatching { onPointerAction?.invoke("U", pointerX, pointerY) }
+                        lastScrollY = (event.getY(0) + event.getY(1)) / 2f
+                    }
                     return true
                 }
                 MotionEvent.ACTION_DOWN -> {
                     requestFocus()
                     lastTouchX = event.x
                     lastTouchY = event.y
-                    trackpadMoved = false
                     runCatching { onPointerAction?.invoke("D", pointerX, pointerY) }
                     return true
                 }
@@ -84,7 +85,6 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
                     }
                     val dx = event.x - lastTouchX
                     val dy = event.y - lastTouchY
-                    if (kotlin.math.abs(dx) + kotlin.math.abs(dy) > 1.5f) trackpadMoved = true
                     pointerX = (pointerX + (dx * 2.0f).toInt()).coerceIn(0, 1023)
                     pointerY = (pointerY + (dy * 2.0f).toInt()).coerceIn(0, 639)
                     lastTouchX = event.x
