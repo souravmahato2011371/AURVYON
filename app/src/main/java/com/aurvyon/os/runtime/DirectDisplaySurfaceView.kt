@@ -29,8 +29,8 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
     @Volatile var onKeyAction: ((String) -> Unit)? = null
     @Volatile var onTextAction: ((String) -> Unit)? = null
     @Volatile var trackpadMode: Boolean = false
-    private var pointerX = 640
-    private var pointerY = 400
+    private var pointerX = 512
+    private var pointerY = 320
     private var lastTouchX = 0f
     private var lastTouchY = 0f
     private var trackpadMoved = false
@@ -71,8 +71,8 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
                     val dx = event.x - lastTouchX
                     val dy = event.y - lastTouchY
                     if (kotlin.math.abs(dx) + kotlin.math.abs(dy) > 1.5f) trackpadMoved = true
-                    pointerX = (pointerX + (dx * 2.0f).toInt()).coerceIn(0, 1279)
-                    pointerY = (pointerY + (dy * 2.0f).toInt()).coerceIn(0, 799)
+                    pointerX = (pointerX + (dx * 2.0f).toInt()).coerceIn(0, 1023)
+                    pointerY = (pointerY + (dy * 2.0f).toInt()).coerceIn(0, 639)
                     lastTouchX = event.x
                     lastTouchY = event.y
                     runCatching { onPointerAction?.invoke("M", pointerX, pointerY) }
@@ -86,8 +86,8 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
             }
             return true
         }
-        val x = (event.x / width.toFloat() * 1280f).toInt().coerceIn(0, 1279)
-        val y = (event.y / height.toFloat() * 800f).toInt().coerceIn(0, 799)
+        val x = (event.x / width.toFloat() * 1024f).toInt().coerceIn(0, 1279)
+        val y = (event.y / height.toFloat() * 640f).toInt().coerceIn(0, 799)
         val action = when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 requestFocus()
