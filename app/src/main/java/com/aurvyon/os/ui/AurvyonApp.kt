@@ -77,8 +77,9 @@ fun AurvyonApp() {
     var loadingApps by remember { mutableStateOf(true) }
     var appLoadError by remember { mutableStateOf<String?>(null) }
     var refreshCounter by remember { mutableIntStateOf(0) }
-    var showSystemApps by rememberSaveable { mutableStateOf(false) }
-    var compactGrid by rememberSaveable { mutableStateOf(false) }
+    val appPreferences = remember { context.getSharedPreferences("aurvyon_preferences", Context.MODE_PRIVATE) }
+    var showSystemApps by remember { mutableStateOf(appPreferences.getBoolean("show_system_apps", false)) }
+    var compactGrid by remember { mutableStateOf(appPreferences.getBoolean("compact_grid", false)) }
 
     val deviceSnapshot = remember { DeviceDiagnostics.read(context) }
     var windowsSnapshot by remember { mutableStateOf<WindowsCompatibilitySnapshot?>(null) }
@@ -620,8 +621,8 @@ fun AurvyonApp() {
                     onRefreshApps = { refreshCounter++ },
                     onShowApps = { selectedSection = DeskSection.APPLICATIONS },
                     onPickFolder = { folderPicker.launch(null) },
-                    onCompactGridChange = { compactGrid = it },
-                    onShowSystemAppsChange = { showSystemApps = it },
+                    onCompactGridChange = { value -> compactGrid = value; appPreferences.edit().putBoolean("compact_grid", value).apply() },
+                    onShowSystemAppsChange = { value -> showSystemApps = value; appPreferences.edit().putBoolean("show_system_apps", value).apply() },
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(Modifier.height(7.dp))
