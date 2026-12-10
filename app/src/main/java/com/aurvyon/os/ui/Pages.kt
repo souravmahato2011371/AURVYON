@@ -103,6 +103,7 @@ fun PageContent(
     onCloseLinuxDesktop: () -> Unit,
     onLinuxPointer: (String, Int, Int) -> Unit,
     onLinuxKey: (String) -> Unit,
+    onLinuxText: (String) -> Unit,
     windowsSnapshot: WindowsCompatibilitySnapshot?,
     sharedFolderUri: String?,
     compactGrid: Boolean,
@@ -166,6 +167,7 @@ fun PageContent(
             onCloseDesktop = onCloseLinuxDesktop,
             onPointer = onLinuxPointer,
             onKey = onLinuxKey,
+            onText = onLinuxText,
             sessionActive = linuxSessionActive,
             terminalOutput = linuxTerminalOutput,
             terminalCommand = linuxTerminalCommand,
@@ -427,6 +429,7 @@ private fun LinuxPage(
     onCloseDesktop: () -> Unit,
     onPointer: (String, Int, Int) -> Unit,
     onKey: (String) -> Unit,
+    onText: (String) -> Unit,
     sessionActive: Boolean,
     terminalOutput: String,
     terminalCommand: String,
@@ -452,6 +455,10 @@ private fun LinuxPage(
         terminalScrollState.animateScrollTo(terminalScrollState.maxValue)
     }
     var packageQuery by rememberSaveable { mutableStateOf("") }
+    var trackpadMode by rememberSaveable { mutableStateOf(true) }
+    var ctrlHeld by rememberSaveable { mutableStateOf(false) }
+    var altHeld by rememberSaveable { mutableStateOf(false) }
+    var shiftHeld by rememberSaveable { mutableStateOf(false) }
     var linuxTab by rememberSaveable { mutableStateOf("Desktop") }
     val ready = snapshot.status == LinuxInstallStatus.READY && accountReady
     val rootfsReady = snapshot.status == LinuxInstallStatus.ROOTFS_READY
@@ -841,17 +848,89 @@ private fun LinuxPage(
                     }
                     StatusChip("NO VNC", Lime)
                 }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedButton(
+                        onClick = { trackpadMode = !trackpadMode },
+                        shape = RoundedCornerShape(9.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 11.dp, vertical = 7.dp)
+                    ) {
+                        Text(if (trackpadMode) "Trackpad: ON" else "Touch: ON", fontSize = 10.sp)
+                    }
+                    OutlinedButton(
+                        onClick = { directDisplayView.value?.showKeyboard() },
+                        shape = RoundedCornerShape(9.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 11.dp, vertical = 7.dp)
+                    ) {
+                        Text("Keyboard", fontSize = 10.sp)
+                    }
+                }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    items(listOf("Ctrl", "Alt", "Shift", "Esc", "Tab", "↑", "↓", "←", "→", "Home", "End", "PgUp", "PgDn", "Del", "Ins", "Enter", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12")) { key ->
+                        val modifierKey = key in setOf("Ctrl", "Alt", "Shift")
+                        val selected = when (key) {
+                            "Ctrl" -> ctrlHeld
+                            "Alt" -> altHeld
+                            "Shift" -> shiftHeld
+                            else -> false
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                when (key) {
+                                    "Ctrl" -> ctrlHeld = !ctrlHeld
+                                    "Alt" -> altHeld = !altHeld
+                                    "Shift" -> shiftHeld = !shiftHeld
+                                    else -> {
+                                        val linuxKey = when (key) {
+                                            "Esc" -> "Escape"
+                                            "↑" -> "Up"
+                                            "↓" -> "Down"
+                                            "←" -> "Left"
+                                            "→" -> "Right"
+                                            "PgUp" -> "Page_Up"
+                                            "PgDn" -> "Page_Down"
+                                            "Del" -> "Delete"
+                                            "Ins" -> "Insert"
+                                            else -> key
+                                        }
+                                        val modifiers = buildList {
+                                            if (ctrlHeld) add("ctrl")
+                                            if (altHeld) add("alt")
+                                            if (shiftHeld) add("shift")
+                                        }
+                                        onKey((modifiers + linuxKey).joinToString("+"))
+                                        ctrlHeld = false
+                                        altHeld = false
+                                        shiftHeld = false
+                                    }
+                                }
+                            },
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 5.dp),
+                            colors = if (selected) ButtonDefaults.outlinedButtonColors(containerColor = ElectricBlue.copy(alpha = 0.25f)) else ButtonDefaults.outlinedButtonColors()
+                        ) {
+                            Text(if (modifierKey && selected) "$key ✓" else key, fontSize = 9.sp)
+                        }
+                    }
+                }
                 AndroidView(
                     factory = { viewContext ->
                         DirectDisplaySurfaceView(viewContext).also { view ->
                             view.onPointerAction = onPointer
                             view.onKeyAction = onKey
+                            view.onTextAction = onText
+                            view.trackpadMode = trackpadMode
                             directDisplayView.value = view
                         }
                     },
                     update = { view ->
                         view.onPointerAction = onPointer
                         view.onKeyAction = onKey
+                        view.onTextAction = onText
+                        view.trackpadMode = trackpadMode
                         if (directDisplayView.value !== view) directDisplayView.value = view
                     },
                     modifier = Modifier.fillMaxWidth().height(520.dp)
