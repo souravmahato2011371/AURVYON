@@ -39,7 +39,7 @@ import com.aurvyon.os.ui.theme.Steel
 
 enum class DeskSection(val title: String, val iconRes: Int) {
     WORKSPACE("Workspace", R.drawable.ic_home),
-    APPLICATIONS("Get apps", R.drawable.ic_applications),
+    APPLICATIONS("Apps", R.drawable.ic_applications),
     LINUX("Linux", R.drawable.ic_terminal),
     WINDOWS("Windows apps", R.drawable.ic_computer),
     FILES("Files", R.drawable.ic_files),
@@ -143,7 +143,7 @@ fun CompactNavigationRail(selected: DeskSection, onSelect: (DeskSection) -> Unit
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         BrandMark(Modifier.padding(bottom = 9.dp).size(36.dp))
-        DeskSection.entries.forEach { section ->
+        primaryNavigationSections.forEach { section ->
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp))
                     .background(if (selected == section) ElectricBlue else Panel)
@@ -172,7 +172,7 @@ fun BottomNavigation(selected: DeskSection, onSelect: (DeskSection) -> Unit) {
             .padding(horizontal = 4.dp, vertical = 5.dp),
         horizontalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        DeskSection.entries.forEach { section ->
+        primaryNavigationSections.forEach { section ->
             Column(
                 Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
                     .background(if (selected == section) ElectricBlue else Panel)
