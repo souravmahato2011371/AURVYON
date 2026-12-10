@@ -298,6 +298,16 @@ fun AurvyonApp() {
         }
     }
 
+    fun sendLinuxText(value: String) {
+        val connection = linuxDesktopConnection ?: return
+        linuxScope.launch(Dispatchers.IO) {
+            synchronized(connection) {
+                runCatching { connection.sendText(value) }
+                    .onFailure { android.util.Log.w("AurvyonLinuxInput", "Text input was not delivered", it) }
+            }
+        }
+    }
+
     fun closeLinuxDesktop() {
         val connection = linuxDesktopConnection ?: return
         linuxDesktopConnection = null
@@ -600,6 +610,7 @@ fun AurvyonApp() {
                     onCloseLinuxDesktop = ::closeLinuxDesktop,
                     onLinuxPointer = ::sendLinuxPointer,
                     onLinuxKey = ::sendLinuxKey,
+                    onLinuxText = ::sendLinuxText,
                     windowsSnapshot = windowsSnapshot,
                     linuxActionRunning = linuxActionRunning,
                     linuxActionLogs = linuxActionLogs,
