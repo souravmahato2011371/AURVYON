@@ -18,10 +18,7 @@ data class DirectLinuxDesktopConnection(
     }
 
     fun sendKey(key: String) {
-        require(Regex("^(ctrl\\\\+|alt\\\\+|shift\\\\+)?[A-Za-z0-9_]+$").matches(key)) {
-            "Unsupported Linux key."
-        }
-        inputSession.write("K $key\\n".toByteArray(StandardCharsets.UTF_8))
+        inputSession.write(linuxDesktopKeyInput(key))
     }
 
     fun close() {
@@ -283,4 +280,13 @@ class DirectLinuxDesktopManager(
             return required.all { File(rootfs, it).isFile }
         }
     }
+}
+
+
+/** Encodes one validated desktop key event as a real line for the Linux input PTY. */
+internal fun linuxDesktopKeyInput(key: String): ByteArray {
+    require(Regex("^(ctrl\\+|alt\\+|shift\\+)?[A-Za-z0-9_]+$").matches(key)) {
+        "Unsupported Linux key."
+    }
+    return "K $key\n".toByteArray(StandardCharsets.UTF_8)
 }
