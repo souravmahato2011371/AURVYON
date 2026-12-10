@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -72,6 +75,7 @@ jobs:
       - name: Run unit tests and assemble APK
         run: gradle --no-daemon testDebugUnitTest assembleDebug
       - name: Prepare direct APK release asset
+        if: github.event_name != 'pull_request'
         id: package
         shell: bash
         run: |
@@ -90,6 +94,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Publish direct-install development APK
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: dev-build-${{ github.run_number }}
