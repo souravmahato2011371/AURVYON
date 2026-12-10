@@ -7,6 +7,11 @@ import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.MotionEvent
 import android.view.KeyEvent
+import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputMethodManager
+import android.content.Context.INPUT_METHOD_SERVICE
 import java.nio.ByteBuffer
 
 /**
@@ -22,6 +27,7 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
     @Volatile private var rendererAttached = false
     @Volatile var onPointerAction: ((String, Int, Int) -> Unit)? = null
     @Volatile var onKeyAction: ((String) -> Unit)? = null
+    @Volatile var onTextAction: ((String) -> Unit)? = null
     @Volatile var trackpadMode: Boolean = false
     private var pointerX = 640
     private var pointerY = 400
@@ -100,6 +106,36 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
     override fun performClick(): Boolean {
         super.performClick()
         return true
+    }
+
+    override fun onCheckIsTextEditor(): Boolean = true
+
+    override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection {
+        outAttrs.inputType = android.text.InputType.TYPE_CLASS_TEXT or
+            android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        outAttrs.imeOptions = EditorInfo.IME_ACTION_NONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+        return object : BaseInputConnection(this, false) {
+            override fun commitText(text: CharSequence?, newCursorPosition: Int): Boolean {
+                text?.toString()?.takeIf { it.isNotEmpty() }?.let { onTextAction?.invoke(it) }
+                return true
+            }
+
+            override fun deleteSurroundingText(beforeLength: Int, afterLength: Int): Boolean {
+                if (beforeLength > 0) onKeyAction?.invoke("BackSpace")
+                return true
+            }
+
+            override fun sendKeyEvent(event: KeyEvent): Boolean {
+                if (event.action == KeyEvent.ACTION_DOWN) return onKeyDown(event.keyCode, event)
+                return true
+            }
+        }
+    }
+
+    fun showKeyboard() {
+        requestFocus()
+        (context.getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)
+            ?.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
