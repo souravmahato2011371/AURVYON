@@ -1344,8 +1344,7 @@ private fun DebianInstallCheckpoints(output: String, running: Boolean) {
     }
     val steps = listOf(
         "Prepare Android Linux runtime",
-        "Download Debian 13 ARM64 image",
-        "Verify downloaded image layers",
+        "Download and verify Debian 13 ARM64 image",
         "Extract Debian filesystem",
         "Finalize installation"
     )
@@ -1382,11 +1381,7 @@ private fun DebianInstallCheckpoints(output: String, running: Boolean) {
                 ) {
                     if (done) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_check),
-                            contentDescription = "Completed",
-                            tint = Lime,
-                            modifier = Modifier.size(13.dp)
-                        )
+                            Text("✓", color = Lime, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     } else if (current) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(13.dp),
