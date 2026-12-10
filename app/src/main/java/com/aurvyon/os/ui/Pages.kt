@@ -459,6 +459,7 @@ private fun LinuxPage(
     var ctrlHeld by rememberSaveable { mutableStateOf(false) }
     var altHeld by rememberSaveable { mutableStateOf(false) }
     var shiftHeld by rememberSaveable { mutableStateOf(false) }
+    var superHeld by rememberSaveable { mutableStateOf(false) }
     var linuxTab by rememberSaveable { mutableStateOf("Desktop") }
     val ready = snapshot.status == LinuxInstallStatus.READY && accountReady
     val rootfsReady = snapshot.status == LinuxInstallStatus.ROOTFS_READY
@@ -468,6 +469,7 @@ private fun LinuxPage(
             if (ctrlHeld) add("ctrl")
             if (altHeld) add("alt")
             if (shiftHeld) add("shift")
+            if (superHeld) add("super")
         }
         if (modifiers.isEmpty()) {
             onText(value)
@@ -479,6 +481,7 @@ private fun LinuxPage(
             ctrlHeld = false
             altHeld = false
             shiftHeld = false
+            superHeld = false
         }
     }
 
@@ -893,12 +896,13 @@ private fun LinuxPage(
                     }
                 }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    items(listOf("Ctrl", "Alt", "Shift", "Esc", "Tab", "↑", "↓", "←", "→", "Home", "End", "PgUp", "PgDn", "Del", "Ins", "Enter", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12")) { key ->
-                        val modifierKey = key in setOf("Ctrl", "Alt", "Shift")
+                    items(listOf("Ctrl", "Alt", "Shift", "Super", "Esc", "Tab", "Bksp", "Space", "↑", "↓", "←", "→", "Home", "End", "PgUp", "PgDn", "Del", "Ins", "Enter", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12")) { key ->
+                        val modifierKey = key in setOf("Ctrl", "Alt", "Shift", "Super")
                         val selected = when (key) {
                             "Ctrl" -> ctrlHeld
                             "Alt" -> altHeld
                             "Shift" -> shiftHeld
+                            "Super" -> superHeld
                             else -> false
                         }
                         OutlinedButton(
@@ -907,6 +911,7 @@ private fun LinuxPage(
                                     "Ctrl" -> ctrlHeld = !ctrlHeld
                                     "Alt" -> altHeld = !altHeld
                                     "Shift" -> shiftHeld = !shiftHeld
+                                    "Super" -> superHeld = !superHeld
                                     else -> {
                                         val linuxKey = when (key) {
                                             "Esc" -> "Escape"
@@ -918,17 +923,21 @@ private fun LinuxPage(
                                             "PgDn" -> "Page_Down"
                                             "Del" -> "Delete"
                                             "Ins" -> "Insert"
+                                            "Bksp" -> "BackSpace"
+                                            "Space" -> "space"
                                             else -> key
                                         }
                                         val modifiers = buildList {
                                             if (ctrlHeld) add("ctrl")
                                             if (altHeld) add("alt")
                                             if (shiftHeld) add("shift")
+                                            if (superHeld) add("super")
                                         }
                                         onKey((modifiers + linuxKey).joinToString("+"))
                                         ctrlHeld = false
                                         altHeld = false
                                         shiftHeld = false
+                                        superHeld = false
                                     }
                                 }
                             },
