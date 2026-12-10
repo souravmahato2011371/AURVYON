@@ -50,7 +50,6 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
         val action = when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 requestFocus()
-                parent?.requestDisallowInterceptTouchEvent(true)
                 "D"
             }
             MotionEvent.ACTION_MOVE -> "M"
@@ -59,9 +58,6 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
         }
         runCatching { onPointerAction?.invoke(action, x, y) }
             .onFailure { android.util.Log.w(TAG, "Could not forward Linux pointer input", it) }
-        if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
-            parent?.requestDisallowInterceptTouchEvent(false)
-        }
         return true
     }
 
