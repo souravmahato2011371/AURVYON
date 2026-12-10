@@ -568,9 +568,11 @@ fun AurvyonApp() {
                 Modifier.fillMaxSize()
                     .padding(horizontal = 4.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(20.dp)).background(Panel)
-                    .padding(horizontal = 10.dp, vertical = 9.dp)
+                    .padding(horizontal = 10.dp, vertical = 12.dp)
             ) {
                 TopBar(deviceSnapshot, compact = true)
+                PortraitNavigation(selectedSection) { selectedSection = it }
+                Spacer(Modifier.height(10.dp))
                 PageContent(
                     section = selectedSection,
                     apps = visibleApps,
@@ -625,8 +627,6 @@ fun AurvyonApp() {
                     onShowSystemAppsChange = { value -> showSystemApps = value; appPreferences.edit().putBoolean("show_system_apps", value).apply() },
                     modifier = Modifier.weight(1f)
                 )
-                Spacer(Modifier.height(7.dp))
-                BottomNavigation(selectedSection) { selectedSection = it }
             }
         } else {
             Row(
