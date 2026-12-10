@@ -26,6 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.aurvyon.os.runtime.DirectDisplaySurfaceView
 import com.aurvyon.os.runtime.XwdFramebufferSource
 import kotlinx.coroutines.Dispatchers
@@ -863,8 +865,48 @@ private fun LinuxPage(
         }}
 
 
+        if (desktopFullscreen && directDisplayFile != null && linuxTab == "Desktop") {
+            Dialog(
+                onDismissRequest = { desktopFullscreen = false },
+                properties = DialogProperties(
+                    usePlatformDefaultWidth = false,
+                    dismissOnBackPress = true,
+                    dismissOnClickOutside = false
+                )
+            ) {
+                Box(Modifier.fillMaxSize().background(Carbon)) {
+                    AndroidView(
+                        factory = { viewContext ->
+                            DirectDisplaySurfaceView(viewContext).also { view ->
+                                view.onPointerAction = onPointer
+                                view.onKeyAction = onKey
+                                view.onTextAction = softTextHandler
+                                view.trackpadMode = trackpadMode
+                                directDisplayView.value = view
+                            }
+                        },
+                        update = { view ->
+                            view.onPointerAction = onPointer
+                            view.onKeyAction = onKey
+                            view.onTextAction = softTextHandler
+                            view.trackpadMode = trackpadMode
+                            if (directDisplayView.value !== view) directDisplayView.value = view
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    OutlinedButton(
+                        onClick = { desktopFullscreen = false },
+                        modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text("Exit fullscreen", fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+
         if (linuxTab == "Desktop") {
-        if (directDisplayFile != null) {
+        if (directDisplayFile != null && !desktopFullscreen) {
             Column(
                 Modifier.fillMaxWidth().then(if (desktopFullscreen) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
                     .clip(RoundedCornerShape(if (desktopFullscreen) 0.dp else 20.dp))
@@ -908,62 +950,6 @@ private fun LinuxPage(
                         Text("Keyboard", fontSize = 10.sp)
                     }
                     }
-                }
-                if (!desktopFullscreen) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    items(listOf("Ctrl", "Alt", "Shift", "Super", "Esc", "Tab", "Bksp", "Space", "↑", "↓", "←", "→", "Home", "End", "PgUp", "PgDn", "Del", "Ins", "Enter", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12")) { key ->
-                        val modifierKey = key in setOf("Ctrl", "Alt", "Shift", "Super")
-                        val selected = when (key) {
-                            "Ctrl" -> ctrlHeld
-                            "Alt" -> altHeld
-                            "Shift" -> shiftHeld
-                            "Super" -> superHeld
-                            else -> false
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                when (key) {
-                                    "Ctrl" -> ctrlHeld = !ctrlHeld
-                                    "Alt" -> altHeld = !altHeld
-                                    "Shift" -> shiftHeld = !shiftHeld
-                                    "Super" -> superHeld = !superHeld
-                                    else -> {
-                                        val linuxKey = when (key) {
-                                            "Esc" -> "Escape"
-                                            "↑" -> "Up"
-                                            "↓" -> "Down"
-                                            "←" -> "Left"
-                                            "→" -> "Right"
-                                            "PgUp" -> "Page_Up"
-                                            "PgDn" -> "Page_Down"
-                                            "Del" -> "Delete"
-                                            "Ins" -> "Insert"
-                                            "Bksp" -> "BackSpace"
-                                            "Space" -> "space"
-                                            else -> key
-                                        }
-                                        val modifiers = buildList {
-                                            if (ctrlHeld) add("ctrl")
-                                            if (altHeld) add("alt")
-                                            if (shiftHeld) add("shift")
-                                            if (superHeld) add("super")
-                                        }
-                                        onKey((modifiers + linuxKey).joinToString("+"))
-                                        ctrlHeld = false
-                                        altHeld = false
-                                        shiftHeld = false
-                                        superHeld = false
-                                    }
-                                }
-                            },
-                            shape = RoundedCornerShape(8.dp),
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 5.dp),
-                            colors = if (selected) ButtonDefaults.outlinedButtonColors(containerColor = ElectricBlue.copy(alpha = 0.25f)) else ButtonDefaults.outlinedButtonColors()
-                        ) {
-                            Text(if (modifierKey && selected) "$key ✓" else key, fontSize = 9.sp)
-                        }
-                    }
-                }
                 }
                 AndroidView(
                     factory = { viewContext ->
