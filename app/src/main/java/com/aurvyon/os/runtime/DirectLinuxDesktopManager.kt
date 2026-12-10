@@ -72,8 +72,7 @@ class DirectLinuxDesktopManager(
             cookie="${'$'}(od -An -N16 -tx1 /dev/urandom | tr -d ' \\n')"
             xauth -f "${'$'}XAUTHORITY" add "${'$'}DISPLAY" MIT-MAGIC-COOKIE-1 "${'$'}cookie"
             chmod 600 "${'$'}XAUTHORITY"
-            Xvfb "${'$'}DISPLAY" -screen 0 1280x800x24 -fbdir "${'$'}fbdir" \\
-                -nolisten tcp -noreset -auth "${'$'}XAUTHORITY" >"${'$'}log_file" 2>&1 &
+            Xvfb "${'$'}DISPLAY" -screen 0 1280x800x24 -fbdir "${'$'}fbdir" -nolisten tcp -noreset -auth "${'$'}XAUTHORITY" >"${'$'}log_file" 2>&1 &
             xvfb_pid=${'$'}!
             desktop_pid=
             cleanup() {
