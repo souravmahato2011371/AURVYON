@@ -34,6 +34,7 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
     private var lastTouchX = 0f
     private var lastTouchY = 0f
     private var trackpadMoved = false
+    private var lastScrollY = 0f
     val isRendererAttached: Boolean get() = rendererAttached
 
     init {
@@ -59,6 +60,10 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
         if (!rendererAttached || width <= 0 || height <= 0) return false
         if (trackpadMode) {
             when (event.actionMasked) {
+                MotionEvent.ACTION_POINTER_DOWN -> {
+                    if (event.pointerCount >= 2) lastScrollY = (event.getY(0) + event.getY(1)) / 2f
+                    return true
+                }
                 MotionEvent.ACTION_DOWN -> {
                     requestFocus()
                     lastTouchX = event.x
@@ -68,6 +73,15 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
+                    if (event.pointerCount >= 2) {
+                        val currentScrollY = (event.getY(0) + event.getY(1)) / 2f
+                        val delta = currentScrollY - lastScrollY
+                        if (kotlin.math.abs(delta) > 6f) {
+                            runCatching { onPointerAction?.invoke("W", if (delta > 0f) 1 else -1, 0) }
+                            lastScrollY = currentScrollY
+                        }
+                        return true
+                    }
                     val dx = event.x - lastTouchX
                     val dy = event.y - lastTouchY
                     if (kotlin.math.abs(dx) + kotlin.math.abs(dy) > 1.5f) trackpadMoved = true
@@ -86,8 +100,8 @@ class DirectDisplaySurfaceView @JvmOverloads constructor(
             }
             return true
         }
-        val x = (event.x / width.toFloat() * 1024f).toInt().coerceIn(0, 1279)
-        val y = (event.y / height.toFloat() * 640f).toInt().coerceIn(0, 799)
+        val x = (event.x / width.toFloat() * 1024f).toInt().coerceIn(0, 1023)
+        val y = (event.y / height.toFloat() * 640f).toInt().coerceIn(0, 639)
         val action = when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 requestFocus()
