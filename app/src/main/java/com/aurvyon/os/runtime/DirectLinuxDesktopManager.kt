@@ -13,7 +13,7 @@ data class DirectLinuxDesktopConnection(
 ) {
     fun sendPointer(action: String, x: Int, y: Int) {
         require(action in setOf("M", "D", "U", "W")) { "Unsupported pointer action." }
-        require(x in 0..1279 && y in 0..799) { "Pointer coordinates are outside the Linux display." }
+        require(x in 0..1023 && y in 0..639) { "Pointer coordinates are outside the Linux display." }
         inputSession.write("$action $x $y\n".toByteArray(StandardCharsets.UTF_8))
     }
 
@@ -81,7 +81,7 @@ class DirectLinuxDesktopManager(
             cookie="${'$'}(od -An -N16 -tx1 /dev/urandom | tr -d ' \\n')"
             xauth -f "${'$'}XAUTHORITY" add "${'$'}DISPLAY" MIT-MAGIC-COOKIE-1 "${'$'}cookie"
             chmod 600 "${'$'}XAUTHORITY"
-            Xvfb "${'$'}DISPLAY" -screen 0 1280x800x24 -fbdir "${'$'}fbdir" -nolisten tcp -noreset -auth "${'$'}XAUTHORITY" >"${'$'}log_file" 2>&1 &
+            Xvfb "${'$'}DISPLAY" -screen 0 1024x640x24 -fbdir "${'$'}fbdir" -nolisten tcp -noreset -auth "${'$'}XAUTHORITY" >"${'$'}log_file" 2>&1 &
             xvfb_pid=${'$'}!
             desktop_pid=
             cleanup() {
