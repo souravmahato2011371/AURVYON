@@ -759,11 +759,11 @@ private fun isAurvyonHome(context: Context): Boolean {
 
 private fun sanitizeTerminalOutput(raw: String): String {
     val withoutAnsi = raw
-        .replace(Regex("\\u001B(?:\\[[0-?]*[ -/]*[@-~]|\\][^\\u0007]*(?:\\u0007|\\u001B\\\\))"), "")
-        .replace(Regex("\\u001B\\[[0-?]*[ -/]*[@-~]"), "")
+        .replace(Regex("\u001B(?:\\[[0-?]*[ -/]*[@-~]|\\][^\u0007]*(?:\u0007|\u001B\\\\))"), "")
+        .replace(Regex("\u001B\\[[0-?]*[ -/]*[@-~]"), "")
     return buildString(withoutAnsi.length) {
         withoutAnsi.forEach { character ->
-            if (character == '\\n' || character == '\\t' || character >= ' ') append(character)
+            if (character == '\n' || character == '\t' || character >= ' ') append(character)
         }
-    }.replace("\\r", "")
+    }.replace("\r", "")
 }
