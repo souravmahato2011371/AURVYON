@@ -468,16 +468,22 @@ private fun LinuxPage(
         val framebuffer = directDisplayFile ?: return@LaunchedEffect
         val surfaceView = directDisplayView.value ?: return@LaunchedEffect
         val source = XwdFramebufferSource(framebuffer)
+        var reusableBuffer: ByteBuffer? = null
+        var bufferCapacity = 0
         while (true) {
             val frame = withContext(Dispatchers.IO) { source.readLatest() }
             if (frame != null && surfaceView.isRendererAttached) {
-                val buffer = ByteBuffer.allocateDirect(frame.rgba.size).apply {
-                    put(frame.rgba)
-                    flip()
+                if (bufferCapacity != frame.rgba.size) {
+                    reusableBuffer = ByteBuffer.allocateDirect(frame.rgba.size)
+                    bufferCapacity = frame.rgba.size
                 }
+                val buffer = reusableBuffer ?: continue
+                buffer.clear()
+                buffer.put(frame.rgba)
+                buffer.flip()
                 runCatching { surfaceView.submitRgbaFrame(buffer, frame.width, frame.height) }
             }
-            delay(100)
+            delay(66)
         }
     }
 
