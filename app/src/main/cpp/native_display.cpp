@@ -100,6 +100,8 @@ void renderLoop(ANativeWindow* window) {
         -1.f,  1.f, 0.f, 0.f,
          1.f,  1.f, 1.f, 0.f
     };
+    int texture_width = 0;
+    int texture_height = 0;
     while (g_running.load()) {
         std::vector<std::uint8_t> frame;
         int width = 0;
@@ -113,15 +115,30 @@ void renderLoop(ANativeWindow* window) {
                 g_frame_pending = false;
             }
         }
+
+        // The display is a framebuffer viewer: redraw only when a new frame
+        // arrives instead of clearing, drawing and swapping at 60 Hz while idle.
+        if (frame.empty() || width <= 0 || height <= 0) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+            continue;
+        }
+
+        glBindTexture(GL_TEXTURE_2D, texture);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        if (width != texture_width || height != texture_height) {
+            // Allocate texture storage only when the desktop resolution changes.
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0,
+                         GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+            texture_width = width;
+            texture_height = height;
+        }
+        // Update existing GPU storage; glTexImage2D per frame reallocates it.
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height,
+                        GL_RGBA, GL_UNSIGNED_BYTE, frame.data());
+
         glViewport(0, 0, ANativeWindow_getWidth(window), ANativeWindow_getHeight(window));
         glClearColor(0.035f, 0.045f, 0.075f, 1.f);
         glClear(GL_COLOR_BUFFER_BIT);
-        if (!frame.empty() && width > 0 && height > 0) {
-            glBindTexture(GL_TEXTURE_2D, texture);
-            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0,
-                         GL_RGBA, GL_UNSIGNED_BYTE, frame.data());
-        }
         if (program) {
             glUseProgram(program);
             glBindTexture(GL_TEXTURE_2D, texture);
@@ -134,7 +151,6 @@ void renderLoop(ANativeWindow* window) {
             glDisableVertexAttribArray(1);
         }
         if (!eglSwapBuffers(display, surface)) break;
-        std::this_thread::sleep_for(std::chrono::milliseconds(16));
     }
 
     glDeleteTextures(1, &texture);
