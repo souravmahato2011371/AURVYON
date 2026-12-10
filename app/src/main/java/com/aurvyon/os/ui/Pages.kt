@@ -894,99 +894,63 @@ private fun LinuxPage(
                         },
                         modifier = Modifier.fillMaxSize()
                     )
-                    OutlinedButton(
-                        onClick = { desktopFullscreen = false },
-                        modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
-                        shape = RoundedCornerShape(10.dp)
+                    Row(
+                        Modifier.align(Alignment.TopStart).fillMaxWidth()
+                            .background(Carbon.copy(alpha = 0.82f))
+                            .padding(horizontal = 14.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Exit fullscreen", fontSize = 11.sp)
+                        Column {
+                            Text("AURVYON  /  LINUX", color = Porcelain, fontSize = 10.sp,
+                                fontWeight = FontWeight.Black, fontFamily = AurvyonMono)
+                            Text("XFCE desktop", color = PorcelainMuted, fontSize = 9.sp)
+                        }
+                        TextButton(onClick = { desktopFullscreen = false }) {
+                            Text("Close desktop", color = Porcelain, fontSize = 11.sp)
+                        }
                     }
                 }
             }
         }
 
-        if (linuxTab == "Desktop") {
-        if (directDisplayFile != null && !desktopFullscreen) {
+        if (linuxTab == "Desktop" && directDisplayFile != null && !desktopFullscreen) {
             Column(
-                Modifier.fillMaxWidth().then(if (desktopFullscreen) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
-                    .clip(RoundedCornerShape(if (desktopFullscreen) 0.dp else 20.dp))
-                    .background(CarbonRaised).padding(if (desktopFullscreen) 0.dp else 10.dp),
-                verticalArrangement = Arrangement.spacedBy(if (desktopFullscreen) 0.dp else 8.dp)
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                    .background(CarbonRaised).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                if (!desktopFullscreen) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column {
-                            Eyebrow("DIRECT ANDROID SURFACE  /  X11 FRAMEBUFFER")
-                            Text("XFCE desktop", color = Porcelain, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        }
-                        StatusChip("NO VNC", Lime)
-                    }
-                }
                 Row(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    OutlinedButton(
-                        onClick = { desktopFullscreen = !desktopFullscreen },
-                        shape = RoundedCornerShape(9.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 11.dp, vertical = 7.dp)
-                    ) {
-                        Text(if (desktopFullscreen) "Exit fullscreen" else "Fullscreen", fontSize = 10.sp)
+                    Column(Modifier.weight(1f)) {
+                        Eyebrow("LINUX APPLICATION")
+                        Text("XFCE desktop", color = Porcelain, fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+                        Text("Open your Linux desktop in its own full-screen workspace.",
+                            color = PorcelainMuted, fontSize = 10.sp, lineHeight = 15.sp,
+                            modifier = Modifier.padding(top = 4.dp))
                     }
-                    if (!desktopFullscreen) {
-                    OutlinedButton(
-                        onClick = { trackpadMode = !trackpadMode },
-                        shape = RoundedCornerShape(9.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 11.dp, vertical = 7.dp)
-                    ) {
-                        Text(if (trackpadMode) "Trackpad: ON" else "Touch: ON", fontSize = 10.sp)
-                    }
-                    OutlinedButton(
-                        onClick = { directDisplayView.value?.showKeyboard() },
-                        shape = RoundedCornerShape(9.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 11.dp, vertical = 7.dp)
-                    ) {
-                        Text("Keyboard", fontSize = 10.sp)
-                    }
-                    }
+                    StatusChip("READY", Lime)
                 }
-                AndroidView(
-                    factory = { viewContext ->
-                        DirectDisplaySurfaceView(viewContext).also { view ->
-                            view.onPointerAction = onPointer
-                            view.onKeyAction = onKey
-                            view.onTextAction = softTextHandler
-                            view.trackpadMode = trackpadMode
-                            directDisplayView.value = view
-                        }
-                    },
-                    update = { view ->
-                        view.onPointerAction = onPointer
-                        view.onKeyAction = onKey
-                        view.onTextAction = onText
-                        view.trackpadMode = trackpadMode
-                        if (directDisplayView.value !== view) directDisplayView.value = view
-                    },
-                    modifier = Modifier.fillMaxWidth().height(if (desktopFullscreen) 760.dp else 520.dp)
-                )
-                if (!desktopFullscreen) {
-                Text(
-                    "Linux draws into an Xvfb memory-mapped framebuffer. AURVYON renders those frames on this native Android surface without a VNC server or browser bridge.",
-                    color = Steel,
-                    fontSize = 9.sp,
-                    lineHeight = 13.sp
-                )
-                OutlinedButton(
-                    onClick = onCloseDesktop,
+                Button(
+                    onClick = { desktopFullscreen = true },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ElectricBlue,
+                        contentColor = Porcelain
+                    )
                 ) {
-                    Text("Close graphical desktop", fontSize = 11.sp)
+                    Text("Open Linux desktop", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
-                }
+                Text(
+                    "The desktop opens separately from the AURVYON controls. Use Android Back or Close desktop to return.",
+                    color = Steel, fontSize = 9.sp, lineHeight = 13.sp
+                )
             }
-        }
         }
 
 
