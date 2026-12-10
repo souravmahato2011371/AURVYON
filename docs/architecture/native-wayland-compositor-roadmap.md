@@ -1,70 +1,93 @@
-# Native Wayland Compositor Roadmap
+# AURVYON Native Wayland Compositor Roadmap
+
+## Direction
+
+AURVYON will implement and own its compositor. Local Desktop is no longer an implementation template or dependency. No Local Desktop source is to be copied or adapted, and AURVYON will not depend on Smithay.
+
+We will build the compositor around the Wayland protocol itself, using narrowly scoped protocol, socket, EGL and Android NDK libraries where useful. Those libraries provide protocol and platform primitives; the compositor state machine, surface lifecycle, rendering policy, input routing, scheduling and Android integration remain AURVYON-owned.
 
 ## Current verified state
 
-- Android APK workflow cross-compiles `native/compositor` for `aarch64-linux-android` and packages `libaurvyon_compositor.so` into the ARM64 JNI library directory.
-- The Rust crate pins Smithay 0.5.0 with Wayland frontend and GLES renderer features.
-- `native/compositor/src/lib.rs` currently exports only an ABI version and a diagnostic string identifying the library as a build probe.
-- It does not create a Wayland display, socket, compositor state, output, seat, input devices, or client surfaces.
-- The current product desktop remains XFCE on Xvfb, with XWD framebuffer polling and Android SurfaceView/OpenGL rendering.
-- The current Android surface does not forward pointer or keyboard input into Linux. The installed `xdotool` binary is not itself an input bridge.
+- The product desktop remains Debian 13 ARM64 + XFCE under the existing PRoot runtime.
+- The current direct-display path is Xvfb with XWD framebuffer polling and Android SurfaceView/OpenGL rendering.
+- The Android surface does not yet provide a complete Linux pointer, touch, keyboard and IME bridge.
+- There is no active native Wayland compositor in the application.
+- The previous Smithay build probe and its CI integration have been removed. No native compositor build or device validation is claimed.
 
-## Target architecture
+## AURVYON-owned target architecture
 
-Android UI / Activity
-  -> Android SurfaceView + ANativeWindow
-  -> native compositor host (Rust / Smithay)
-  -> Wayland display socket and compositor state
-  -> GLES renderer backed by Android-compatible EGL
-  -> Linux Wayland clients
-  -> XWayland for legacy X11 applications
+Android Activity and lifecycle-aware SurfaceView
+  -> AURVYON JNI boundary
+  -> AURVYON compositor core and Wayland protocol objects
+  -> AURVYON output, surface and seat state
+  -> Android EGL/GLES presentation to ANativeWindow
+  -> Debian Wayland clients through a private Unix socket
 
-Input must flow in the opposite direction from Android touch, mouse, keyboard and stylus events into a Wayland seat. The host must also handle surface lifecycle, display size changes, orientation, focus, clipboard and orderly shutdown.
+The compositor runs in the Android app process. Debian GUI processes connect to its private socket through a narrowly scoped PRoot bind mount. The compositor must not require a TCP listener, VNC server, browser, or external display.
 
-## Implementation gates
+## Core modules to implement
 
-### Gate 1 — Android native window lifecycle
+1. **Host lifecycle** — safe ANativeWindow acquire/release, attach/detach, resize, suspend/resume and shutdown.
+2. **Wayland transport** — create the display and private socket, accept clients, dispatch requests, flush events and cleanly disconnect clients.
+3. **Protocol state** — implement compositor, shm, xdg-shell, output, seat, pointer, keyboard, touch, data-device and frame-callback behavior in small independently tested modules.
+4. **Surface management** — track client surfaces, pending/current state, buffer attachment, damage, scale, transform, configure/ack lifecycle and frame callbacks.
+5. **Renderer** — create an Android-compatible EGL/GLES context, import supported client buffers, provide a bounded shared-memory fallback, compose surfaces and present damage.
+6. **Input** — route Android touch, mouse, hardware keyboard and IME events through the Wayland seat; define focus and coordinate transforms.
+7. **Guest bridge** — bind only AURVYON's private socket directory into Debian and set XDG_RUNTIME_DIR, WAYLAND_DISPLAY and XDG_SESSION_TYPE for the guest session.
+8. **Diagnostics** — expose protocol errors, renderer capabilities, frame timing and client lifecycle without logging secrets.
 
-- Add a JNI ABI with explicit create, attach-window, resize, dispatch, detach and destroy operations.
-- Retain and release `ANativeWindow` references safely across Activity and SurfaceView lifecycle changes.
-- Verify EGL initialization and GLES rendering on Android ARM64 before starting clients.
-- Keep the existing Xvfb path available as a temporary diagnostic fallback, not as a hidden dependency of the native path.
+Use stable, narrowly scoped crates for Wayland protocol encoding/server primitives and Android/EGL FFI only after verifying their licenses, Android/Bionic support and maintenance status. Do not add a full compositor framework as a hidden dependency.
 
-### Gate 2 — Wayland compositor core
+## Implementation milestones
 
-- Create and destroy a Smithay display and compositor state on a dedicated native thread.
-- Expose a private Wayland socket inside the Debian rootfs and set `WAYLAND_DISPLAY` for the guest session.
-- Implement output globals and advertise the actual Android surface dimensions and scale.
-- Implement seat, pointer, keyboard and touch protocols with explicit focus and event routing.
-- Use a documented, bounded IPC boundary between Kotlin and the native compositor; do not execute shell commands for every pointer movement.
+### Milestone 1 — Android host surface
 
-### Gate 3 — Linux application compatibility
+- Add a small native library with a documented JNI ABI.
+- Attach an Android SurfaceView/ANativeWindow and draw a test pattern.
+- Validate repeated create, resize, detach, reattach and destroy operations.
+- Keep the current Xvfb path available as a fallback while this milestone is tested.
 
-- Launch native Wayland clients first.
-- Add XWayland only after native Wayland clients can create and present surfaces.
-- Validate common desktop shell components and applications individually; do not assume all XFCE components are Wayland-native.
-- Provide clipboard and keyboard mapping only after the base input protocol is stable.
+### Milestone 2 — Wayland transport and core protocol
 
-### Gate 4 — product integration
+- Create a private Wayland display and Unix socket.
+- Implement the minimum compositor, shm, output and xdg-shell protocol lifecycle.
+- Add a minimal native Wayland test client inside Debian PRoot.
+- Verify configure, buffer attach, commit, damage and frame callbacks.
 
-- Add desktop modes only when their behavior is implemented and tested.
-- Add resize, orientation, multi-window/floating behavior, suspend/resume and process recovery.
-- Keep VNC/remote streaming optional and separate. A local direct session must not require a VNC server, password, browser or network connection.
+### Milestone 3 — AURVYON renderer
+
+- Render client surfaces to the Android-owned EGL/GLES target.
+- Add shared-memory buffer upload first; add hardware-buffer import only behind capability and synchronization checks.
+- Bound memory use and avoid unbounded frame queues or full-frame copies where damage-based updates are possible.
+
+### Milestone 4 — input and desktop compatibility
+
+- Implement pointer, touch, keyboard, focus and Android IME routing.
+- Test a minimal Wayland client before adding desktop components.
+- Validate XFCE components individually. Use Xwayland for legacy X11 applications only after the base Wayland session is stable.
+
+### Milestone 5 — production lifecycle
+
+- Handle orientation, resize, app background/foreground, renderer recreation and guest process recovery.
+- Test repeated session start/stop and cleanup.
+- Measure CPU, memory, frame pacing, thermal behavior and long-session stability on target Android hardware.
 
 ## Validation requirements
 
-Build success proves only that the native library and APK compile. Before marking the compositor usable, test on the target Android device:
+Build success alone does not establish compositor functionality. Before enabling the native path by default:
 
-1. Create and destroy the native display repeatedly without leaked threads or native windows.
-2. Start a Wayland client and render changing frames continuously.
-3. Verify tap, drag, scroll, multi-touch, hardware keyboard and on-screen keyboard behavior.
-4. Rotate and resize the Android surface without stale dimensions or crashes.
-5. Suspend/resume the app and recover a stopped compositor cleanly.
+1. Repeatedly create and destroy the native display without leaked threads, sockets or native windows.
+2. Start a Wayland test client and render changing frames.
+3. Verify touch, drag, scroll, multi-touch, hardware keyboard and Android IME.
+4. Rotate and resize without stale output dimensions or crashes.
+5. Suspend/resume and recover a stopped compositor.
 6. Verify memory, CPU, frame pacing, thermal behavior and long-session stability.
-7. Confirm the session works offline and with no VNC-related process or prompt.
+7. Confirm the session works offline and without VNC-related processes.
 
 ## Non-goals
 
-- Do not copy Breadstick's proprietary implementation. Recreate independently the user-visible workflows documented in `breadstick-reference-analysis.md`.
-- Do not describe the current Smithay build probe as a compositor.
-- Do not claim universal Linux desktop or application compatibility before application-by-application validation.
+- Do not copy or adapt Local Desktop source or architecture-specific implementation details.
+- Do not add Smithay.
+- Do not replace Debian with Arch Linux or change the existing PRoot distribution.
+- Do not add external-display or phone-as-trackpad modes.
+- Do not claim general XFCE or Linux application compatibility before application-by-application testing.
