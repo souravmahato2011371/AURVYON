@@ -456,6 +456,7 @@ private fun LinuxPage(
     }
     var packageQuery by rememberSaveable { mutableStateOf("") }
     var trackpadMode by rememberSaveable { mutableStateOf(true) }
+    var desktopFullscreen by rememberSaveable { mutableStateOf(false) }
     var ctrlHeld by rememberSaveable { mutableStateOf(false) }
     var altHeld by rememberSaveable { mutableStateOf(false) }
     var shiftHeld by rememberSaveable { mutableStateOf(false) }
@@ -865,21 +866,33 @@ private fun LinuxPage(
         if (linuxTab == "Desktop") {
         if (directDisplayFile != null) {
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarbonRaised).padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                Modifier.fillMaxWidth().then(if (desktopFullscreen) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
+                    .clip(RoundedCornerShape(if (desktopFullscreen) 0.dp else 20.dp))
+                    .background(CarbonRaised).padding(if (desktopFullscreen) 0.dp else 10.dp),
+                verticalArrangement = Arrangement.spacedBy(if (desktopFullscreen) 0.dp else 8.dp)
             ) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column {
-                        Eyebrow("DIRECT ANDROID SURFACE  /  X11 FRAMEBUFFER")
-                        Text("XFCE desktop", color = Porcelain, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                if (!desktopFullscreen) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column {
+                            Eyebrow("DIRECT ANDROID SURFACE  /  X11 FRAMEBUFFER")
+                            Text("XFCE desktop", color = Porcelain, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        }
+                        StatusChip("NO VNC", Lime)
                     }
-                    StatusChip("NO VNC", Lime)
                 }
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    OutlinedButton(
+                        onClick = { desktopFullscreen = !desktopFullscreen },
+                        shape = RoundedCornerShape(9.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 11.dp, vertical = 7.dp)
+                    ) {
+                        Text(if (desktopFullscreen) "Exit fullscreen" else "Fullscreen", fontSize = 10.sp)
+                    }
+                    if (!desktopFullscreen) {
                     OutlinedButton(
                         onClick = { trackpadMode = !trackpadMode },
                         shape = RoundedCornerShape(9.dp),
@@ -894,7 +907,9 @@ private fun LinuxPage(
                     ) {
                         Text("Keyboard", fontSize = 10.sp)
                     }
+                    }
                 }
+                if (!desktopFullscreen) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     items(listOf("Ctrl", "Alt", "Shift", "Super", "Esc", "Tab", "Bksp", "Space", "↑", "↓", "←", "→", "Home", "End", "PgUp", "PgDn", "Del", "Ins", "Enter", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12")) { key ->
                         val modifierKey = key in setOf("Ctrl", "Alt", "Shift", "Super")
@@ -949,6 +964,7 @@ private fun LinuxPage(
                         }
                     }
                 }
+                }
                 AndroidView(
                     factory = { viewContext ->
                         DirectDisplaySurfaceView(viewContext).also { view ->
@@ -966,8 +982,9 @@ private fun LinuxPage(
                         view.trackpadMode = trackpadMode
                         if (directDisplayView.value !== view) directDisplayView.value = view
                     },
-                    modifier = Modifier.fillMaxWidth().height(520.dp)
+                    modifier = Modifier.fillMaxWidth().height(if (desktopFullscreen) 760.dp else 520.dp)
                 )
+                if (!desktopFullscreen) {
                 Text(
                     "Linux draws into an Xvfb memory-mapped framebuffer. AURVYON renders those frames on this native Android surface without a VNC server or browser bridge.",
                     color = Steel,
@@ -980,6 +997,7 @@ private fun LinuxPage(
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     Text("Close graphical desktop", fontSize = 11.sp)
+                }
                 }
             }
         }
