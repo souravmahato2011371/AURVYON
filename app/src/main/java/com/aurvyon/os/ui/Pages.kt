@@ -602,6 +602,12 @@ private fun LinuxPage(
                             Text("Install Debian 13 ARM64", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
+                    if (actionRunning || actionLogs.contains("AURVYON_DEBIAN_INSTALL_COMPLETE")) {
+                        DebianInstallCheckpoints(
+                            output = actionLogs,
+                            running = actionRunning
+                        )
+                    }
                     if (snapshot.status == LinuxInstallStatus.INCOMPLETE) {
                         OutlinedButton(
                             onClick = { showResetConfirmation = true },
@@ -1322,3 +1328,92 @@ fun BrandMark(modifier: Modifier = Modifier) {
     }
 }
 
+
+
+@Composable
+private fun DebianInstallCheckpoints(output: String, running: Boolean) {
+    val normalized = output.lowercase()
+    val complete = output.contains("AURVYON_DEBIAN_INSTALL_COMPLETE")
+    val activeStep = when {
+        complete -> 5
+        "finished." in normalized -> 4
+        "creating file" in normalized || "writing file" in normalized -> 3
+        "downloading oci layer" in normalized -> 2
+        "installing oci image" in normalized -> 1
+        else -> 0
+    }
+    val steps = listOf(
+        "Prepare Android Linux runtime",
+        "Download Debian 13 ARM64 image",
+        "Verify downloaded image layers",
+        "Extract Debian filesystem",
+        "Finalize installation"
+    )
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .background(CarbonRaised).padding(15.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("INSTALLATION CHECKPOINTS", color = Steel, fontSize = 9.sp,
+                fontWeight = FontWeight.Bold, fontFamily = AurvyonMono, letterSpacing = 1.sp)
+            Text(
+                if (complete) "COMPLETE" else if (running) "IN PROGRESS" else "READY",
+                color = if (complete) Lime else PorcelainMuted,
+                fontSize = 9.sp, fontWeight = FontWeight.Bold
+            )
+        }
+        steps.forEachIndexed { index, label ->
+            val done = complete || index < activeStep
+            val current = !complete && index == activeStep && running
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(11.dp)
+            ) {
+                Box(
+                    Modifier.size(23.dp).clip(RoundedCornerShape(50))
+                        .background(if (done) Lime.copy(alpha = 0.16f) else if (current) ElectricBlue.copy(alpha = 0.18f) else Panel),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (done) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_check),
+                            contentDescription = "Completed",
+                            tint = Lime,
+                            modifier = Modifier.size(13.dp)
+                        )
+                    } else if (current) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(13.dp),
+                            strokeWidth = 1.7.dp,
+                            color = ElectricBlue
+                        )
+                    } else {
+                        Text((index + 1).toString(), color = Steel, fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold)
+                    }
+                }
+                Text(
+                    label,
+                    modifier = Modifier.weight(1f),
+                    color = if (done) PorcelainMuted else if (current) Porcelain else Steel,
+                    fontSize = 11.sp,
+                    fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal
+                )
+                if (done) Text("DONE", color = Lime, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                else if (current) Text("NOW", color = ElectricBlue, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        if (!complete && running) {
+            Text(
+                "AURVYON is working in the background. This can take several minutes depending on your connection and storage speed.",
+                color = Steel, fontSize = 9.sp, lineHeight = 13.sp
+            )
+        }
+    }
+}
