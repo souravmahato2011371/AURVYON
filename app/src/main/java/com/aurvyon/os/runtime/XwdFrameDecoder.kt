@@ -16,7 +16,7 @@ internal object XwdFrameDecoder {
     private const val MAX_HEIGHT = 1600
     private const val MAX_PIXELS = 4_096_000
 
-    fun decode(file: ByteArray): Frame {
+    fun decode(file: ByteArray, reusableRgba: ByteArray? = null): Frame {
         require(file.size >= HEADER_BYTES) { "XWD framebuffer header is incomplete." }
 
         val littleVersion = intAt(file, 4, ByteOrder.LITTLE_ENDIAN)
@@ -67,7 +67,8 @@ internal object XwdFrameDecoder {
             "XWD framebuffer has no RGB visual masks."
         }
 
-        val rgba = ByteArray(width * height * 4)
+        val rgbaSize = width * height * 4
+        val rgba = reusableRgba?.takeIf { it.size == rgbaSize } ?: ByteArray(rgbaSize)
         val pixelLittleEndian = byteOrder == 0
         var out = 0
         val base = pixelOffset.toInt()
