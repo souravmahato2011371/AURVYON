@@ -988,7 +988,6 @@ private fun LinuxPage(
 
         }
     }
-}
 
 @Composable
 private fun WindowsPage(snapshot: WindowsCompatibilitySnapshot?, modifier: Modifier = Modifier) {
