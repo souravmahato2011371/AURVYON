@@ -147,6 +147,7 @@ fun AurvyonApp() {
                         "Debian installation failed with exit code ${result.exitCode}."
                     })
                 }
+                linuxActionLogs = "AURVYON_DEBIAN_INSTALL_COMPLETE"
                 linuxSnapshot = LinuxRuntimeManager.inspect(context.filesDir, savedLinuxUsername)
             } catch (error: Exception) {
                 linuxActionError = error.message ?: "Debian installation failed."
