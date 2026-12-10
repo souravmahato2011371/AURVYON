@@ -444,6 +444,7 @@ private fun LinuxPage(
 ) {
     var showResetConfirmation by rememberSaveable { mutableStateOf(false) }
     var packageQuery by rememberSaveable { mutableStateOf("") }
+    var linuxTab by rememberSaveable { mutableStateOf("Desktop") }
     val ready = snapshot.status == LinuxInstallStatus.READY && accountReady
     val rootfsReady = snapshot.status == LinuxInstallStatus.ROOTFS_READY
     val directDisplayView = remember(directDisplayFile) { mutableStateOf<DirectDisplaySurfaceView?>(null) }
@@ -495,10 +496,26 @@ private fun LinuxPage(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         PageHeading(
-            "SECOND APP ECOSYSTEM  /  DEBIAN 13 ARM64",
-            "Linux system",
-            "A real Debian userspace beside Android, running through the Android-native PRoot engine."
+            "LINUX ENVIRONMENT  /  DEBIAN 13 ARM64",
+            "Linux",
+            "Your Debian desktop, terminal and Linux app library."
         )
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(CarbonRaised).padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            listOf("Desktop", "Terminal", "Apps").forEach { tab ->
+                Box(
+                    Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                        .background(if (linuxTab == tab) ElectricBlue else CarbonRaised)
+                        .clickable { linuxTab = tab }.padding(vertical = 11.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(tab, color = if (linuxTab == tab) Porcelain else PorcelainMuted,
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
 
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(CarbonRaised).padding(18.dp),
@@ -535,6 +552,7 @@ private fun LinuxPage(
             )
         }
 
+        if (linuxTab == "Desktop") {
         when {
             snapshot.status == LinuxInstallStatus.NOT_INSTALLED ||
                 snapshot.status == LinuxInstallStatus.INCOMPLETE -> {
@@ -694,24 +712,13 @@ private fun LinuxPage(
                             Text("Close graphical desktop", fontSize = 11.sp)
                         }
                     }
-                    if (!sessionActive) {
-                        Button(
-                            onClick = onOpenTerminal,
-                            enabled = !actionRunning,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(13.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = SignalOrange, contentColor = Carbon)
-                        ) {
-                            Text(if (actionRunning) "Starting Linux…" else "Open Linux terminal", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        }
-                    } else {
-                        StatusChip("SESSION RUNNING", Lime)
-                    }
                 }
             }
         }
+        }
 
-        if (ready) {
+
+        if (linuxTab == "Apps" && ready) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(11.dp)
@@ -827,8 +834,10 @@ private fun LinuxPage(
                     lineHeight = 13.sp
                 )
             }
-        }
+        }}
 
+
+        if (linuxTab == "Desktop") {
         if (directDisplayFile != null) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarbonRaised).padding(10.dp),
@@ -871,7 +880,10 @@ private fun LinuxPage(
                 }
             }
         }
+        }
 
+
+        if (linuxTab == "Desktop") {
         if (actionRunning || actionLogs.isNotBlank()) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CarbonRaised).padding(14.dp),
@@ -901,6 +913,27 @@ private fun LinuxPage(
                 Text(actionError, color = Porcelain, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
             }
         }
+        }
+
+        if (linuxTab == "Terminal") {
+            if (!sessionActive) {
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Eyebrow("DEBIAN 13  /  ${snapshot.username ?: username}")
+                    Text("Linux terminal", color = Porcelain, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("Run commands as your normal Debian user. The terminal session stays inside AURVYON.",
+                        color = PorcelainMuted, fontSize = 11.sp, lineHeight = 16.sp)
+                    Button(onClick = onOpenTerminal, enabled = ready && !actionRunning,
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = ElectricBlue, contentColor = Porcelain)) {
+                        Text(if (actionRunning) "Starting Linux…" else "Open terminal", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    if (!ready) Text("Install Debian and create your Linux account first.", color = Steel, fontSize = 10.sp)
+                }
+            } else {
+
 
 
         if (sessionActive) {
@@ -943,7 +976,11 @@ private fun LinuxPage(
                 }
             }
         }
+            }
+        }
 
+
+        if (linuxTab == "Desktop") {
         SectionLabel("RUNTIME BOUNDARIES")
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Panel).padding(16.dp),
@@ -953,6 +990,8 @@ private fun LinuxPage(
             PrincipleLine("02", "Rootless execution", "PRoot emulates guest filesystem and identity behavior without Android root.")
             PrincipleLine("03", "Private root filesystem", "Linux data stays inside AURVYON app storage.")
             PrincipleLine("04", "Normal user by default", "Interactive sessions are opened with the configured Debian user, never the root shell.")
+        }
+
         }
     }
 }
