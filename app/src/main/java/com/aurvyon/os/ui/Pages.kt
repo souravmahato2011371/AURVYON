@@ -933,11 +933,7 @@ private fun LinuxPage(
                     if (!ready) Text("Install Debian and create your Linux account first.", color = Steel, fontSize = 10.sp)
                 }
             } else {
-
-
-
-        if (sessionActive) {
-            Column(
+                Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CarbonRaised).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -974,11 +970,9 @@ private fun LinuxPage(
                         Text("Send", fontSize = 11.sp)
                     }
                 }
+                }
             }
         }
-            }
-        }
-
 
         if (linuxTab == "Desktop") {
         SectionLabel("RUNTIME BOUNDARIES")
