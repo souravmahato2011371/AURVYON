@@ -694,8 +694,8 @@ fun AurvyonApp() {
                     onRefreshApps = { refreshCounter++ },
                     onShowApps = { selectedSection = DeskSection.APPLICATIONS },
                     onPickFolder = { folderPicker.launch(null) },
-                    onCompactGridChange = { compactGrid = it },
-                    onShowSystemAppsChange = { showSystemApps = it },
+                    onCompactGridChange = { value -> compactGrid = value; appPreferences.edit().putBoolean("compact_grid", value).apply() },
+                    onShowSystemAppsChange = { value -> showSystemApps = value; appPreferences.edit().putBoolean("show_system_apps", value).apply() },
                         modifier = Modifier.weight(1f)
                     )
                 }
