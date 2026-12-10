@@ -72,7 +72,7 @@ fun AurvyonApp() {
     ) {
         isDefaultHome = isAurvyonHome(context)
     }
-    var selectedSection by rememberSaveable { mutableStateOf(DeskSection.WORKSPACE) }
+    var selectedSection by rememberSaveable { mutableStateOf(DeskSection.LINUX) }
     var launchableApps by remember { mutableStateOf<List<LaunchableApp>>(emptyList()) }
     var loadingApps by remember { mutableStateOf(true) }
     var appLoadError by remember { mutableStateOf<String?>(null) }
