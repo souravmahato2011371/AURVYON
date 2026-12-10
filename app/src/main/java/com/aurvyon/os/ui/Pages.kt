@@ -719,7 +719,6 @@ private fun LinuxPage(
 
 
         if (linuxTab == "Apps" && ready) {
-        if (ready) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Panel).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(11.dp)
@@ -835,8 +834,7 @@ private fun LinuxPage(
                     lineHeight = 13.sp
                 )
             }
-        }
-        }
+        }}
 
 
         if (linuxTab == "Desktop") {
@@ -885,7 +883,7 @@ private fun LinuxPage(
         }
 
 
-        if (linuxTab == "Desktop" && (actionRunning || actionLogs.isNotBlank())) {
+        if (linuxTab == "Desktop") {
         if (actionRunning || actionLogs.isNotBlank()) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CarbonRaised).padding(14.dp),
