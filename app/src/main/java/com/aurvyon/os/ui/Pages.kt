@@ -25,16 +25,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import com.aurvyon.os.runtime.DirectDisplaySurfaceView
-import com.aurvyon.os.runtime.XwdFramebufferSource
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import androidx.compose.ui.platform.LocalContext
+import com.aurvyon.os.runtime.LinuxDesktopActivity
+import com.aurvyon.os.runtime.LinuxDesktopBridge
+import android.content.Intent
 import java.io.File
-import java.nio.ByteBuffer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -451,6 +446,7 @@ private fun LinuxPage(
     onSendTerminalCommand: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     var showResetConfirmation by rememberSaveable { mutableStateOf(false) }
     val terminalScrollState = rememberScrollState()
     LaunchedEffect(terminalOutput) {
@@ -458,7 +454,6 @@ private fun LinuxPage(
     }
     var packageQuery by rememberSaveable { mutableStateOf("") }
     var trackpadMode by rememberSaveable { mutableStateOf(true) }
-    var desktopFullscreen by rememberSaveable { mutableStateOf(false) }
     var ctrlHeld by rememberSaveable { mutableStateOf(false) }
     var altHeld by rememberSaveable { mutableStateOf(false) }
     var shiftHeld by rememberSaveable { mutableStateOf(false) }
@@ -466,7 +461,6 @@ private fun LinuxPage(
     var linuxTab by rememberSaveable { mutableStateOf("Desktop") }
     val ready = snapshot.status == LinuxInstallStatus.READY && accountReady
     val rootfsReady = snapshot.status == LinuxInstallStatus.ROOTFS_READY
-    val directDisplayView = remember(directDisplayFile) { mutableStateOf<DirectDisplaySurfaceView?>(null) }
     val softTextHandler: (String) -> Unit = { value ->
         val modifiers = buildList {
             if (ctrlHeld) add("ctrl")
@@ -485,29 +479,6 @@ private fun LinuxPage(
             altHeld = false
             shiftHeld = false
             superHeld = false
-        }
-    }
-
-    LaunchedEffect(directDisplayFile, directDisplayView.value) {
-        val framebuffer = directDisplayFile ?: return@LaunchedEffect
-        val surfaceView = directDisplayView.value ?: return@LaunchedEffect
-        val source = XwdFramebufferSource(framebuffer)
-        var reusableBuffer: ByteBuffer? = null
-        var bufferCapacity = 0
-        while (true) {
-            val frame = withContext(Dispatchers.IO) { source.readLatest() }
-            if (frame != null && surfaceView.isRendererAttached) {
-                if (bufferCapacity != frame.rgba.size) {
-                    reusableBuffer = ByteBuffer.allocateDirect(frame.rgba.size)
-                    bufferCapacity = frame.rgba.size
-                }
-                val buffer = reusableBuffer ?: continue
-                buffer.clear()
-                buffer.put(frame.rgba)
-                buffer.flip()
-                runCatching { surfaceView.submitRgbaFrame(buffer, frame.width, frame.height) }
-            }
-            delay(66)
         }
     }
 
@@ -865,55 +836,6 @@ private fun LinuxPage(
         }}
 
 
-        if (desktopFullscreen && directDisplayFile != null && linuxTab == "Desktop") {
-            Dialog(
-                onDismissRequest = { desktopFullscreen = false },
-                properties = DialogProperties(
-                    usePlatformDefaultWidth = false,
-                    dismissOnBackPress = true,
-                    dismissOnClickOutside = false
-                )
-            ) {
-                Box(Modifier.fillMaxSize().background(Carbon)) {
-                    AndroidView(
-                        factory = { viewContext ->
-                            DirectDisplaySurfaceView(viewContext).also { view ->
-                                view.onPointerAction = onPointer
-                                view.onKeyAction = onKey
-                                view.onTextAction = softTextHandler
-                                view.trackpadMode = trackpadMode
-                                directDisplayView.value = view
-                            }
-                        },
-                        update = { view ->
-                            view.onPointerAction = onPointer
-                            view.onKeyAction = onKey
-                            view.onTextAction = softTextHandler
-                            view.trackpadMode = trackpadMode
-                            if (directDisplayView.value !== view) directDisplayView.value = view
-                        },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                    Row(
-                        Modifier.align(Alignment.TopStart).fillMaxWidth()
-                            .background(Carbon.copy(alpha = 0.82f))
-                            .padding(horizontal = 14.dp, vertical = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column {
-                            Text("AURVYON  /  LINUX", color = Porcelain, fontSize = 10.sp,
-                                fontWeight = FontWeight.Black, fontFamily = AurvyonMono)
-                            Text("XFCE desktop", color = PorcelainMuted, fontSize = 9.sp)
-                        }
-                        TextButton(onClick = { desktopFullscreen = false }) {
-                            Text("Close desktop", color = Porcelain, fontSize = 11.sp)
-                        }
-                    }
-                }
-            }
-        }
-
         if (linuxTab == "Desktop" && directDisplayFile != null && !desktopFullscreen) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
@@ -936,7 +858,15 @@ private fun LinuxPage(
                     StatusChip("READY", Lime)
                 }
                 Button(
-                    onClick = { desktopFullscreen = true },
+                    onClick = {
+                        val framebuffer = directDisplayFile
+                        if (framebuffer != null) {
+                            LinuxDesktopBridge.onPointer = onPointer
+                            LinuxDesktopBridge.onKey = onKey
+                            LinuxDesktopBridge.onText = softTextHandler
+                            context.startActivity(Intent(context, LinuxDesktopActivity::class.java).putExtra(LinuxDesktopActivity.EXTRA_FRAMEBUFFER_PATH, framebuffer.absolutePath))
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -946,10 +876,6 @@ private fun LinuxPage(
                 ) {
                     Text("Open Linux desktop", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
-                Text(
-                    "The desktop opens separately from the AURVYON controls. Use Android Back or Close desktop to return.",
-                    color = Steel, fontSize = 9.sp, lineHeight = 13.sp
-                )
             }
         }
 
