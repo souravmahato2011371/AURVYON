@@ -835,7 +835,7 @@ private fun LinuxPage(
         }}
 
 
-        if (linuxTab == "Desktop" && directDisplayFile != null && !desktopFullscreen) {
+        if (linuxTab == "Desktop" && directDisplayFile != null) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                     .background(CarbonRaised).padding(16.dp),
