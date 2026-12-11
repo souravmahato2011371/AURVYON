@@ -453,7 +453,6 @@ private fun LinuxPage(
         terminalScrollState.animateScrollTo(terminalScrollState.maxValue)
     }
     var packageQuery by rememberSaveable { mutableStateOf("") }
-    var trackpadMode by rememberSaveable { mutableStateOf(true) }
     var ctrlHeld by rememberSaveable { mutableStateOf(false) }
     var altHeld by rememberSaveable { mutableStateOf(false) }
     var shiftHeld by rememberSaveable { mutableStateOf(false) }
