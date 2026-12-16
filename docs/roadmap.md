@@ -2,12 +2,16 @@
 
 The active target is a standalone Arch-based desktop OS for x86_64 laptops and desktops. The Android application is legacy source and is not part of the active product.
 
-## Stage 0 — Repository and build foundation
+## Stage 0 — Archiso live-image foundation (in progress)
 
-- Retire the obsolete Debian live-build workflow as an active build path.
-- Establish a reproducible Archiso profile and package manifest.
-- Define signing, package provenance and update-input policy.
-- Add automated checks for shell scripts, configuration and package manifests.
+- [x] Add initial Archiso profile and x86_64 package manifest.
+- [x] Include Niri, Linux Zen/LTS and essential desktop services.
+- [x] Add a starter Niri configuration and disposable live-session account flow.
+- [x] Add local build script and GitHub Actions image-build workflow.
+- [ ] Confirm clean Archiso build succeeds.
+- [ ] Boot and validate the image in UEFI virtual machines.
+- [ ] Verify session, networking, audio, graphics and both kernels.
+- [ ] Review package provenance, image size and build reproducibility.
 
 **Acceptance:** a clean supported build environment produces an Arch-based live ISO; the ISO boots in UEFI virtual machines; the image reaches a documented usable session; no disk installation runs automatically.
 
