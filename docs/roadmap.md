@@ -1,90 +1,75 @@
-# AURVYON Desktop OS Roadmap
+# AURVYON OS Roadmap
 
-The active product target is a standalone x86_64 desktop operating system. Android-hosted development is stopped; the legacy Android code is retained without further feature work.
+The active target is a standalone Arch-based desktop OS for x86_64 laptops and desktops. The Android application is legacy source and is not part of the active product.
 
-## Stage 0 — Reproducible bootable foundation
+## Stage 0 — Repository and build foundation
 
-Deliverables:
-- Debian 13 Trixie AMD64 live-build configuration.
-- Hybrid bootable ISO build script.
-- AURVYON OS identity and initial Wayland desktop session.
-- A documented virtual-machine test procedure.
+- Retire the obsolete Debian live-build workflow as an active build path.
+- Establish a reproducible Archiso profile and package manifest.
+- Define signing, package provenance and update-input policy.
+- Add automated checks for shell scripts, configuration and package manifests.
 
-Acceptance:
-- A clean Debian 13 AMD64 build host produces an ISO.
-- The ISO boots in UEFI and legacy BIOS virtual machines.
-- The live system reaches a usable Wayland session.
-- Network, storage, audio and graphics capabilities are reported honestly.
-- No installer or disk-writing action runs without explicit user selection.
+**Acceptance:** a clean supported build environment produces an Arch-based live ISO; the ISO boots in UEFI virtual machines; the image reaches a documented usable session; no disk installation runs automatically.
 
-## Stage 1 — AURVYON session and shell
+## Stage 1 — First usable desktop
 
-Deliverables:
-- Rust-based session supervisor and system-information service.
-- Original AURVYON desktop shell and launcher.
-- Window, workspace, notification, tray and power-session integration.
-- User preferences and accessible keyboard navigation.
+- Boot Arch Linux with systemd, Wayland and Niri.
+- Establish a reliable login/session lifecycle.
+- Integrate PipeWire, NetworkManager and BlueZ.
+- Provide a minimal initial application set and basic settings.
+- Test keyboard, pointer, touchpad, display scaling and multi-monitor behavior.
 
-Acceptance:
-- Login starts the AURVYON session reliably.
-- Shell components restart independently where safe.
-- Session shutdown closes user processes cleanly.
-- Keyboard-only navigation and common display sizes are tested.
+**Acceptance:** repeated login/logout and reboot cycles succeed in a VM; basic network, audio and display behavior is documented; missing hardware support is reported honestly.
 
-## Stage 2 — AURVYON Wayland compositor
+## Stage 2 — AURVYON visual system and shell
 
-Deliverables:
-- AURVYON-owned compositor core and protocol lifecycle.
-- Output, surface, seat, pointer, keyboard and touch management.
-- Renderer abstraction with a software fallback.
-- Xwayland compatibility for legacy X11 applications.
+- Define the Neo-Constructivist Pop design tokens, typography, iconography and component states.
+- Build the AURVYON launcher and contextual sidebar.
+- Implement notifications, quick controls, workspace overview and settings entry points.
+- Establish accessibility, keyboard navigation and reduced-motion behavior.
+- Add Golden Ratio motion and visual-quality adaptation.
 
-Acceptance:
-- Wayland test clients configure, render, receive input and exit cleanly.
-- Multiple windows, focus, resize, decorations and workspaces work.
-- Renderer failure falls back safely or reports a clear error.
-- Protocol conformance and lifecycle tests pass.
+**Acceptance:** the shell is coherent across supported display sizes; animations communicate state and remain responsive; reduced motion works; inactive widgets do not continuously consume avoidable resources.
 
-## Stage 3 — System services and settings
+## Stage 3 — Performance Manager
 
-Deliverables:
-- Settings center for display, audio, network, Bluetooth, input and accessibility.
-- Network and audio service integration.
-- Power profiles, battery and thermal status where hardware exposes them.
-- System monitor, logs, permissions and notification service.
+- Detect CPU, GPU, RAM, battery/AC state and thermal capabilities.
+- Implement device-aware resource policies with one authoritative controller.
+- Support laptop presets: Eco-friendly, Balanced and Performance.
+- Support desktop presets: Minimal and Performance.
+- Keep Golden Ratio as an independent visual profile.
+- Evaluate ZRAM and memory-pressure-aware background scheduling.
 
-Acceptance:
-- Settings modify actual system state through narrow privileged interfaces.
-- Privileged operations are authenticated and audited.
-- Unsupported hardware controls are clearly disabled rather than simulated.
+**Acceptance:** every exposed setting maps to a documented real control; thermal protections remain intact; unsupported controls are not simulated; benchmarks compare the same hardware and workloads.
 
-## Stage 4 — Applications, packages and updates
+## Stage 4 — Applications and system integration
 
-Deliverables:
-- AURVYON application center and curated package metadata.
-- Debian package integration and signed repository policy.
-- Atomic or rollback-capable system update strategy.
-- Backup, restore and recovery environment.
+- Build AURVYON Store as one clear interface for Flatpak and pacman-managed software.
+- Display package source, permissions, version and update status.
+- Integrate file management, search, clipboard, media and system monitoring.
+- Investigate optional Wine/Proton and Waydroid compatibility as separate, clearly labelled capabilities.
 
-Acceptance:
-- Package operations show provenance, version and dependency changes.
-- Updates verify signatures and recover from interrupted transactions.
-- Recovery can restore a bootable system after a failed update.
+**Acceptance:** install/update/remove flows are tested; permission and source information is visible; unsupported application types are not advertised as working.
 
-## Stage 5 — Installer and hardware qualification
+## Stage 5 — Installer, filesystem and recovery
 
-Deliverables:
-- Guided installer with explicit target-disk selection.
-- Partition preview, confirmation, encryption option and bootloader setup.
-- Hardware compatibility matrix for laptops and desktops.
-- Release images for supported hardware classes.
+- Build a guided installer with laptop/desktop choice and hardware-informed recommendations.
+- Offer the correct device profiles: laptop (Eco-friendly, Balanced, Performance, Golden Ratio); desktop (Minimal, Performance, Golden Ratio).
+- Implement explicit disk selection, partition preview, optional encryption and bootloader setup.
+- Integrate Btrfs compression and Snapper rollback after validating a safe subvolume layout.
+- Keep user data protected from routine system rollback by default.
 
-Acceptance:
-- Destructive disk actions require a clear final confirmation.
-- Installation and recovery are tested in UEFI and legacy BIOS environments.
-- Suspend/resume, Wi-Fi, Bluetooth, audio, GPU acceleration and external displays are tested on named hardware.
-- Release notes distinguish tested devices from unverified hardware.
+**Acceptance:** destructive actions require a final explicit confirmation; installation, rollback and recovery are tested in UEFI VMs; documentation distinguishes snapshots from backups.
 
-## Development rule
+## Stage 6 — Hardware qualification and release engineering
 
-A milestone is complete only after its acceptance criteria pass in automated tests and on representative hardware. A configuration file, UI mockup or successful compilation alone is not evidence that a system feature works.
+- Test representative Intel/AMD CPUs and integrated/discrete GPUs.
+- Test Wi-Fi, Bluetooth, audio, suspend/resume, external displays and input devices.
+- Publish memory, boot, app-launch, power and stability benchmarks with methodology.
+- Establish signed update channels, rollback procedures and release notes.
+
+**Acceptance:** each supported device has a reproducible test record; failures and limitations are published; no compatibility claim exceeds the evidence.
+
+## Engineering rule
+
+A milestone is complete only when its acceptance criteria pass. A design, generated configuration, successful compilation or AI-generated code is not proof that a system feature works. Review, test, measure and document every meaningful change.
