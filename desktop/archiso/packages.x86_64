@@ -23,6 +23,7 @@ niri
 greetd
 greetd-tuigreet
 xorg-xwayland
+xwayland-satellite
 xdg-desktop-portal
 xdg-desktop-portal-gtk
 gtk4
@@ -41,7 +42,7 @@ slurp
 mesa
 vulkan-icd-loader
 networkmanager
-iwd
+wpa_supplicant
 pipewire
 pipewire-alsa
 pipewire-pulse

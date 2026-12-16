@@ -50,7 +50,9 @@
     "udisks2",
     "gvfs",
     "gvfs-mtp",
-    "curl"
+    "curl",
+    "xwayland-satellite",
+    "wpa_supplicant"
   ],
   "services": [
     "NetworkManager",
