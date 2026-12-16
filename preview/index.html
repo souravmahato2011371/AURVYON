@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171923">
+  <meta name="description" content="AURVYON OS desktop preview — Neo-Constructivist Pop meets spatial computing.">
+  <title>AURVYON OS — Desktop Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="desktop" id="desktop">
+    <header class="topbar">
+      <button class="brand-button" id="launcherOpen" aria-label="Open AURVYON launcher">
+        <span class="brand-mark"><i></i><i></i><i></i><i></i></span>
+        <span>AURVYON</span>
+        <span class="brand-menu">MENU <b>↗</b></span>
+      </button>
+      <button class="top-date" id="calendarOpen" aria-label="Open calendar">
+        <span class="live-dot"></span><span id="topDate">TUESDAY, 16 DEC</span><span class="top-time" id="topTime">21:42</span>
+      </button>
+      <div class="top-actions">
+        <button class="top-icon" id="networkOpen" aria-label="Quick settings"><span class="signal">▂▄▆</span></button>
+        <button class="top-icon" id="soundOpen" aria-label="Sound settings">◖</button>
+        <button class="top-icon battery" id="batteryOpen" aria-label="Power status">▰</button>
+        <button class="avatar" id="profileOpen" aria-label="User menu">S</button>
+      </div>
+    </header>
+
+    <main class="workspace" aria-label="Desktop workspace">
+      <div class="workspace-label"><span>WORKSPACE 01</span><span class="workspace-line"></span><span>FOCUS / CREATE</span></div>
+
+      <section class="hero-window window-card" data-window="welcome">
+        <div class="window-head">
+          <div class="window-controls"><i></i><i></i><i></i></div>
+          <span class="window-tag">AURVYON / START</span>
+          <button class="window-more" aria-label="Window options">•••</button>
+        </div>
+        <div class="hero-content">
+          <div class="hero-copy">
+            <p class="eyebrow">YOUR SPACE. YOUR RULES.</p>
+            <h1>Make room<br>for <em>ideas.</em></h1>
+            <p class="hero-sub">A desktop that stays out of your way — until you need it.</p>
+            <button class="solid-button" id="exploreButton">Explore AURVYON <span>↗</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-ring"></div><div class="art-block block-red"></div><div class="art-block block-blue"></div>
+            <div class="art-circle"></div><div class="art-sun"></div><span class="art-word">A / 01</span>
+          </div>
+        </div>
+        <div class="window-foot"><span>NEO-CONSTRUCTIVIST POP</span><span>01 — 04</span></div>
+      </section>
+
+      <section class="notes-window window-card" data-window="notes">
+        <div class="window-head light-head">
+          <div class="window-controls"><i></i><i></i><i></i></div>
+          <span class="window-tag">QUICK NOTE</span><button class="window-more" aria-label="Note options">•••</button>
+        </div>
+        <div class="note-body">
+          <div class="note-pin">✳</div>
+          <p class="eyebrow">THOUGHT NO. 08</p>
+          <h2>Build something<br>that feels <em>alive.</em></h2>
+          <p class="note-small">Good systems make the complex feel simple.</p>
+          <div class="note-bottom"><span>JUST NOW</span><span>↗</span></div>
+        </div>
+      </section>
+
+      <section class="focus-window window-card" data-window="focus">
+        <div class="focus-top"><span class="eyebrow">TODAY'S FOCUS</span><span class="focus-index">02 / 03</span></div>
+        <div class="focus-number">02</div>
+        <h3>Deep work<br>session</h3>
+        <div class="focus-progress"><span></span></div>
+        <div class="focus-meta"><span>42 MIN LEFT</span><span>↗</span></div>
+      </section>
+
+      <section class="weather-window window-card" data-window="weather">
+        <div class="weather-top"><span class="eyebrow">LOCAL WEATHER</span><span>↗</span></div>
+        <div class="weather-main"><span class="weather-icon">☀</span><div><strong>28°</strong><small>Clear sky</small></div></div>
+        <div class="weather-bottom"><span>PATNA, IN</span><span>H 30° · L 19°</span></div>
+      </section>
+
+      <div class="workspace-hint"><span class="hint-key">⌘</span> + <span class="hint-key">SPACE</span> <span>OPEN LAUNCHER</span><span class="hint-divider"></span><span>DRAG WINDOWS TO REARRANGE</span></div>
+    </main>
+
+    <aside class="context-sidebar" id="contextSidebar">
+      <div class="sidebar-head"><div><p class="eyebrow">YOUR SPACE</p><h2>At a glance<span class="sidebar-star">✳</span></h2></div><button class="round-button" id="sidebarClose" aria-label="Close sidebar">×</button></div>
+      <div class="sidebar-date"><div class="date-big" id="sideDay">16</div><div><strong id="sideWeekday">TUESDAY</strong><span id="sideMonth">DECEMBER 2026</span></div><span class="date-spark">✳</span></div>
+      <div class="sidebar-section">
+        <div class="section-heading"><span>UP NEXT</span><button aria-label="Add event">＋</button></div>
+        <div class="event-card"><span class="event-time">10:30</span><div><strong>Design review</strong><small>Personal project · 30 min</small></div><i></i></div>
+        <div class="event-card"><span class="event-time">14:00</span><div><strong>Study session</strong><small>Mathematics · 1 hour</small></div><i class="event-blue"></i></div>
+      </div>
+      <div class="sidebar-section system-section">
+        <div class="section-heading"><span>SYSTEM PULSE</span><span class="pulse-live">LIVE</span></div>
+        <div class="pulse-row"><span>MEMORY</span><strong>— <small>preview</small></strong></div>
+        <div class="pulse-row"><span>PROCESSOR</span><strong>— <small>preview</small></strong></div>
+        <div class="pulse-note">Live hardware readings will appear here in AURVYON Shell.</div>
+      </div>
+      <div class="sidebar-bottom"><span class="sidebar-logo">A</span><span>CONTEXT, NOT CLUTTER.</span><button id="settingsOpen">SETTINGS ↗</button></div>
+    </aside>
+
+    <div class="overlay" id="overlay"></div>
+    <section class="launcher panel-pop" id="launcher" aria-label="Application launcher" aria-hidden="true">
+      <div class="launcher-head"><span class="eyebrow">AURVYON / APPLICATIONS</span><button class="round-button close-panel" data-close>×</button></div>
+      <h2>What are we<br><em>making</em> today?</h2>
+      <label class="search-box"><span>⌕</span><input id="appSearch" type="search" placeholder="Find an app or action…" autocomplete="off"><kbd>ESC</kbd></label>
+      <div class="app-grid" id="appGrid">
+        <button class="app-item" data-app="Files"><span class="app-icon icon-files">▤</span><span>Files</span></button>
+        <button class="app-item" data-app="Browser"><span class="app-icon icon-browser">◉</span><span>Browser</span></button>
+        <button class="app-item" data-app="Terminal"><span class="app-icon icon-terminal">⌘</span><span>Terminal</span></button>
+        <button class="app-item" data-app="Settings"><span class="app-icon icon-settings">✳</span><span>Settings</span></button>
+        <button class="app-item" data-app="Notes"><span class="app-icon icon-notes">▧</span><span>Notes</span></button>
+        <button class="app-item" data-app="Calendar"><span class="app-icon icon-calendar">▦</span><span>Calendar</span></button>
+      </div>
+      <div class="launcher-foot"><span>6 FAVOURITES</span><span>ENTER TO OPEN</span></div>
+    </section>
+
+    <section class="quick-panel panel-pop" id="quickPanel" aria-label="Quick settings" aria-hidden="true">
+      <div class="panel-title"><div><span class="eyebrow">CONTROL CENTRE</span><h2>Quick settings</h2></div><button class="round-button close-panel" data-close>×</button></div>
+      <div class="quick-grid">
+        <button class="quick-tile active" data-toggle><span>◈</span><strong>Wi-Fi</strong><small>Connected</small></button>
+        <button class="quick-tile active" data-toggle><span>ᛒ</span><strong>Bluetooth</strong><small>On</small></button>
+        <button class="quick-tile" data-toggle><span>◐</span><strong>Night light</strong><small>Off</small></button>
+        <button class="quick-tile active" data-toggle><span>⌁</span><strong>Focus</strong><small>On</small></button>
+      </div>
+      <div class="slider-control"><div><span>BRIGHTNESS</span><strong id="brightnessValue">78%</strong></div><input type="range" min="0" max="100" value="78" id="brightness"></div>
+      <div class="slider-control"><div><span>VOLUME</span><strong id="volumeValue">42%</strong></div><input type="range" min="0" max="100" value="42" id="volume"></div>
+      <div class="profile-strip"><span>VISUAL PROFILE</span><strong>✳ GOLDEN RATIO</strong><span>FULL MOTION</span></div>
+      <p class="demo-note">Interactive preview controls only — no hardware settings are changed.</p>
+    </section>
+
+    <section class="calendar-panel panel-pop" id="calendarPanel" aria-label="Calendar" aria-hidden="true">
+      <div class="panel-title"><div><span class="eyebrow">YOUR SCHEDULE</span><h2 id="calendarTitle">December 2026</h2></div><button class="round-button close-panel" data-close>×</button></div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="calendar-event"><span class="event-dot"></span><div><strong>Design review</strong><small>10:30 · Personal project</small></div></div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="corner-mark">AURVYON OS <span>·</span> CONCEPT PREVIEW 01</div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
