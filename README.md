@@ -2,9 +2,9 @@
 
 **A new dimension of computing.**
 
-AURVYON is an independent Linux desktop operating system for x86_64 PCs and laptops. It combines a carefully engineered Arch Linux foundation with an original desktop experience built around spatial interaction, expressive Neo-Constructivist Pop design, practical customization, privacy and efficient resource use.
+AURVYON is developed for two complementary targets: a browser-accessible desktop experience for development and use without a bootable PC, and a native Arch Linux desktop operating system for x86_64 PCs and laptops. Both share an original experience built around spatial interaction, expressive Neo-Constructivist Pop design, practical customization, privacy and efficient resource use.
 
-## Active platform
+## Two development targets\n\n- **AURVYON Browser:** the interactive web desktop in `preview/`. It works in a modern browser and is the immediate development/testing surface. Unkernel is a planned, optional browser-hosted Linux experiment—not the native OS kernel.\n- **AURVYON OS:** the real, bootable Arch Linux system described below. It requires ISO builds, virtual-machine boot tests and eventually physical-hardware validation.\n\nThe browser preview simulates system controls; it cannot boot a PC, access all host hardware or prove native OS performance. See [the dual-target architecture](docs/dual-target-architecture.md).\n\n## Native OS platform
 
 - **Base:** Arch Linux, rolling release
 - **Architecture:** x86_64 first; ARM64 is a future qualification target
@@ -53,4 +53,4 @@ Golden Ratio is the signature visual experience—animation, transitions and vis
 
 ## Development status
 
-AURVYON is in early architecture and foundation work. The repository is being aligned with the Arch-based direction. No Arch ISO, installer, desktop session or hardware compatibility claim should be considered validated until it has been built and tested.
+AURVYON is in early development. The browser preview is a prototype; its hardware/system controls are simulated. The native Arch target and any Unkernel integration remain under development. No bootable ISO, installer, desktop session, Unkernel integration or hardware compatibility claim should be considered validated until built and tested.
