@@ -2,3 +2,6 @@
 work/
 out/
 *.iso
+
+# The shell binary is built locally and copied into the image profile.
+archiso/airootfs/usr/local/bin/aurvyon-shell
