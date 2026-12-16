@@ -39,5 +39,7 @@ binds {
     Mod+Shift+Left { move-column-left; }
     Mod+Shift+Right { move-column-right; }
     Mod+F { maximize-column; }
+    Mod+I { spawn "aurvyon-installer"; }
+    Mod+Alt+L { spawn "swaylock"; }
     Mod+Shift+E { quit; }
 }

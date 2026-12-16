@@ -19,4 +19,5 @@ file_permissions=(
   ["/etc/sudoers.d/aurvyon-live"]="0:0:440"
   ["/usr/local/bin/aurvyon-shell"]="0:0:755"
   ["/usr/local/bin/aurvyon-session-panel"]="0:0:755"
+  ["/usr/local/bin/aurvyon-installer"]="0:0:755"
 )

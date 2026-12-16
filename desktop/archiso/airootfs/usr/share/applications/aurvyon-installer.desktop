@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Install AURVYON
+Comment=Install AURVYON to this PC using the guided installer
+Exec=aurvyon-installer
+Icon=system-software-install
+Terminal=false
+Type=Application
+Categories=System;
+StartupNotify=false

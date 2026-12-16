@@ -1,0 +1,20 @@
+* {
+  font-family: "IBM Plex Mono", "DejaVu Sans Mono", monospace;
+  font-size: 11px;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+}
+window#waybar { background: transparent; color: #F4F0E7; }
+#custom-aurvyon, #clock, #network, #pulseaudio, #battery, #tray {
+  background: #171923;
+  border: 1px solid rgba(244, 240, 231, 0.14);
+  border-radius: 14px;
+  padding: 0 15px;
+  margin: 0 2px;
+}
+#custom-aurvyon { color: #F2D34F; font-weight: 900; letter-spacing: 2px; }
+#clock { color: #F4F0E7; font-weight: 700; }
+#network, #pulseaudio, #battery, #tray { color: #78C8A8; }
+#battery.warning { color: #F2D34F; }
+#battery.critical { color: #E94B35; }

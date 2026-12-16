@@ -1,0 +1,64 @@
+{
+  "hostname": "aurvyon",
+  "bootloader": "systemd-bootctl",
+  "kernels": [
+    "linux-zen",
+    "linux-lts"
+  ],
+  "mirror-region": {},
+  "audio_config": {
+    "audio": "pipewire"
+  },
+  "network_config": {
+    "type": "NetworkManager"
+  },
+  "ntp": true,
+  "packages": [
+    "niri",
+    "xorg-xwayland",
+    "waybar",
+    "fuzzel",
+    "foot",
+    "mako",
+    "swaybg",
+    "swaylock",
+    "wl-clipboard",
+    "xdg-desktop-portal",
+    "xdg-desktop-portal-gtk",
+    "mesa",
+    "vulkan-icd-loader",
+    "networkmanager",
+    "pipewire",
+    "pipewire-alsa",
+    "pipewire-pulse",
+    "wireplumber",
+    "bluez",
+    "bluez-utils",
+    "greetd",
+    "greetd-tuigreet",
+    "power-profiles-daemon",
+    "firefox",
+    "thunar",
+    "file-roller",
+    "pavucontrol",
+    "noto-fonts",
+    "noto-fonts-emoji",
+    "ttf-ibm-plex",
+    "ttf-dejavu",
+    "brightnessctl",
+    "upower",
+    "udisks2",
+    "gvfs",
+    "gvfs-mtp",
+    "curl"
+  ],
+  "services": [
+    "NetworkManager",
+    "bluetooth",
+    "greetd",
+    "power-profiles-daemon"
+  ],
+  "custom_commands": [
+    "bash -c 'curl --fail --location --silent --show-error https://raw.githubusercontent.com/souravmahato2011371/AURVYON/main/desktop/scripts/configure-installed-system.sh | bash'"
+  ]
+}

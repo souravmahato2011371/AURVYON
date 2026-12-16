@@ -1,4 +1,5 @@
 # Archiso live environment and base
+archinstall
 base
 linux-zen
 linux-lts
@@ -19,6 +20,8 @@ cryptsetup
 
 # Wayland desktop: Niri is the initial compositor
 niri
+greetd
+greetd-tuigreet
 xorg-xwayland
 xdg-desktop-portal
 xdg-desktop-portal-gtk

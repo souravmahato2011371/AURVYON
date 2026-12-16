@@ -1,14 +1,14 @@
 use chrono::Local;
 use gtk::prelude::*;
-use gtk::{Application, ApplicationWindow, Box as GtkBox, CenterBox, Label, Orientation};
+use gtk::{Application, ApplicationWindow, Box as GtkBox, Button, CenterBox, Label, Orientation};
 use gtk4_layer_shell::{Edge, Layer, LayerShell};
+use std::process::Command;
 
 const APP_ID: &str = "org.aurvyon.Shell";
 
 fn load_theme() {
     let provider = gtk::CssProvider::new();
     provider.load_from_data(include_str!("../theme/aurvyon.css"));
-
     if let Some(display) = gtk::gdk::Display::default() {
         gtk::style_context_add_provider_for_display(
             &display,
@@ -25,8 +25,6 @@ fn build_panel(app: &Application) {
     window.set_title(Some("AURVYON Panel"));
     window.set_default_size(1200, 58);
     window.set_resizable(false);
-
-    // Configure the window as a Wayland layer surface before it is presented.
     window.init_layer_shell();
     window.set_layer(Layer::Top);
     window.set_anchor(Edge::Top, true);
@@ -49,7 +47,6 @@ fn build_panel(app: &Application) {
 
     let clock_stack = GtkBox::new(Orientation::Vertical, 0);
     clock_stack.set_halign(gtk::Align::Center);
-
     let time = Label::new(None);
     time.add_css_class("aurvyon-time");
     let date = Label::new(None);
@@ -58,14 +55,19 @@ fn build_panel(app: &Application) {
     clock_stack.append(&date);
     panel.set_center_widget(Some(&clock_stack));
 
-    let status = Label::new(Some("NETWORK   ·   AUDIO   ·   POWER"));
-    status.add_css_class("aurvyon-status");
-    status.set_tooltip_text(Some(
-        "Prototype indicators. Live device controls are not connected yet.",
+    let install_button = Button::with_label("INSTALL AURVYON");
+    install_button.add_css_class("aurvyon-panel-button");
+    install_button.set_tooltip_text(Some(
+        "Open the guided installer. Disk changes require your explicit confirmation.",
     ));
-    status.set_margin_start(14);
-    status.set_margin_end(14);
-    panel.set_end_widget(Some(&status));
+    install_button.set_margin_start(10);
+    install_button.set_margin_end(10);
+    install_button.connect_clicked(|_| {
+        if let Err(error) = Command::new("aurvyon-installer").spawn() {
+            eprintln!("Unable to open the AURVYON installer: {error}");
+        }
+    });
+    panel.set_end_widget(Some(&install_button));
 
     let update_clock = {
         let time = time.clone();
@@ -77,7 +79,6 @@ fn build_panel(app: &Application) {
         }
     };
     update_clock();
-
     gtk::glib::timeout_add_seconds_local(15, move || {
         update_clock();
         gtk::glib::ControlFlow::Continue

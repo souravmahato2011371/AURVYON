@@ -1,0 +1,33 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 48,
+  "margin-top": 8,
+  "margin-left": 12,
+  "margin-right": 12,
+  "spacing": 10,
+  "modules-left": ["custom/aurvyon"],
+  "modules-center": ["clock"],
+  "modules-right": ["network", "pulseaudio", "battery", "tray"],
+  "custom/aurvyon": {"format": "AURVYON", "tooltip": false},
+  "clock": {"format": "{:%A  ·  %d %B   %H:%M}", "tooltip": false},
+  "network": {
+    "format-wifi": "WIFI  {signalStrength}%",
+    "format-ethernet": "ETHERNET",
+    "format-disconnected": "OFFLINE",
+    "tooltip": false
+  },
+  "pulseaudio": {
+    "format": "AUDIO  {volume}%",
+    "format-muted": "MUTED",
+    "scroll-step": 5,
+    "tooltip": false
+  },
+  "battery": {
+    "format": "POWER  {capacity}%",
+    "format-charging": "CHARGING  {capacity}%",
+    "states": {"warning": 30, "critical": 15},
+    "tooltip": false
+  },
+  "tray": {"spacing": 8}
+}
