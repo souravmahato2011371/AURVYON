@@ -1,45 +1,30 @@
 # AURVYON Implementation Status
 
-## Implemented in source
+## Active desktop OS direction
 
-### Android host and desktop shell
-- Native Kotlin / Jetpack Compose application.
-- Responsive desktop-first layout and Android Home-role registration.
-- Workspace, Applications, Linux System, Windows Apps, Files and Control screens.
-- Android launcher-visible app discovery and native app launching.
-- Device diagnostics and GPU/Vulkan probe.
-- Google Fonts (Space Grotesk, IBM Plex Mono), Material icon SVG assets, VectorDrawable versions and license files.
-- User-selected Storage Access Framework folder permissions.
+The active product is an Arch Linux-based x86_64 desktop OS. The repository documentation now records the current platform, architecture, design direction, device profiles and delivery roadmap.
 
-### Debian and Linux userspace
-- Android-specific PRoot engine pinned as a Git submodule.
-- Debian 13 ARM64 OCI image installation through the engine's digest-verifying OCI pull path.
-- App-private Linux prefix, rootfs and cache directories.
-- First-run Linux user creation and password setting via PTY input.
-- Guest identity check requiring the expected username and a nonzero UID.
-- Re-verification of guest identity before terminal and graphical sessions.
-- PTY-backed Linux command terminal.
-- Optional XFCE, TigerVNC, noVNC and websockify package installation.
-- Localhost-only graphical desktop bridge embedded in an Android WebView.
-- Localhost-only cleartext network policy for that WebView.
+### Planned, not yet implemented or validated
+- Archiso profile and reproducible Arch-based ISO build.
+- Linux Zen default and Linux LTS recovery boot path.
+- Niri-based Wayland desktop session.
+- AURVYON Shell, launcher, contextual sidebar and Golden Ratio motion system.
+- AURVYON Performance Manager and device profile controller.
+- AURVYON Store, installer, update and recovery workflows.
+- Btrfs/Snapper integration and hardware qualification.
 
-### Windows capability assessment
-- Android-reported Vulkan feature metadata and GL renderer/vendor probe.
-- Windows compatibility page distinguishes the Wine + Box64, Proton and DXVK/VKD3D paths.
-- The Windows runtime itself is not yet integrated.
+## Legacy Android application
 
-## Not implemented or not yet verified
+The existing Android/Kotlin application and its PRoot-based Linux runtime remain in the repository as historical source. They are not the active desktop OS product and should not be extended as part of the current AURVYON OS roadmap.
 
-- Debian installation, PRoot execution, account verification and the terminal have not yet been tested on the target tablet.
-- XFCE package installation, TigerVNC launch, noVNC WebView connection, keyboard/touch behavior, resize behavior and memory/performance have not yet been tested on the target tablet.
-- Linux desktop-entry discovery and native Linux app launch into separate AURVYON windows are not yet integrated; XFCE's own application menu is the current GUI environment.
-- Android-to-Linux Storage Access Framework folder bridge is not implemented.
-- Floating Mode and background/session service continuity are not implemented.
-- Wine, Box64, DXVK, VKD3D and Proton are not bundled or launchable from AURVYON.
-- Windows compatibility is diagnostics only; no Windows executable is marked supported.
-- macOS and iOS/iPadOS are postponed and excluded from the current product scope.
-- Play Store publication readiness (privacy/data safety, full QA, signing, accessibility, device testing and policy review) is not established.
+The Android application source is retained; desktop OS work must not delete or rewrite it as part of the Arch migration.
 
-## Build validation
+## Superseded Debian desktop scaffold
 
-A successful GitHub Actions run establishes that unit tests and APK assembly completed for that source revision. It does not prove device runtime behavior. The Debian install, account verification, terminal, VNC, WebView, touch/keyboard and graphics paths still require a physical-device test on the supported hardware.
+The existing Debian 13 live-build scripts, package lists and labwc/Waybar configuration are historical scaffolding. They are not the active build system. The Archiso profile must replace them only after its package choices, boot flow and build process have been reviewed.
+
+## Validation status
+
+No Arch ISO has yet been established as a reproducible build. No installer, graphical session, profile controller, idle-memory target or hardware compatibility claim is validated.
+
+A successful compile or CI workflow is not proof of working hardware behavior. Each feature requires the relevant automated tests, VM validation and, where hardware-specific, physical-device testing.
