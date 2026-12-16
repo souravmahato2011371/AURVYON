@@ -1,0 +1,81 @@
+/* AURVYON Neo-Constructivist Pop — initial GTK theme tokens.
+ * These are design foundations, not a complete application stylesheet.
+ */
+
+@define-color aurvyon_ink       #171923;
+@define-color aurvyon_paper     #F4F0E7;
+@define-color aurvyon_vermilion #E94B35;
+@define-color aurvyon_cobalt    #3157C8;
+@define-color aurvyon_yellow    #F2D34F;
+@define-color aurvyon_mint      #78C8A8;
+@define-color aurvyon_muted     #77756F;
+@define-color aurvyon_line      #D5D0C5;
+@define-color aurvyon_surface   #FFFCF5;
+@define-color aurvyon_surface_dark #252936;
+
+/* Semantic aliases keep component styling independent from raw palette choices. */
+@define-color window_bg_color @aurvyon_paper;
+@define-color window_fg_color @aurvyon_ink;
+@define-color view_bg_color @aurvyon_surface;
+@define-color view_fg_color @aurvyon_ink;
+@define-color accent_bg_color @aurvyon_cobalt;
+@define-color accent_fg_color #FFFFFF;
+@define-color destructive_bg_color @aurvyon_vermilion;
+@define-color destructive_fg_color #FFFFFF;
+@define-color success_color #246B50;
+@define-color warning_color #785B00;
+@define-color error_color #A52B24;
+
+.aurvyon-panel {
+  background-color: @aurvyon_ink;
+  color: @aurvyon_paper;
+  border: 1px solid alpha(@aurvyon_paper, 0.14);
+}
+
+.aurvyon-panel-button {
+  color: @aurvyon_paper;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  padding: 7px 10px;
+}
+
+.aurvyon-panel-button:hover {
+  background-color: alpha(@aurvyon_paper, 0.12);
+}
+
+.aurvyon-panel-button:focus-visible {
+  outline: 2px solid @aurvyon_yellow;
+  outline-offset: 2px;
+}
+
+.aurvyon-display-type {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.aurvyon-accent-block {
+  color: @aurvyon_ink;
+  background-color: @aurvyon_yellow;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.aurvyon-card {
+  color: @aurvyon_ink;
+  background-color: @aurvyon_surface;
+  border: 1px solid @aurvyon_line;
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.aurvyon-destructive {
+  color: #FFFFFF;
+  background-color: @aurvyon_vermilion;
+}
+
+.aurvyon-reduced-motion,
+.aurvyon-reduced-motion * {
+  transition: none;
+  animation: none;
+}
