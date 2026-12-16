@@ -5,7 +5,7 @@
   const sidebar = $("#contextSidebar");
   const overlay = $("#overlay");
   const toast = $("#toast");
-  const panels = ["#launcher", "#quickPanel", "#calendarPanel", "#settingsPanel", "#linuxLab"].map($);
+  const panels = ["#launcher", "#quickPanel", "#calendarPanel", "#settingsPanel", "#linuxLab"].map(selector => $(selector));
   let linuxVM = null;
   let linuxStarting = false;
   let toastTimer;
@@ -151,7 +151,13 @@
     $("#linuxMachine").replaceChildren();
     const placeholder = document.createElement("div");
     placeholder.className = "linux-placeholder";
-    placeholder.innerHTML = "<span>⌁</span><strong>Linux machine stopped.</strong><small>Start it again whenever you need a shell.</small>";
+    const symbol = document.createElement("span");
+    symbol.textContent = "⌁";
+    const heading = document.createElement("strong");
+    heading.textContent = "Linux machine stopped.";
+    const hint = document.createElement("small");
+    hint.textContent = "Start it again whenever you need a shell.";
+    placeholder.append(symbol, heading, hint);
     $("#linuxMachine").append(placeholder);
     $("#linuxStart").disabled = false;
     $("#linuxStop").disabled = true;
