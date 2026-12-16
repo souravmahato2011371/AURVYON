@@ -220,3 +220,17 @@ h1 em, h2 em { color: var(--red); font-style: normal; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Browser target: system settings and saved visual profiles. */
+.settings-panel { width: min(390px, calc(100vw - 28px)); right: 24px; top: 72px; padding: 21px; }
+.settings-group { margin-top: 20px; }
+.settings-group label, .settings-storage span { display: block; color: #898378; font: 8px var(--mono); letter-spacing: .12em; margin-bottom: 8px; }
+.settings-group select { width: 100%; min-height: 42px; border: 1px solid #ded8cc; border-radius: 7px; background: #f5f1e9; color: var(--ink); padding: 0 11px; font-size: 10px; }
+.settings-group p { color: #898378; font-size: 9px; line-height: 1.55; margin: 8px 1px 0; }
+.settings-storage { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #e7e1d6; margin-top: 20px; padding-top: 14px; }
+.settings-storage span { margin: 0; }
+.settings-storage strong { color: #398567; font: 8px var(--mono); }
+html[data-visual="reduced"] *, html[data-visual="reduced"] *::before, html[data-visual="reduced"] *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+html[data-visual="adaptive"] .panel-pop { transition-duration: .14s; }
+@media (max-width: 760px) { .settings-panel { right: 12px; top: 66px; } .top-actions { gap: 3px; } .top-icon { min-width: 27px; } }
