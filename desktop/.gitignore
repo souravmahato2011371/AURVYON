@@ -1,0 +1,4 @@
+# Archiso build output and work directories
+work/
+out/
+*.iso
