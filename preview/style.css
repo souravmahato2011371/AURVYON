@@ -263,3 +263,14 @@ html[data-visual="adaptive"] .panel-pop { transition-duration: .14s; }
 
 .note-small[contenteditable="true"] { min-height: 34px; padding: 3px 4px; margin-left: -4px; border-radius: 4px; outline: none; cursor: text; }
 .note-small[contenteditable="true"]:focus { background: #fff2b8; box-shadow: 0 0 0 2px #3157c855; }
+
+
+/* Consistent inline SVG iconography (Material Design-inspired paths). */
+.svg-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ui-icon { width: 18px; height: 18px; display: inline-block; vertical-align: middle; fill: currentColor; flex: 0 0 auto; }
+.top-icon .ui-icon { width: 17px; height: 17px; }
+.window-more .ui-icon { width: 16px; height: 16px; }
+.round-button .ui-icon { width: 16px; height: 16px; }
+.app-icon .ui-icon { width: 23px; height: 23px; }
+.quick-tile > span .ui-icon { width: 21px; height: 21px; }
+.search-box > span .ui-icon { width: 17px; height: 17px; }
