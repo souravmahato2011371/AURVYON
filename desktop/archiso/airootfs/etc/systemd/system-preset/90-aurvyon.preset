@@ -1,0 +1,3 @@
+enable NetworkManager.service
+enable bluetooth.service
+enable power-profiles-daemon.service
