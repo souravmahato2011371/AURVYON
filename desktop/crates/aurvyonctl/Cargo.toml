@@ -1,0 +1,13 @@
+[package]
+name = "aurvyonctl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Read-only developer and system inspection CLI for AURVYON"
+
+[dependencies]
+aurvyon-core = { path = "../aurvyon-core" }
+
+[lints]
+workspace = true
