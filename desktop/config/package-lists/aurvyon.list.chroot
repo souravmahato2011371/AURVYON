@@ -1,0 +1,57 @@
+# Base live system
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+linux-image-amd64
+sudo
+polkitd
+dbus
+dbus-user-session
+
+# Firmware and hardware support
+firmware-linux
+firmware-linux-nonfree
+firmware-misc-nonfree
+mesa
+libgl1-mesa-dri
+mesa-vulkan-drivers
+xwayland
+
+# Wayland desktop bring-up (labwc is temporary)
+wayland-protocols
+labwc
+greetd
+waybar
+wofi
+foot
+mako-notifier
+swaybg
+
+# Desktop essentials
+network-manager
+network-manager-gnome
+pipewire
+pipewire-audio
+wireplumber
+pavucontrol
+thunar
+thunar-volman
+gvfs
+udisks2
+xdg-user-dirs
+xdg-utils
+firefox-esr
+
+# Fonts and utilities
+fonts-inter
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-dejavu-core
+bash-completion
+ca-certificates
+curl
+wget
+git
+nano
+htop
