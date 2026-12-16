@@ -10,7 +10,6 @@ sudo
 polkit
 dbus
 arch-install-scripts
-grub
 efibootmgr
 squashfs-tools
 dosfstools
