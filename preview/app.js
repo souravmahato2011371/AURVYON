@@ -1,35 +1,33 @@
 (() => {
+  "use strict";
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const sidebar = $("#contextSidebar");
   const overlay = $("#overlay");
-  const launcher = $("#launcher");
-  const quickPanel = $("#quickPanel");
-  const calendarPanel = $("#calendarPanel");
   const toast = $("#toast");
+  const panels = ["#launcher", "#quickPanel", "#calendarPanel", "#settingsPanel"].map($);
   let toastTimer;
-
-  function updateClock() {
-    const now = new Date();
-    $("#topTime").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
-    $("#topDate").textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "short" }).toUpperCase();
-    $("#sideDay").textContent = String(now.getDate()).padStart(2, "0");
-    $("#sideWeekday").textContent = now.toLocaleDateString("en-GB", { weekday: "long" }).toUpperCase();
-    $("#sideMonth").textContent = now.toLocaleDateString("en-GB", { month: "long", year: "numeric" }).toUpperCase();
-    $("#calendarTitle").textContent = now.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  }
-  updateClock();
-  window.setInterval(updateClock, 15000);
+  const storage = {
+    get(key, fallback = null) {
+      try { const value = localStorage.getItem("aurvyon:" + key); return value === null ? fallback : JSON.parse(value); }
+      catch { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem("aurvyon:" + key, JSON.stringify(value)); return true; }
+      catch { return false; }
+    }
+  };
 
   function showToast(message) {
     toast.textContent = message;
     toast.classList.add("show");
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2300);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
   }
 
   function closePanels() {
-    [launcher, quickPanel, calendarPanel].forEach(panel => {
+    panels.forEach(panel => {
+      if (!panel) return;
       panel.classList.remove("open");
       panel.setAttribute("aria-hidden", "true");
     });
@@ -43,56 +41,23 @@
     overlay.classList.add("visible");
   }
 
-  $("#launcherOpen").addEventListener("click", () => {
-    openPanel(launcher);
-    $("#appSearch").focus();
-  });
-  $("#networkOpen").addEventListener("click", () => openPanel(quickPanel));
-  $("#soundOpen").addEventListener("click", () => openPanel(quickPanel));
-  $("#batteryOpen").addEventListener("click", () => openPanel(quickPanel));
-  $("#calendarOpen").addEventListener("click", () => openPanel(calendarPanel));
-  $("#sidebarClose").addEventListener("click", () => sidebar.classList.add("closed"));
-  $("#sidebarToggle").addEventListener("click", () => sidebar.classList.toggle("closed"));
-  $("#profileOpen").addEventListener("click", () => showToast("User profile preview"));
-  $("#settingsOpen").addEventListener("click", () => showToast("System Settings — coming to the prototype"));
-  $("#exploreButton").addEventListener("click", () => {
-    openPanel(launcher);
-    $("#appSearch").focus();
-  });
-  $("#overlay").addEventListener("click", closePanels);
-  $$("[data-close]").forEach(button => button.addEventListener("click", closePanels));
-
-  $("#appSearch").addEventListener("input", event => {
-    const query = event.target.value.trim().toLowerCase();
-    $$(".app-item").forEach(item => {
-      item.classList.toggle("hidden", !item.dataset.app.toLowerCase().includes(query));
-    });
-  });
-  $$(".app-item").forEach(item => item.addEventListener("click", () => {
-    closePanels();
-    showToast(item.dataset.app + " — app preview selected");
-  }));
-
-  $$("[data-toggle]").forEach(tile => tile.addEventListener("click", () => {
-    tile.classList.toggle("active");
-    const state = tile.classList.contains("active") ? "On" : "Off";
-    $("small", tile).textContent = state;
-  }));
-
-  [["brightness", "brightnessValue"], ["volume", "volumeValue"]].forEach(([inputId, outputId]) => {
-    $("#" + inputId).addEventListener("input", event => {
-      $("#" + outputId).textContent = event.target.value + "%";
-    });
-  });
+  function updateClock() {
+    const now = new Date();
+    $("#topTime").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+    $("#topDate").textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "short" }).toUpperCase();
+    $("#sideDay").textContent = String(now.getDate()).padStart(2, "0");
+    $("#sideWeekday").textContent = now.toLocaleDateString("en-GB", { weekday: "long" }).toUpperCase();
+    $("#sideMonth").textContent = now.toLocaleDateString("en-GB", { month: "long", year: "numeric" }).toUpperCase();
+    $("#calendarTitle").textContent = now.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
 
   function renderCalendar() {
     const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth();
-    const firstDay = new Date(year, month, 1).getDay();
-    const offset = (firstDay + 6) % 7;
-    const days = new Date(year, month + 1, 0).getDate();
     const grid = $("#calendarGrid");
+    const offset = (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7;
+    const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     grid.replaceChildren();
     ["MO", "TU", "WE", "TH", "FR", "SA", "SU"].forEach(day => {
       const cell = document.createElement("span");
@@ -114,17 +79,99 @@
   }
   renderCalendar();
 
-  document.addEventListener("keydown", event => {
-    if ((event.metaKey || event.ctrlKey) && event.code === "Space") {
-      event.preventDefault();
-      openPanel(launcher);
-      $("#appSearch").focus();
-    }
-    if (event.key === "Escape") closePanels();
+  $("#launcherOpen").addEventListener("click", () => { openPanel($("#launcher")); $("#appSearch").focus(); });
+  $("#exploreButton").addEventListener("click", () => { openPanel($("#launcher")); $("#appSearch").focus(); });
+  $("#networkOpen").addEventListener("click", () => openPanel($("#quickPanel")));
+  $("#soundOpen").addEventListener("click", () => openPanel($("#quickPanel")));
+  $("#batteryOpen").addEventListener("click", () => openPanel($("#quickPanel")));
+  $("#calendarOpen").addEventListener("click", () => openPanel($("#calendarPanel")));
+  $("#settingsOpen").addEventListener("click", () => openPanel($("#settingsPanel")));
+  $("#sidebarClose").addEventListener("click", () => sidebar.classList.add("closed"));
+  $("#sidebarToggle").addEventListener("click", () => sidebar.classList.toggle("closed"));
+  $("#profileOpen").addEventListener("click", () => showToast("Profile menu — browser preview"));
+  $("#overlay").addEventListener("click", closePanels);
+  $$("[data-close]").forEach(button => button.addEventListener("click", closePanels));
+
+  $("#appSearch").addEventListener("input", event => {
+    const query = event.target.value.trim().toLowerCase();
+    $$(".app-item").forEach(item => item.classList.toggle("hidden", !item.dataset.app.toLowerCase().includes(query)));
+  });
+  $$(".app-item").forEach(item => item.addEventListener("click", () => {
+    const app = item.dataset.app;
+    closePanels();
+    showToast(app + " workspace selected — app integration is next");
+  }));
+
+  $$("[data-toggle]").forEach(tile => tile.addEventListener("click", () => {
+    tile.classList.toggle("active");
+    $("small", tile).textContent = tile.classList.contains("active") ? "On" : "Off";
+  }));
+  [["brightness", "brightnessValue"], ["volume", "volumeValue"]].forEach(([inputId, outputId]) => {
+    $("#" + inputId).addEventListener("input", event => $("#" + outputId).textContent = event.target.value + "%");
   });
 
-  // Desktop-style pointer rearrangement for the floating preview windows.
-  // On narrow screens the cards remain in a readable vertical layout.
+  const profiles = {
+    laptop: [
+      ["eco", "Eco-friendly", "Battery-conscious policy. Hardware power controls are simulated here."],
+      ["balanced", "Balanced", "Balances responsiveness and battery use."],
+      ["performance", "Performance", "Prioritises responsiveness within hardware limits."],
+      ["golden", "Golden Ratio", "Signature visual experience; resource policy remains independently configurable."]
+    ],
+    desktop: [
+      ["minimal", "Minimal", "Lean desktop resource policy with minimal background activity."],
+      ["performance", "Performance", "Prioritises responsiveness while avoiding unnecessary background work."],
+      ["golden", "Golden Ratio", "Signature visual experience; resource policy remains independently configurable."]
+    ]
+  };
+  const deviceSelect = $("#deviceType");
+  const profileSelect = $("#systemProfile");
+  const visualSelect = $("#visualProfile");
+  function fillProfiles(device, selected) {
+    profileSelect.replaceChildren();
+    profiles[device].forEach(([value, label]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      profileSelect.append(option);
+    });
+    profileSelect.value = profiles[device].some(p => p[0] === selected) ? selected : profiles[device][0][0];
+    updateProfileDescription();
+  }
+  function updateProfileDescription() {
+    const match = profiles[deviceSelect.value].find(p => p[0] === profileSelect.value);
+    $("#profileDescription").textContent = match ? match[2] : "";
+  }
+  const savedSettings = storage.get("settings", { device: "desktop", profile: "minimal", visual: "golden" });
+  deviceSelect.value = profiles[savedSettings.device] ? savedSettings.device : "desktop";
+  fillProfiles(deviceSelect.value, savedSettings.profile);
+  visualSelect.value = ["golden", "adaptive", "reduced"].includes(savedSettings.visual) ? savedSettings.visual : "golden";
+  function saveSettings() {
+    const saved = storage.set("settings", { device: deviceSelect.value, profile: profileSelect.value, visual: visualSelect.value });
+    $("#storageState").textContent = saved ? "SAVED ON THIS DEVICE" : "STORAGE UNAVAILABLE";
+    updateProfileDescription();
+    document.documentElement.dataset.visual = visualSelect.value;
+    showToast("AURVYON preferences saved in this browser");
+  }
+  deviceSelect.addEventListener("change", () => {
+    fillProfiles(deviceSelect.value, profiles[deviceSelect.value][0][0]);
+    saveSettings();
+  });
+  profileSelect.addEventListener("change", saveSettings);
+  visualSelect.addEventListener("change", saveSettings);
+  $("#storageState").textContent = storage.set("storage-check", true) ? "AVAILABLE" : "UNAVAILABLE";
+  document.documentElement.dataset.visual = visualSelect.value;
+
+  // Restore window positions saved by this browser. Ignore stale positions outside the viewport.
+  const savedPositions = storage.get("window-positions", {});
+  $$(".window-card[data-window]").forEach(card => {
+    const saved = savedPositions[card.dataset.window];
+    if (saved && window.innerWidth > 760 && saved.x >= 0 && saved.y >= 62 && saved.x < window.innerWidth - 100 && saved.y < window.innerHeight - 80) {
+      card.style.left = saved.x + "px";
+      card.style.top = saved.y + "px";
+      card.style.right = "auto";
+      card.style.transform = "none";
+    }
+  });
   let drag = null;
   $$(".window-card").forEach(card => {
     const handle = $(".window-head", card) || card;
@@ -133,36 +180,39 @@
       const rect = card.getBoundingClientRect();
       drag = { card, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top };
       handle.setPointerCapture?.(event.pointerId);
-      card.style.zIndex = String(10 + $$(".window-card").indexOf(card));
+      card.style.zIndex = String(20 + $$(".window-card").indexOf(card));
       card.style.cursor = "grabbing";
     });
     handle.addEventListener("pointermove", event => {
       if (!drag || drag.card !== card) return;
-      const dx = event.clientX - drag.x;
-      const dy = event.clientY - drag.y;
-      card.style.left = (drag.left + dx) + "px";
-      card.style.top = (drag.top + dy) + "px";
+      const x = Math.max(0, Math.min(window.innerWidth - 100, drag.left + event.clientX - drag.x));
+      const y = Math.max(62, Math.min(window.innerHeight - 80, drag.top + event.clientY - drag.y));
+      card.style.left = x + "px";
+      card.style.top = y + "px";
       card.style.right = "auto";
       card.style.transform = "none";
     });
-    handle.addEventListener("pointerup", () => {
-      if (drag?.card === card) {
-        card.style.cursor = "";
-        drag = null;
-      }
-    });
-    handle.addEventListener("pointercancel", () => {
-      if (drag?.card === card) {
-        card.style.cursor = "";
-        drag = null;
-      }
-    });
+    const finishDrag = () => {
+      if (!drag || drag.card !== card) return;
+      card.style.cursor = "";
+      const positions = storage.get("window-positions", {});
+      positions[card.dataset.window] = { x: Math.round(card.getBoundingClientRect().left), y: Math.round(card.getBoundingClientRect().top) };
+      storage.set("window-positions", positions);
+      drag = null;
+    };
+    handle.addEventListener("pointerup", finishDrag);
+    handle.addEventListener("pointercancel", finishDrag);
   });
 
-  // Sidebar can be reopened by clicking the workspace edge on wide layouts.
-  $("#desktop").addEventListener("dblclick", event => {
-    if (event.clientX > window.innerWidth - 35 && sidebar.classList.contains("closed")) {
-      sidebar.classList.remove("closed");
+  document.addEventListener("keydown", event => {
+    if ((event.metaKey || event.ctrlKey) && event.code === "Space") {
+      event.preventDefault();
+      openPanel($("#launcher"));
+      $("#appSearch").focus();
     }
+    if (event.key === "Escape") closePanels();
+  });
+  $("#desktop").addEventListener("dblclick", event => {
+    if (event.clientX > window.innerWidth - 35 && sidebar.classList.contains("closed")) sidebar.classList.remove("closed");
   });
 })();
