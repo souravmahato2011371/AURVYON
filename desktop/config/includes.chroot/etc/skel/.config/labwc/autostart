@@ -1,5 +1,0 @@
-#!/bin/sh
-
-# AURVYON first-boot desktop session.
-swaybg -c '#111522' &
-waybar &

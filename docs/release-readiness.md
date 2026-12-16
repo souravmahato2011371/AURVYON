@@ -1,42 +1,44 @@
-# AURVYON Release Readiness
+# AURVYON Linux Distribution Release Readiness
 
-AURVYON is currently a development project. A successful APK build does not make it a public-store release.
+AURVYON is an early-stage Arch-based Linux distribution for x86_64 PCs and laptops. It is not ready for general installation or production use.
 
-## Required before a public release
+## Required before a public ISO
 
-### Device and runtime QA
-- Install on the target Samsung tablet and verify first-run startup, display scaling, input and rotation.
-- Verify Android app discovery and launch across system and user-installed apps.
-- Install Debian 13 from the pinned OCI manifest on-device.
-- Interrupt and retry a Debian download; confirm incomplete roots cannot be started.
-- Create a Linux user and verify the guest UID is nonzero.
-- Re-open terminal and GUI sessions and confirm the user is re-verified each time.
-- Install the optional XFCE package set; verify TigerVNC and noVNC on localhost only.
-- Test WebView touch, external keyboard, mouse, resize and screen-off behavior.
-- Measure storage use, memory pressure, thermal throttling and battery behavior.
-- Test Android SAF folder grants and confirm no private Android app data is exposed.
+### Build and boot
+- Reproducible Archiso build from a clean supported environment.
+- UEFI boot tests in multiple virtual machines.
+- Kernel fallback and recovery tests.
+- Boot and session validation on representative desktop PCs and laptops.
 
-### Windows compatibility
-- Integrate and license-audit Wine and the selected ARM translation runtime.
-- Verify per-app Windows prefix creation, installer safety, install/update/uninstall, and clean shutdown.
-- Gate DXVK/VKD3D on real Vulkan extension and driver checks; never infer support from Vulkan version alone.
-- Evaluate Proton only as a separate game-focused option with its own dependency/runtime tests.
-- Run repeatable desktop-app and game test matrices on the target Mali GPU; publish only tested compatibility claims.
-- Verify Windows process crashes, hangs, and setup failures cannot crash AURVYON or corrupt other app data.
+### Hardware
+- Graphics acceleration and display scaling.
+- Keyboard, pointer, touchpad and multi-monitor support.
+- Wi-Fi, Ethernet and Bluetooth.
+- Audio, microphone, camera and removable storage.
+- Laptop battery reporting, suspend/resume and thermal behavior.
 
-### Store and security requirements
-- Production signing key must be created and stored outside the repository in protected release infrastructure.
-- Replace debug signing with a Play App Signing-compatible release workflow.
-- Prepare privacy policy, data safety disclosures and a clear explanation of app-private Linux storage and network behavior.
-- Complete accessibility, permissions, target API, crash, backup/restore and data-deletion reviews.
-- Complete dependency and license review, including the pinned PRoot engine.
-- Add crash-safe rootfs install rollback and user-visible recovery.
-- Add background process lifecycle handling before promising session continuity.
+### Installer and recovery
+- Safe disk and partition selection with clear destructive-operation confirmation.
+- Optional full-disk encryption.
+- Reliable bootloader installation and recovery.
+- Btrfs snapshot and rollback testing where supported.
+- Failure handling for interrupted installation and updates.
 
-## Deferred scope
+### Security and maintenance
+- No root autologin or shared default credentials in installed systems.
+- Least-privilege user and service configuration.
+- Signed packages and a documented update policy.
+- Dependency/license review and security update process.
+- Privacy-respecting defaults and opt-in diagnostics.
+- Accessibility, localization and reduced-motion review.
 
-macOS and iOS/iPadOS are postponed and are not release requirements for the current product.
+### Performance and quality
+- Repeatable idle-memory and boot-time measurements.
+- Battery and power measurements on laptops.
+- Application launch and multitasking tests.
+- Comparison against a documented baseline on identical hardware.
+- Publish limitations and known hardware issues honestly.
 
-## Current distribution
+## Current release status
 
-Development APKs are debug-signed and published as GitHub prereleases. They are for testing only. They are not production Play Store releases.
+The current repository contains an initial live-image profile and shell prototype. It is not yet a finished installer or a validated release ISO.

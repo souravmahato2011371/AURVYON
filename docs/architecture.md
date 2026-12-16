@@ -1,5 +1,7 @@
-# Architecture documentation notice
+# AURVYON OS Architecture
 
-The active architecture for the standalone AURVYON Desktop OS is documented in [desktop-architecture.md](desktop-architecture.md).
+AURVYON is a standalone Arch Linux-based distribution for x86_64 desktop PCs and laptops.
 
-This file previously described the Android-hosted application and PRoot Linux guest. That architecture is legacy documentation and is superseded by the standalone Debian-based desktop OS direction. Historical Android implementation details remain in Git history and the existing source tree; they are not active product requirements.
+The initial system uses the upstream Linux kernel, systemd, Wayland, Niri, PipeWire, NetworkManager and BlueZ. AURVYON's own engineering work focuses on the desktop shell, system integration, device profiles, installer, application management, updates and recovery.
+
+See [desktop-architecture.md](desktop-architecture.md) for the component layers, [decisions.md](decisions.md) for accepted platform choices and [roadmap.md](roadmap.md) for delivery stages.

@@ -1,56 +1,38 @@
-# AURVYON Desktop OS
+# AURVYON Linux Distribution
 
-The active desktop build uses an Archiso profile under desktop/archiso/. The earlier Debian live-build configuration is retained only as historical scaffolding.
+This directory contains the native PC/laptop Linux distribution build. The active base is Arch Linux; the old Debian live-build scaffold has been removed.
 
-## First live-image target
+## Current target
 
-- Arch Linux, x86_64
-- Linux Zen and Linux LTS kernels included for testing
-- systemd and Wayland with Niri
-- Initial AURVYON Shell panel built with Rust, GTK 4 and gtk4-layer-shell
-- Waybar retained as a fallback if the AURVYON panel exits
+- x86_64 desktop PCs and laptops
+- Arch Linux rolling base
+- Linux Zen default candidate and Linux LTS fallback
+- systemd
+- Wayland with Niri and XWayland
 - PipeWire, NetworkManager and BlueZ
-- Flatpak-ready foundation; a complete AURVYON Store is not implemented yet
+- pacman for the operating system; Flatpak/Flathub for graphical applications
 
-## Build locally
+## Build the development ISO
 
-Use an Arch Linux x86_64 build machine. Install the image builder and shell development dependencies:
+Use an Arch Linux x86_64 build machine. Install the build dependencies:
 
 ```sh
 sudo pacman -S --needed archiso rust pkgconf gtk4 gtk4-layer-shell
 sudo bash ./desktop/scripts/build-archiso.sh
 ```
 
-The build compiles the shell, stages its binary into the live-image profile, then runs Archiso. The ISO is written to desktop/out/. The temporary build tree is stored under /var/tmp/aurvyon-archiso-work by default. Override it with AURVYON_ARCHISO_WORK_DIR if needed.
+The script compiles the native shell, stages it into the Archiso profile and builds the image. The ISO is written to `desktop/out/`. The temporary build directory defaults to `/var/tmp/aurvyon-archiso-work` and can be changed with `AURVYON_ARCHISO_WORK_DIR`.
 
-The old command remains a compatibility entry point:
+## What this image is
 
-```sh
-sudo bash ./desktop/scripts/build-iso.sh
-```
+The current target is a **live development image** for boot testing. It is not a disk installer and must not be used as a finished distribution release. The live-session account and temporary permissions are for disposable testing media only.
 
-## AURVYON Shell status
+## Validation required
 
-The first Rust/GTK4 panel prototype provides the AURVYON wordmark, a local clock/date and clearly labelled placeholder status indicators. It is not yet a complete desktop shell: device controls, launcher integration, contextual sidebar, workspace overview, notifications and Golden Ratio motion are still pending. Waybar is retained as a fallback.
-
-The shell architecture and component boundaries are documented in docs/shell-architecture.md.
-
-## GitHub Actions
-
-The Archiso workflow builds the shell and live image inside an Arch Linux container, then uploads the ISO as a short-lived workflow artifact. A workflow run must complete successfully before an ISO can be considered built.
-
-## Live-session notes
-
-The image uses a temporary root autologin on tty1 to create and enter an unprivileged aurvyon desktop account. The live account password is aurvyon; this is for disposable testing media only and must never be reused for an installed system. The first login starts Niri and the panel wrapper.
-
-This is a live test image, **not an installer**. It does not repartition or install to a disk. Do not treat it as a finished or hardware-qualified operating system.
-
-## Validation still required
-
-- Confirm the Rust shell compiles against the Arch GTK libraries.
-- Confirm the Archiso build succeeds from a clean Arch environment.
-- Boot in UEFI virtual machines and verify the live account/session.
-- Verify Niri, keyboard, pointer, display, audio and network.
-- Check both included kernels can boot.
-- Inspect the ISO package list and resulting image size.
-- Test on physical hardware before claiming compatibility.
+- Build successfully from a clean Arch Linux environment.
+- Boot in UEFI virtual machines.
+- Validate both included kernels.
+- Verify Niri session startup, keyboard, pointer, graphics, networking, audio and Bluetooth.
+- Test on real desktop and laptop hardware.
+- Review live-session security and remove all development-only credentials before release.
+- Build and test the guided installer, partitioning, encryption and recovery workflow before offering installation.
