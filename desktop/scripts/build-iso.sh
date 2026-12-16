@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 DESKTOP_DIR="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 
 if [[ "$(id -u)" -ne 0 ]]; then
-  echo "Run this script with sudo: sudo ./desktop/scripts/build-iso.sh" >&2
+  echo "Run this script with sudo: sudo bash ./desktop/scripts/build-iso.sh" >&2
   exit 1
 fi
 
@@ -25,7 +25,7 @@ lb config \
   --binary-images iso-hybrid \
   --bootloaders "grub-efi,syslinux" \
   --archive-areas "main contrib non-free non-free-firmware" \
-  --debian-installer live \
+  --debian-installer false \
   --apt-recommends true \
   --iso-application "AURVYON Desktop" \
   --iso-publisher "AURVYON Project" \
