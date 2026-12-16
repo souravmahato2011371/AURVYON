@@ -115,6 +115,7 @@
         <button class="app-item" data-app="Settings"><span class="app-icon icon-settings">✳</span><span>Settings</span></button>
         <button class="app-item" data-app="Notes"><span class="app-icon icon-notes">▧</span><span>Notes</span></button>
         <button class="app-item" data-app="Calendar"><span class="app-icon icon-calendar">▦</span><span>Calendar</span></button>
+        <button class="app-item" data-app="Linux Lab"><span class="app-icon icon-linux">⌁</span><span>Linux Lab</span></button>
       </div>
       <div class="launcher-foot"><span>6 FAVOURITES</span><span>ENTER TO OPEN</span></div>
     </section>
@@ -140,6 +141,14 @@
       <div class="settings-group"><label for="visualProfile">VISUAL EXPERIENCE</label><select id="visualProfile"><option value="golden">Golden Ratio — full signature motion</option><option value="adaptive">Adaptive — motion adjusts to the device</option><option value="reduced">Reduced — minimal motion</option></select></div>
       <div class="settings-storage"><span>LOCAL BROWSER STORAGE</span><strong id="storageState">Checking…</strong></div>
       <p class="demo-note">These preferences are saved in this browser only. They do not change your computer's real power, display or hardware settings.</p>
+    </section>
+
+    <section class="linux-panel panel-pop" id="linuxLab" aria-label="Linux Lab" aria-hidden="true">
+      <div class="panel-title"><div><span class="eyebrow">BROWSER LINUX ENVIRONMENT</span><h2>Linux Lab</h2></div><button class="round-button close-panel" data-close>×</button></div>
+      <p class="linux-intro">A real Linux kernel running inside this browser through Unkernel. Start a small Alpine environment when you need a shell.</p>
+      <div class="linux-toolbar"><span id="linuxStatus" role="status">NOT STARTED</span><div><button class="linux-action primary" id="linuxStart">Start Linux</button><button class="linux-action" id="linuxStop" disabled>Stop</button></div></div>
+      <div class="linux-machine" id="linuxMachine"><div class="linux-placeholder"><span>⌁</span><strong>Your Linux machine will appear here.</strong><small>Starts only when you press Start Linux.</small></div></div>
+      <p class="linux-disclaimer">Runs in an isolated browser frame. The embedded session is temporary and is not your native AURVYON OS. It cannot boot or control your device. Unkernel's embedded environment uses its service relay for network access and does not retain the machine between page loads.</p>
     </section>
 
     <section class="calendar-panel panel-pop" id="calendarPanel" aria-label="Calendar" aria-hidden="true">
