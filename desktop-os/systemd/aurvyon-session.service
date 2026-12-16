@@ -1,0 +1,17 @@
+[Unit]
+Description=AURVYON Desktop Session
+Documentation=https://github.com/souravmahato2011371/AURVYON/tree/desktop-os-foundation/desktop-os
+After=graphical-session-pre.target
+Wants=graphical-session-pre.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/aurvyon-session
+Restart=on-failure
+RestartSec=2
+KillMode=control-group
+TimeoutStopSec=5
+Environment= XDG_SESSION_TYPE=wayland
+
+[Install]
+WantedBy=graphical-session.target
