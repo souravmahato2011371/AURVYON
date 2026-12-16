@@ -260,3 +260,6 @@ html[data-visual="adaptive"] .panel-pop { transition-duration: .14s; }
   .linux-machine iframe { min-height: 280px; }
   .linux-toolbar { align-items: flex-start; flex-direction: column; }
 }
+
+.note-small[contenteditable="true"] { min-height: 34px; padding: 3px 4px; margin-left: -4px; border-radius: 4px; outline: none; cursor: text; }
+.note-small[contenteditable="true"]:focus { background: #fff2b8; box-shadow: 0 0 0 2px #3157c855; }
