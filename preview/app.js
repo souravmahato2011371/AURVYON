@@ -100,8 +100,22 @@
   });
   $(".app-item").forEach(item => item.addEventListener("click", () => {
     const app = item.dataset.app;
-    if (app === "Linux Lab") {
+    if (app === "Linux Lab" || app === "Terminal") {
       openPanel($("#linuxLab"));
+      return;
+    }
+    if (app === "Notes") {
+      closePanels();
+      quickNote.focus();
+      showToast("Quick note — changes save in this browser");
+      return;
+    }
+    if (app === "Calendar") {
+      openPanel($("#calendarPanel"));
+      return;
+    }
+    if (app === "Settings") {
+      openPanel($("#settingsPanel"));
       return;
     }
     closePanels();
@@ -227,6 +241,14 @@
   visualSelect.addEventListener("change", saveSettings);
   $("#storageState").textContent = storage.set("storage-check", true) ? "AVAILABLE" : "UNAVAILABLE";
   document.documentElement.dataset.visual = visualSelect.value;
+
+  const quickNote = $('[data-note="quick"]');
+  const savedNote = storage.get("quick-note");
+  if (typeof savedNote === "string") quickNote.textContent = savedNote;
+  quickNote.addEventListener("input", () => {
+    const saved = storage.set("quick-note", quickNote.textContent);
+    if (saved) $(".note-bottom span").textContent = "SAVED LOCALLY";
+  });
 
   // Restore window positions saved by this browser. Ignore stale positions outside the viewport.
   const savedPositions = storage.get("window-positions", {});
