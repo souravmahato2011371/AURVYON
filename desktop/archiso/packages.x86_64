@@ -23,6 +23,8 @@ niri
 xorg-xwayland
 xdg-desktop-portal
 xdg-desktop-portal-gtk
+gtk4
+gtk4-layer-shell
 waybar
 fuzzel
 foot
