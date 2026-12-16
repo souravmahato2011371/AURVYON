@@ -119,6 +119,9 @@
     status.textContent = "STARTING — DOWNLOADING LINUX RUNTIME";
     machine.replaceChildren();
     try {
+      if (typeof WebAssembly.Suspending !== "function" || typeof WebAssembly.promising !== "function") {
+        throw new Error("This browser does not expose WebAssembly JSPI, which Unkernel requires. Try a current supported browser.");
+      }
       const { embed } = await import("https://unkernel.alsopss.com/sdk/v1/embed.mjs");
       linuxVM = await embed(machine, { distro: "alpine", mem: 512, cpus: 1, timeoutMs: 240000 });
       status.textContent = "RUNNING · " + (linuxVM.info?.distro || "ALPINE").toUpperCase();
