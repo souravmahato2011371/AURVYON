@@ -1,0 +1,19 @@
+# GitHub Pages/Jekyll configuration.
+# The repository contains source trees and vendored projects that are not
+# part of the website. Excluding them also prevents Jekyll from traversing
+# unrelated third-party symlinks during the Pages build.
+exclude:
+  - third_party/
+  - android/
+  - desktop/
+  - shell/
+  - .github/
+  - docs/
+  - "*.gradle"
+  - "*.gradle.kts"
+  - "Cargo.toml"
+  - "Cargo.lock"
+  - "README.md"
+  - "LICENSE"
+  - "AGENTS.md"
+  - "CONTRIBUTING.md"
