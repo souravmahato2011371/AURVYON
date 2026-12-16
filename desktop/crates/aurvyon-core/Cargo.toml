@@ -1,0 +1,10 @@
+[package]
+name = "aurvyon-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Platform-neutral foundations for AURVYON Desktop OS"
+
+[lints]
+workspace = true
