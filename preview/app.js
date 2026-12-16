@@ -52,6 +52,7 @@
   $("#batteryOpen").addEventListener("click", () => openPanel(quickPanel));
   $("#calendarOpen").addEventListener("click", () => openPanel(calendarPanel));
   $("#sidebarClose").addEventListener("click", () => sidebar.classList.add("closed"));
+  $("#sidebarToggle").addEventListener("click", () => sidebar.classList.toggle("closed"));
   $("#profileOpen").addEventListener("click", () => showToast("User profile preview"));
   $("#settingsOpen").addEventListener("click", () => showToast("System Settings — coming to the prototype"));
   $("#exploreButton").addEventListener("click", () => {
@@ -131,7 +132,7 @@
       if (window.matchMedia("(max-width: 760px)").matches || event.target.closest("button")) return;
       const rect = card.getBoundingClientRect();
       drag = { card, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top };
-      card.setPointerCapture?.(event.pointerId);
+      handle.setPointerCapture?.(event.pointerId);
       card.style.zIndex = String(10 + $$(".window-card").indexOf(card));
       card.style.cursor = "grabbing";
     });
