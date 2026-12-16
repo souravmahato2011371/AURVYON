@@ -13,7 +13,6 @@
 @define-color aurvyon_surface   #FFFCF5;
 @define-color aurvyon_surface_dark #252936;
 
-/* Semantic aliases keep component styling independent from raw palette choices. */
 @define-color window_bg_color @aurvyon_paper;
 @define-color window_fg_color @aurvyon_ink;
 @define-color view_bg_color @aurvyon_surface;
@@ -30,6 +29,35 @@
   background-color: @aurvyon_ink;
   color: @aurvyon_paper;
   border: 1px solid alpha(@aurvyon_paper, 0.14);
+  border-radius: 16px;
+  padding: 4px 8px;
+}
+
+.aurvyon-brand {
+  color: @aurvyon_yellow;
+  font-weight: 900;
+  letter-spacing: 0.10em;
+  font-size: 13px;
+}
+
+.aurvyon-time {
+  color: @aurvyon_paper;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.aurvyon-date {
+  color: alpha(@aurvyon_paper, 0.72);
+  font-size: 9px;
+  letter-spacing: 0.10em;
+}
+
+.aurvyon-status {
+  color: @aurvyon_mint;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
 }
 
 .aurvyon-panel-button {
