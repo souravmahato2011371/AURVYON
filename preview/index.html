@@ -26,6 +26,7 @@
         <button class="top-icon" id="networkOpen" aria-label="Quick settings"><span class="signal">▂▄▆</span></button>
         <button class="top-icon" id="soundOpen" aria-label="Sound settings">◖</button>
         <button class="top-icon battery" id="batteryOpen" aria-label="Power status">▰</button>
+        <button class="top-icon" id="sidebarToggle" aria-label="Toggle context sidebar" title="Toggle sidebar">▥</button>
         <button class="avatar" id="profileOpen" aria-label="User menu">S</button>
       </div>
     </header>
@@ -130,6 +131,15 @@
       <div class="slider-control"><div><span>VOLUME</span><strong id="volumeValue">42%</strong></div><input type="range" min="0" max="100" value="42" id="volume"></div>
       <div class="profile-strip"><span>VISUAL PROFILE</span><strong>✳ GOLDEN RATIO</strong><span>FULL MOTION</span></div>
       <p class="demo-note">Interactive preview controls only — no hardware settings are changed.</p>
+    </section>
+
+    <section class="settings-panel panel-pop" id="settingsPanel" aria-label="AURVYON settings" aria-hidden="true">
+      <div class="panel-title"><div><span class="eyebrow">PERSONALISE YOUR SPACE</span><h2>System settings</h2></div><button class="round-button close-panel" data-close>×</button></div>
+      <div class="settings-group"><label for="deviceType">DEVICE TYPE</label><select id="deviceType"><option value="laptop">Laptop</option><option value="desktop" selected>Desktop</option></select></div>
+      <div class="settings-group"><label for="systemProfile">SYSTEM PROFILE</label><select id="systemProfile"></select><p id="profileDescription">Lean desktop resource policy for everyday use.</p></div>
+      <div class="settings-group"><label for="visualProfile">VISUAL EXPERIENCE</label><select id="visualProfile"><option value="golden">Golden Ratio — full signature motion</option><option value="adaptive">Adaptive — motion adjusts to the device</option><option value="reduced">Reduced — minimal motion</option></select></div>
+      <div class="settings-storage"><span>LOCAL BROWSER STORAGE</span><strong id="storageState">Checking…</strong></div>
+      <p class="demo-note">These preferences are saved in this browser only. They do not change your computer's real power, display or hardware settings.</p>
     </section>
 
     <section class="calendar-panel panel-pop" id="calendarPanel" aria-label="Calendar" aria-hidden="true">
