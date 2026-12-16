@@ -1,6 +1,6 @@
 # AURVYON Desktop OS
 
-AURVYON Desktop is the standalone PC operating-system distribution in this repository. It is separate from the retired Android application direction.
+AURVYON Desktop is the standalone PC operating-system distribution in this repository. The Android application is no longer an active development target.
 
 ## First bring-up target
 
@@ -28,12 +28,12 @@ sudo apt install --no-install-recommends live-build debootstrap \
 From the repository root:
 
 ```sh
-sudo ./desktop/scripts/build-iso.sh
+sudo bash ./desktop/scripts/build-iso.sh
 ```
 
 The generated ISO is written under `desktop/` by live-build (normally `live-image-amd64.hybrid.iso`).
 
-Builds must be performed on a Debian 13 AMD64 host or a compatible Debian build environment. The repository CI will later reproduce this build in a clean runner.
+Builds must be performed on a Debian 13 AMD64 host or a compatible Debian build environment. The ISO has not yet been built or boot-tested.
 
 ## Current scope
 
