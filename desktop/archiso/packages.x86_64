@@ -12,7 +12,6 @@ dbus
 arch-install-scripts
 grub
 efibootmgr
-syslinux
 squashfs-tools
 dosfstools
 mtools
@@ -60,7 +59,6 @@ pavucontrol
 gnome-disk-utility
 noto-fonts
 noto-fonts-emoji
-ttf-inter
 ttf-ibm-plex
 ttf-dejavu
 ttf-liberation
