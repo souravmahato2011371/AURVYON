@@ -1,0 +1,6 @@
+AURVYON Desktop 0.1.0-dev
+Base: Debian 13 Trixie
+Architecture: amd64
+Kernel: Debian Linux kernel
+Session: Wayland
+Bring-up compositor: labwc (temporary)
