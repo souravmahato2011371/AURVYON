@@ -1,34 +1,32 @@
-# AURVYON OS — Product Decisions
+# AURVYON OS — Architecture Decisions
 
-This file records decisions that should not silently change during implementation.
+This file records active decisions for the standalone desktop operating system. Earlier Android-first decisions are retained in Git history but are superseded for the active product direction.
 
 | ID | Decision | Status |
 |---|---|---|
-| D-001 | Android is the first and primary platform. | Accepted |
-| D-002 | Linux is hosted in userspace using PRoot as the current plan, subject to device tests. | Accepted, validate |
-| D-003 | The initial Linux distribution is Debian 13 ARM64. | Accepted |
-| D-004 | The first Linux interactive session must use a created normal user, never root by default. | Mandatory |
-| D-005 | Android-native and Linux applications are first-build product requirements; supported Windows apps/games are the third platform milestone. | Mandatory |
-| D-006 | Desktop Mode is the first interface to implement. | Accepted |
-| D-007 | Floating Mode follows later and should preserve the same session. | Planned |
-| D-008 | Visual direction is original Neo-Constructivist Pop, not a clone or mixture of other OS identities. | Accepted |
-| D-009 | The Android host requires no device root and must not modify bootloader, kernel, recovery, or system partitions. | Mandatory |
-| D-010 | Complete Android native, Linux, and Windows application support before considering macOS or iOS/iPadOS. macOS and iOS/iPadOS are postponed. | Mandatory |
-| D-011 | Device testing is APK-first: build installable APKs through GitHub Actions and distribute direct APK artifacts/releases; do not require repository ZIP downloads for normal testing. | Mandatory |
-| D-012 | The Android desktop shell is implemented as a native Kotlin + Jetpack Compose application. | Accepted |
-| D-013 | Android app discovery uses launcher-intent package visibility rather than requesting unrestricted package visibility. | Accepted |
-| D-014 | User-selected folder access is granted through Android's Storage Access Framework; a grant is not treated as a Linux mount. | Mandatory |
+| D-001 | The active product is a standalone desktop OS for PCs and laptops. | Accepted |
+| D-002 | The initial supported architecture is AMD64 / x86_64. | Accepted |
+| D-003 | Debian 13 Trixie is the initial distribution base. | Accepted |
+| D-004 | Linux is the initial kernel foundation; AURVYON owns the user experience and system architecture above it. | Accepted |
+| D-005 | systemd is the initial service manager. | Accepted |
+| D-006 | Wayland is the native display protocol. | Accepted |
+| D-007 | labwc is temporary bring-up infrastructure, not the final AURVYON compositor. | Accepted |
+| D-008 | AURVYON will develop and maintain its own compositor and desktop shell. | Accepted |
+| D-009 | Rust is the preferred language for core system services and compositor infrastructure. | Accepted |
+| D-010 | The first deliverable is a reproducible bootable live ISO, not an installer. | Accepted |
+| D-011 | Destructive installation and partition operations must require explicit informed confirmation. | Mandatory |
+| D-012 | Hardware and application compatibility claims require repeatable tests. | Mandatory |
+| D-013 | The existing Android application source is retained as legacy repository history and is not the active development target. | Accepted |
 
-## Technical cautions
+## Superseded direction
 
-- PRoot is not a virtual machine and does not create a kernel-level security boundary.
-- Android and Linux userspace processes ultimately rely on the Android kernel.
-- The Android host sandbox, app-private storage, explicit document grants, verification, and resource controls are essential.
-- Android multi-window behavior and Linux graphical acceleration vary by device and Android release.
-- Any technology choice that depends on ptrace, graphics APIs, binary translation, or background execution must be tested on the actual device before it becomes a hard dependency.
-- No blanket promise that every third-party app will run. Compatibility is explicit, per app, runtime version, and device/GPU profile; unsupported apps fail safely without taking down AURVYON.
-- A user interface that describes a feature is not evidence that its runtime is implemented.
+The earlier decisions describing Android as the primary host, PRoot as the Linux runtime, Debian ARM64 guest userspace, APK-first delivery, and Android-native UI are no longer active product requirements. Their source code and historical documentation are preserved; they must not constrain the standalone desktop architecture.
 
-## Development signing
+## Technical principles
 
-Development APKs use the Gradle debug signing identity. CI caches that development keystore to make sequential test APKs update-compatible in normal runs. This is not a production signing arrangement. Production signing credentials must remain outside the repository and be managed as protected CI secrets.
+- Prefer upstream Linux drivers and kernel interfaces over maintaining hardware drivers ourselves.
+- Keep the system bootable and useful at each milestone.
+- Separate the compositor, shell, session supervisor and privileged system services.
+- Keep privileged interfaces narrow, authenticated and auditable.
+- Build reproducibly and pin release inputs.
+- Do not treat a successful build as proof of hardware compatibility.
