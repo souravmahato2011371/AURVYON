@@ -1,83 +1,90 @@
-# AURVYON OS Roadmap
+# AURVYON Desktop OS Roadmap
 
-## Stage 1 — Android Native Foundation
+The active product target is a standalone x86_64 desktop operating system. Android-hosted development is stopped; the legacy Android code is retained without further feature work.
 
-Build the native Android host and original desktop-first shell foundation.
-
-Deliverables:
-- Kotlin Android application skeleton.
-- App lifecycle and diagnostics.
-- Neo-Constructivist Pop design tokens and reusable UI components.
-- Desktop Mode home/workspace shell.
-- Android application discovery and native launching.
-- Runtime/storage interfaces prepared for Linux integration.
-
-Acceptance:
-- App installs and launches on the target Android device.
-- Desktop shell adapts to the target tablet dimensions and orientation.
-- Android app entries launch through Android, not through Linux.
-- No root permission or privileged system modification is requested.
-- Lifecycle and error states are observable.
-
-## Stage 2 — Debian and PRoot Runtime
+## Stage 0 — Reproducible bootable foundation
 
 Deliverables:
-- Debian 13 ARM64 rootfs manifest and verified installer.
-- Staged extraction and interrupted-install recovery.
-- PRoot capability/performance test on target Android.
-- Linux normal-user provisioning and home directory.
-- Runtime start, stop, status, and diagnostics.
-- Default interactive session verified as non-root.
+- Debian 13 Trixie AMD64 live-build configuration.
+- Hybrid bootable ISO build script.
+- AURVYON OS identity and initial Wayland desktop session.
+- A documented virtual-machine test procedure.
 
 Acceptance:
-- Rootfs integrity verified before activation.
-- A normal Linux user is created on first initialization.
-- Interactive shell and processes run as that user by default.
-- Runtime starts and stops without Android root.
-- Installation can recover from interruption.
-- Offline startup works after installation.
-- PRoot limitations and resource costs are measured and documented.
+- A clean Debian 13 AMD64 build host produces an ISO.
+- The ISO boots in UEFI and legacy BIOS virtual machines.
+- The live system reaches a usable Wayland session.
+- Network, storage, audio and graphics capabilities are reported honestly.
+- No installer or disk-writing action runs without explicit user selection.
 
-## Stage 3 — Windows Applications and Games
+## Stage 1 — AURVYON session and shell
 
 Deliverables:
-- Windows runtime architecture and a device capability gate for the target Android tablet.
-- Legally distributable Wine runtime and ARM64-to-x86/x86-64 translation components, with pinned versions and license notices.
-- Isolated per-application Windows prefixes, profiles, environment variables, and install/uninstall/backup flows.
-- Windows executable and installer import with format validation, safe extraction, and explicit user consent.
-- Optional DXVK/VKD3D graphics translation only when the detected driver and required extensions pass capability checks.
-- A separate game profile and input mapping; Proton is evaluated as an optional game-focused route, not assumed to be a drop-in Android runtime.
-- Compatibility database recording app version, runtime version, device/GPU profile, settings, launch result, stability, and known limitations.
-- Process supervision, bounded logs, timeouts, clean shutdown, and rollback after failed setup.
-- Clear unsupported-app messages and a safe fallback to the desktop.
+- Rust-based session supervisor and system-information service.
+- Original AURVYON desktop shell and launcher.
+- Window, workspace, notification, tray and power-session integration.
+- User preferences and accessible keyboard navigation.
 
 Acceptance:
-- The Windows runtime installs and launches only on devices that pass its minimum capability checks.
-- A known-good Windows test application installs, launches, renders, receives input, and exits cleanly on the target tablet.
-- A known-good game is tested separately; no game compatibility is inferred from a successful desktop app.
-- Each application is marked supported only after a repeatable test on the exact runtime and graphics profile.
-- A failed Windows process cannot crash the AURVYON host or corrupt another app's prefix.
-- Runtime downloads are checksum-verified, version-pinned, license-audited, and recoverable.
-- Unsupported graphics paths are disabled rather than silently selected.
+- Login starts the AURVYON session reliably.
+- Shell components restart independently where safe.
+- Session shutdown closes user processes cleanly.
+- Keyboard-only navigation and common display sizes are tested.
 
-## Stage 4 — Cross-ecosystem stability and Floating Mode
+## Stage 2 — AURVYON Wayland compositor
 
 Deliverables:
-- Android/Linux/Windows app lifecycle supervision and crash isolation.
-- Per-app resource limits, process termination, storage accounting, and diagnostics.
-- Android multi-window integration where supported and an internal floating-window fallback.
-- Desktop/Floating mode switch with explicit session continuity behavior.
-- Automated regression, interruption, low-memory, rotation, screen-off, and recovery tests.
+- AURVYON-owned compositor core and protocol lifecycle.
+- Output, surface, seat, pointer, keyboard and touch management.
+- Renderer abstraction with a software fallback.
+- Xwayland compatibility for legacy X11 applications.
 
 Acceptance:
-- One app's crash does not terminate the desktop or unrelated apps.
-- Mode switching does not unexpectedly terminate supported Linux or Windows sessions.
-- Unsupported device behavior is clearly communicated.
+- Wayland test clients configure, render, receive input and exit cleanly.
+- Multiple windows, focus, resize, decorations and workspaces work.
+- Renderer failure falls back safely or reports a clear error.
+- Protocol conformance and lifecycle tests pass.
 
-## Deferred platforms
+## Stage 3 — System services and settings
 
-macOS and iOS/iPadOS are postponed. No navigation, runtime, or compatibility claims for those platforms are part of the current delivery scope.
+Deliverables:
+- Settings center for display, audio, network, Bluetooth, input and accessibility.
+- Network and audio service integration.
+- Power profiles, battery and thermal status where hardware exposes them.
+- System monitor, logs, permissions and notification service.
+
+Acceptance:
+- Settings modify actual system state through narrow privileged interfaces.
+- Privileged operations are authenticated and audited.
+- Unsupported hardware controls are clearly disabled rather than simulated.
+
+## Stage 4 — Applications, packages and updates
+
+Deliverables:
+- AURVYON application center and curated package metadata.
+- Debian package integration and signed repository policy.
+- Atomic or rollback-capable system update strategy.
+- Backup, restore and recovery environment.
+
+Acceptance:
+- Package operations show provenance, version and dependency changes.
+- Updates verify signatures and recover from interrupted transactions.
+- Recovery can restore a bootable system after a failed update.
+
+## Stage 5 — Installer and hardware qualification
+
+Deliverables:
+- Guided installer with explicit target-disk selection.
+- Partition preview, confirmation, encryption option and bootloader setup.
+- Hardware compatibility matrix for laptops and desktops.
+- Release images for supported hardware classes.
+
+Acceptance:
+- Destructive disk actions require a clear final confirmation.
+- Installation and recovery are tested in UEFI and legacy BIOS environments.
+- Suspend/resume, Wi-Fi, Bluetooth, audio, GPU acceleration and external displays are tested on named hardware.
+- Release notes distinguish tested devices from unverified hardware.
 
 ## Development rule
 
-A stage is complete only when its acceptance criteria pass on the target Android hardware and the test evidence is recorded. Do not mark a feature complete because its UI exists.
+A milestone is complete only after its acceptance criteria pass in automated tests and on representative hardware. A configuration file, UI mockup or successful compilation alone is not evidence that a system feature works.
