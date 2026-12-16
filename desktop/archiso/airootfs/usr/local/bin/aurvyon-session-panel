@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Prefer the AURVYON panel, but retain Waybar as a live-image fallback.
+if command -v aurvyon-shell >/dev/null 2>&1; then
+    aurvyon-shell || exec waybar
+else
+    exec waybar
+fi
