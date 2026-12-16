@@ -78,9 +78,9 @@ fn build_panel(app: &Application) {
     };
     update_clock();
 
-    glib::timeout_add_seconds_local(15, move || {
+    gtk::glib::timeout_add_seconds_local(15, move || {
         update_clock();
-        glib::ControlFlow::Continue
+        gtk::glib::ControlFlow::Continue
     });
 
     window.set_child(Some(&panel));
