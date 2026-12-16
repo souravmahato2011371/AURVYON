@@ -2,12 +2,12 @@
 
 **A Linux distribution for PCs and laptops.**
 
-AURVYON is an independent desktop Linux distribution built on **Arch Linux**. It targets x86_64 desktop PCs and laptops, with an original desktop experience focused on clarity, speed, customization, privacy and efficient resource use.
+AURVYON is an independent desktop Linux distribution built on **Arch Linux**. It targets x86_64 UEFI desktop PCs and laptops, with an original desktop experience focused on clarity, speed, customization, privacy and efficient resource use.
 
 ## Platform
 
 - **Base:** Arch Linux, rolling release
-- **Architecture:** x86_64 PCs and laptops
+- **Architecture:** x86_64 PCs and laptops (UEFI first)
 - **Kernel:** Linux Zen as the planned default; Linux LTS for fallback and recovery
 - **Init:** systemd
 - **Display:** Wayland, with XWayland compatibility
@@ -18,58 +18,48 @@ AURVYON is an independent desktop Linux distribution built on **Arch Linux**. It
 - **System packages:** pacman
 - **Graphical applications:** Flatpak/Flathub as the primary app channel
 
-These are project design decisions. Hardware compatibility, performance and release readiness must be established through repeatable builds and tests.
+These are project decisions, not claims of validated hardware coverage or release readiness.
 
 ## AURVYON identity
 
 The visual direction is **Neo-Constructivist Pop**: bold geometry, expressive typography, vivid but disciplined color, original iconography and meaningful motion.
 
-The desktop is designed around contextual information, flexible components and spatial window management. It is an original AURVYON experience, not a reskin of another operating system.
+The desktop is designed around contextual information, flexible components and spatial window management. AURVYON is an original experience, not a reskin of another operating system.
 
 ## Device profiles
 
-The installer will detect hardware and ask the user to confirm the device type.
+**Laptop:** Eco-friendly, Balanced, Performance, Golden Ratio.
 
-**Laptop**
-- Eco-friendly
-- Balanced
-- Performance
-- Golden Ratio
-
-**Desktop PC**
-- Minimal
-- Performance
-- Golden Ratio
+**Desktop PC:** Minimal, Performance, Golden Ratio.
 
 Golden Ratio is the signature visual and animation experience, not a CPU or battery mode. Visual quality and resource policy remain separate controls.
 
+## Current capabilities
+
+The repository contains an initial Archiso live-image profile, a Rust/GTK panel prototype and an Archinstall-based guided installation entry point. The guided installer preselects AURVYON package and session defaults while leaving disk layout and user credentials to the person installing.
+
+The live image and installer are development software. They require clean-build, virtual-machine install and hardware validation before they can be called reliable.
+
 ## Engineering priorities
 
-1. Build a reliable, bootable Arch-based live image.
-2. Create a safe installer for desktop PCs and laptops.
-3. Keep idle memory and background activity low without sacrificing security or usability.
-4. Deliver a coherent, accessible Wayland desktop and original AURVYON shell.
+1. Boot reliably and install safely.
+2. Keep idle memory and background activity low without sacrificing security or usability.
+3. Complete the original AURVYON shell and its accessibility behavior.
+4. Implement device-aware laptop/desktop profiles.
 5. Provide dependable updates, recovery and application management.
-6. Measure performance and hardware support instead of making unverified claims.
+6. Publish repeatable tests and hardware benchmarks.
 
 ## Repository layout
 
 - `desktop/archiso/` — Archiso profile and live-image configuration.
-- `desktop/scripts/` — local image build scripts.
+- `desktop/installer/` — installed-system defaults.
+- `desktop/scripts/` — image build and system-setup scripts.
 - `shell/` — native AURVYON desktop shell.
-- `docs/` — architecture, design, performance and development roadmap.
-- `.github/workflows/archiso.yml` — automated Archiso build.
-
-## Current status
-
-AURVYON is in early development. The repository contains an initial Archiso live-image profile and a starter shell implementation. A complete installer, finished desktop shell, profile manager, update/recovery system and hardware qualification are not yet complete. No ISO should be considered validated until the build and boot tests pass.
+- `docs/` — architecture, design, performance and delivery roadmap.
+- `.github/workflows/archiso.yml` — automated ISO build.
 
 ## Build
 
-Build on an Arch Linux x86_64 machine with the dependencies listed in [desktop/README.md](desktop/README.md):
+On an Arch Linux x86_64 machine, follow [desktop/README.md](desktop/README.md). The build script writes the development ISO to `desktop/out/`.
 
-```sh
-sudo bash ./desktop/scripts/build-archiso.sh
-```
-
-The resulting development ISO is written to `desktop/out/`. The current image is a live development image, not yet a disk installer.
+No ISO build, installation, hardware compatibility or performance target should be considered validated until repeatable tests pass.

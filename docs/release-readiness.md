@@ -1,6 +1,6 @@
 # AURVYON Linux Distribution Release Readiness
 
-AURVYON is an early-stage Arch-based Linux distribution for x86_64 PCs and laptops. It is not ready for general installation or production use.
+AURVYON is an early-stage Arch-based Linux distribution for x86_64 UEFI PCs and laptops. It is not yet ready for general installation or production use.
 
 ## Required before a public ISO
 
@@ -10,19 +10,21 @@ AURVYON is an early-stage Arch-based Linux distribution for x86_64 PCs and lapto
 - Kernel fallback and recovery tests.
 - Boot and session validation on representative desktop PCs and laptops.
 
+### Installer and recovery
+- Complete Archinstall-based install tests in disposable VMs.
+- Safe disk and partition selection with clear destructive-operation confirmation.
+- Dual-boot and existing-data preservation tests.
+- Optional full-disk encryption.
+- Reliable bootloader installation and recovery.
+- Btrfs snapshot and rollback testing where supported.
+- Failure handling for interrupted installation and updates.
+
 ### Hardware
 - Graphics acceleration and display scaling.
 - Keyboard, pointer, touchpad and multi-monitor support.
 - Wi-Fi, Ethernet and Bluetooth.
 - Audio, microphone, camera and removable storage.
 - Laptop battery reporting, suspend/resume and thermal behavior.
-
-### Installer and recovery
-- Safe disk and partition selection with clear destructive-operation confirmation.
-- Optional full-disk encryption.
-- Reliable bootloader installation and recovery.
-- Btrfs snapshot and rollback testing where supported.
-- Failure handling for interrupted installation and updates.
 
 ### Security and maintenance
 - No root autologin or shared default credentials in installed systems.
@@ -41,4 +43,4 @@ AURVYON is an early-stage Arch-based Linux distribution for x86_64 PCs and lapto
 
 ## Current release status
 
-The current repository contains an initial live-image profile and shell prototype. It is not yet a finished installer or a validated release ISO.
+The repository contains a live-image profile, shell prototype and initial guided installer integration. They are not yet validated through end-to-end VM installation or physical hardware testing.

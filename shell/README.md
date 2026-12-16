@@ -1,12 +1,21 @@
 # AURVYON Shell
 
-This directory is the home of the original AURVYON desktop shell.
+AURVYON Shell is the native desktop interface layered over Niri.
 
-The shell is planned as a Rust + GTK 4 application using gtk4-layer-shell for Wayland panels and Niri IPC for spatial desktop integration. It will provide the AURVYON top bar, launcher, contextual sidebar, quick controls, notifications and workspace overview.
+## Current implementation
 
-**Status: architecture and visual foundation only.** No functional shell binary exists yet. The live ISO continues to use Waybar, Fuzzel and the other starter utilities until the replacement is implemented and tested.
+The current Rust + GTK 4 prototype builds a Wayland layer-shell top panel with the AURVYON wordmark, live local clock/date and an **Install AURVYON** action on the live image.
 
-See the shell architecture document for process boundaries, component milestones, security and validation requirements.
+It is intentionally small. The launcher, contextual sidebar, system controls, notification center, workspace overview and Golden Ratio motion system remain to be implemented. Waybar is retained as the fallback and as the initial installed-session panel.
+
+## Build
+
+On Arch Linux:
+
+```sh
+sudo pacman -S --needed rust pkgconf gtk4 gtk4-layer-shell
+cargo build --release --manifest-path shell/Cargo.toml
+```
 
 ## Rules
 

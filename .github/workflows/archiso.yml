@@ -3,10 +3,12 @@ name: Archiso live image
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - "desktop/archiso/**"
-      - "desktop/scripts/build-iso.sh"
+      - "desktop/installer/**"
       - "desktop/scripts/build-archiso.sh"
+      - "desktop/scripts/configure-installed-system.sh"
       - "shell/**"
       - ".github/workflows/archiso.yml"
 
