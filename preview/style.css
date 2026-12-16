@@ -31,7 +31,7 @@ button { color: inherit; cursor: pointer; }
 .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px #78c8a81c; }
 .top-time { color: var(--yellow); font-size: 12px; margin-left: 5px; }
 .top-actions { display: flex; justify-self: end; align-items: center; gap: 8px; }
-.top-icon { min-width: 30px; height: 30px; color: #e7e3d9; font-size: 18px; border-radius: 8px; }
+.top-icon { width: 30px; min-width: 30px; height: 30px; padding: 0; display: inline-grid; place-items: center; color: #e7e3d9; font-size: 18px; border-radius: 8px; }
 .top-icon:hover, .brand-button:hover, .top-date:hover { color: var(--yellow); }
 .signal { font-size: 12px; letter-spacing: -3px; }
 .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--yellow); color: var(--ink); font-size: 11px; font-weight: 900; margin-left: 8px; }
@@ -266,8 +266,8 @@ html[data-visual="adaptive"] .panel-pop { transition-duration: .14s; }
 
 
 /* Consistent inline SVG iconography (Material Design-inspired paths). */
-.svg-library { position: absolute; width: 0; height: 0; overflow: hidden; }
-.ui-icon { width: 18px; height: 18px; display: inline-block; vertical-align: middle; fill: currentColor; flex: 0 0 auto; }
+.svg-library { display: none !important; width: 0 !important; height: 0 !important; overflow: hidden; }
+.ui-icon { width: 18px !important; height: 18px !important; max-width: 18px; max-height: 18px; display: inline-block; vertical-align: middle; fill: currentColor; flex: 0 0 18px; }
 .top-icon .ui-icon { width: 17px; height: 17px; }
 .window-more .ui-icon { width: 16px; height: 16px; }
 .round-button .ui-icon { width: 16px; height: 16px; }
