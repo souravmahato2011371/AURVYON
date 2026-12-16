@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-RAW_BASE="${AURVYON_INSTALLER_RAW_BASE:-https://raw.githubusercontent.com/souravmahato2011371/AURVYON/main/desktop/installer/config}"
+RAW_BASE="${AURVYON_INSTALLER_RAW_BASE:-https://raw.githubusercontent.com/souravmahato2011371/AURVYON/d073e401caa435e4827bf7e1a05f60b8ef059cb1/desktop/installer/config}"
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 
