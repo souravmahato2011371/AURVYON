@@ -7,6 +7,7 @@ on:
       - "desktop/archiso/**"
       - "desktop/scripts/build-iso.sh"
       - "desktop/scripts/build-archiso.sh"
+      - "shell/**"
       - ".github/workflows/archiso.yml"
 
 permissions:
@@ -31,7 +32,9 @@ jobs:
             -w /work \
             archlinux:latest \
             bash -euc '
-              pacman -Syu --noconfirm archiso
+              pacman -Syu --noconfirm archiso rust pkgconf gtk4 gtk4-layer-shell
+              cargo build --release --manifest-path /work/shell/Cargo.toml
+              install -Dm755 /work/shell/target/release/aurvyon-shell /work/desktop/archiso/airootfs/usr/local/bin/aurvyon-shell
               mkarchiso -v -w /tmp/aurvyon-work -o /work/out /work/desktop/archiso
             '
 
