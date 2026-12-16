@@ -86,7 +86,7 @@ fn executable_available(program: &str) -> bool {
 
     env::var_os("PATH")
         .into_iter()
-        .flat_map(|paths| env::split_paths(&paths).collect::<Vec<_>>())
+        .flat_map(|paths| env::split_paths(&paths))
         .any(|directory| directory.join(program).is_file())
 }
 
@@ -188,10 +188,23 @@ fn run_session(env: SessionEnvironment) -> Result<ExitCode, String> {
         }
     };
 
-    let shell_status = shell.wait();
+    let shell_status = loop {
+        if let Some(status) = shell
+            .try_wait()
+            .map_err(|e| format!("failed while inspecting shell: {e}"))?
+        {
+            break status;
+        }
+        if let Some(status) = compositor
+            .try_wait()
+            .map_err(|e| format!("failed while inspecting compositor: {e}"))?
+        {
+            stop_child(&mut shell, "shell");
+            return Err(format!("compositor exited while the shell was running (status: {status})"));
+        }
+        thread::sleep(SOCKET_POLL);
+    };
     stop_child(&mut compositor, "compositor");
-    let shell_status = shell_status
-        .map_err(|e| format!("failed while waiting for shell: {e}"))?;
 
     if shell_status.success() {
         Ok(ExitCode::SUCCESS)
