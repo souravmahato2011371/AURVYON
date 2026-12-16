@@ -3,16 +3,12 @@
   "position": "top",
   "height": 38,
   "spacing": 12,
-  "modules-left": ["custom/aurvyon", "wlr/workspaces"],
+  "modules-left": ["custom/aurvyon"],
   "modules-center": ["clock"],
   "modules-right": ["pulseaudio", "network", "cpu", "memory", "tray"],
   "custom/aurvyon": {
     "format": "◆  AURVYON",
     "tooltip": false
-  },
-  "wlr/workspaces": {
-    "format": "{name}",
-    "on-click": "activate"
   },
   "clock": {
     "format": "{:%a, %d %b  %H:%M}",
