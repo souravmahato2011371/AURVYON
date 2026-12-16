@@ -44,7 +44,7 @@ impl SessionEnvironment {
 
         let wayland_display =
             env::var("WAYLAND_DISPLAY").unwrap_or_else(|_| "wayland-0".to_string());
-        if wayland_display.is_empty() || wayland_display.contains('/') {
+        if !valid_display_name(&wayland_display) {
             return Err("WAYLAND_DISPLAY must be a socket name, not a path".into());
         }
 
@@ -103,12 +103,24 @@ fn check_environment(env: &SessionEnvironment) -> Result<(), String> {
     Ok(())
 }
 
-fn wait_for_socket(path: &Path, timeout: Duration) -> Result<(), String> {
+fn valid_display_name(display: &str) -> bool {
+    !display.is_empty() && !display.contains('/')
+}
+
+fn wait_for_socket(path: &Path, timeout: Duration, compositor: &mut Child) -> Result<(), String> {
     let start = Instant::now();
     while start.elapsed() < timeout {
+        if let Some(status) = compositor
+            .try_wait()
+            .map_err(|e| format!("cannot inspect compositor process: {e}"))?
+        {
+            return Err(format!("compositor exited before creating its socket (status: {status})"));
+        }
         if path.exists() {
             let metadata = std::fs::symlink_metadata(path)
                 .map_err(|e| format!("cannot inspect Wayland socket: {e}"))?;
+            #[cfg(unix)]
+            use std::os::unix::fs::FileTypeExt;
             if metadata.file_type().is_socket() {
                 return Ok(());
             }
@@ -158,7 +170,7 @@ fn run_session(env: SessionEnvironment) -> Result<ExitCode, String> {
         .spawn()
         .map_err(|e| format!("failed to start compositor: {e}"))?;
 
-    if let Err(error) = wait_for_socket(&socket, SOCKET_TIMEOUT) {
+    if let Err(error) = wait_for_socket(&socket, SOCKET_TIMEOUT, &mut compositor) {
         stop_child(&mut compositor, "compositor");
         return Err(error);
     }
@@ -176,10 +188,10 @@ fn run_session(env: SessionEnvironment) -> Result<ExitCode, String> {
         }
     };
 
-    let shell_status = shell
-        .wait()
-        .map_err(|e| format!("failed while waiting for shell: {e}"))?;
+    let shell_status = shell.wait();
     stop_child(&mut compositor, "compositor");
+    let shell_status = shell_status
+        .map_err(|e| format!("failed while waiting for shell: {e}"))?;
 
     if shell_status.success() {
         Ok(ExitCode::SUCCESS)
@@ -255,13 +267,8 @@ mod tests {
 
     #[test]
     fn display_name_rejects_paths() {
-        assert!(SessionEnvironment {
-            runtime_dir: PathBuf::from("/run/user/1000"),
-            wayland_display: "../outside".into(),
-            compositor: "aurvyon-compositor".into(),
-            shell: "aurvyon-shell".into(),
-        }
-        .wayland_display
-        .contains('/'));
+        assert!(!valid_display_name("../outside"));
+        assert!(!valid_display_name(""));
+        assert!(valid_display_name("wayland-0"));
     }
 }
