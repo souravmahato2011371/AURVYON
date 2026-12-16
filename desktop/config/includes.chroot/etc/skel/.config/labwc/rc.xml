@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <core>
+    <gap>8</gap>
+    <adaptiveSync>yes</adaptiveSync>
+  </core>
+  <theme>
+    <name>Adwaita</name>
+    <cornerRadius>12</cornerRadius>
+  </theme>
+  <keyboard>
+    <default />
+  </keyboard>
+  <mouse>
+    <default />
+  </mouse>
+</labwc_config>
