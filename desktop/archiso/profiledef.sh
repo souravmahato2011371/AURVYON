@@ -14,7 +14,6 @@ pacman_conf="pacman.conf"
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15')
 file_permissions=(
-  ["/etc/shadow"]="0:0:400"
   ["/root"]="0:0:750"
   ["/root/.bash_profile"]="0:0:644"
   ["/etc/sudoers.d/aurvyon-live"]="0:0:440"
