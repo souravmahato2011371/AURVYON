@@ -5,7 +5,9 @@
   const sidebar = $("#contextSidebar");
   const overlay = $("#overlay");
   const toast = $("#toast");
-  const panels = ["#launcher", "#quickPanel", "#calendarPanel", "#settingsPanel"].map($);
+  const panels = ["#launcher", "#quickPanel", "#calendarPanel", "#settingsPanel", "#linuxLab"].map($);
+  let linuxVM = null;
+  let linuxStarting = false;
   let toastTimer;
   const storage = {
     get(key, fallback = null) {
@@ -96,11 +98,67 @@
     const query = event.target.value.trim().toLowerCase();
     $$(".app-item").forEach(item => item.classList.toggle("hidden", !item.dataset.app.toLowerCase().includes(query)));
   });
-  $$(".app-item").forEach(item => item.addEventListener("click", () => {
+  $(".app-item").forEach(item => item.addEventListener("click", () => {
     const app = item.dataset.app;
+    if (app === "Linux Lab") {
+      openPanel($("#linuxLab"));
+      return;
+    }
     closePanels();
     showToast(app + " workspace selected — app integration is next");
   }));
+
+  async function startLinuxLab() {
+    if (linuxVM || linuxStarting) return;
+    linuxStarting = true;
+    const status = $("#linuxStatus");
+    const start = $("#linuxStart");
+    const stop = $("#linuxStop");
+    const machine = $("#linuxMachine");
+    start.disabled = true;
+    status.textContent = "STARTING — DOWNLOADING LINUX RUNTIME";
+    machine.replaceChildren();
+    try {
+      const { embed } = await import("https://unkernel.alsopss.com/sdk/v1/embed.mjs");
+      linuxVM = await embed(machine, { distro: "alpine", mem: 512, cpus: 1, timeoutMs: 240000 });
+      status.textContent = "RUNNING · " + (linuxVM.info?.distro || "ALPINE").toUpperCase();
+      stop.disabled = false;
+      linuxVM.onExit?.(() => {
+        status.textContent = "STOPPED";
+        stop.disabled = true;
+        start.disabled = false;
+        linuxVM = null;
+      });
+    } catch (error) {
+      status.textContent = "COULD NOT START";
+      const message = document.createElement("p");
+      message.className = "linux-error";
+      message.textContent = "Unkernel could not start. Check your connection and browser support, then try again. " + (error?.message || "");
+      machine.replaceChildren(message);
+      start.disabled = false;
+      stop.disabled = true;
+      linuxVM = null;
+    } finally {
+      linuxStarting = false;
+    }
+  }
+  function stopLinuxLab() {
+    if (linuxVM) {
+      linuxVM.destroy();
+      linuxVM = null;
+    }
+    $("#linuxStatus").textContent = "STOPPED";
+    $("#linuxMachine").replaceChildren();
+    const placeholder = document.createElement("div");
+    placeholder.className = "linux-placeholder";
+    placeholder.innerHTML = "<span>⌁</span><strong>Linux machine stopped.</strong><small>Start it again whenever you need a shell.</small>";
+    $("#linuxMachine").append(placeholder);
+    $("#linuxStart").disabled = false;
+    $("#linuxStop").disabled = true;
+  }
+  $("#linuxStart").addEventListener("click", startLinuxLab);
+  $("#linuxStop").addEventListener("click", stopLinuxLab);
+  window.addEventListener("pagehide", () => { if (linuxVM) linuxVM.destroy(); });
 
   $$("[data-toggle]").forEach(tile => tile.addEventListener("click", () => {
     tile.classList.toggle("active");
