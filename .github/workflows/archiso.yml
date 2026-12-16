@@ -6,10 +6,15 @@ on:
     paths:
       - "desktop/archiso/**"
       - "desktop/scripts/build-iso.sh"
+      - "desktop/scripts/build-archiso.sh"
       - ".github/workflows/archiso.yml"
 
 permissions:
   contents: read
+
+concurrency:
+  group: archiso-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
