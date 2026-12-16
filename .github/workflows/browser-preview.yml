@@ -5,7 +5,9 @@ on:
   push:
     branches: [main]
     paths:
-      - "preview/**"
+      - "index.html"
+      - "style.css"
+      - "app.js"
       - ".github/workflows/browser-preview.yml"
 
 permissions:
@@ -27,18 +29,20 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Prepare static website
+        run: |
+          mkdir -p _site
+          cp index.html style.css app.js _site/
+          touch _site/.nojekyll
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload browser preview
+      - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: preview
+          path: _site
 
-      # GitHub Actions artifact metadata can briefly lag behind a successful upload.
-      - name: Wait for Pages artifact metadata
-        run: sleep 10
-
-      - name: Deploy browser preview
+      - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
