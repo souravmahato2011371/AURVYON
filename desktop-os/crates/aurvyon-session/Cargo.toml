@@ -1,0 +1,10 @@
+[package]
+name = "aurvyon-session"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "AURVYON desktop session supervisor"
+
+[[bin]]
+name = "aurvyon-session"
+path = "src/main.rs"
