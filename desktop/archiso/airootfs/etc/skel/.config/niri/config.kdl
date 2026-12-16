@@ -1,5 +1,5 @@
 // AURVYON starter session. This is an initial functional layout,
- // not the final AURVYON Shell or visual design.
+// not the final AURVYON Shell or visual design.
 input {
     keyboard {
         xkb {
@@ -24,6 +24,9 @@ layout {
 }
 
 prefer-no-csd
+
+// Launch the AURVYON panel; its wrapper falls back to Waybar if it exits.
+spawn-at-startup "aurvyon-session-panel"
 
 binds {
     Mod+Return { spawn "foot"; }
