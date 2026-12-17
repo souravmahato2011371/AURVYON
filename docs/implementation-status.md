@@ -2,7 +2,7 @@
 
 ## Product scope
 
-AURVYON is a standalone Arch Linux-based distribution for x86_64 UEFI desktop PCs and laptops. Browser and mobile operating-system prototypes are not part of this project.
+AURVYON is a standalone Arch Linux-based distribution for x86_64 UEFI desktop PCs and laptops. Optional Android application support is planned through Waydroid.
 
 ## Present in the repository
 
@@ -15,6 +15,7 @@ AURVYON is a standalone Arch Linux-based distribution for x86_64 UEFI desktop PC
 - Post-install setup for greetd/tuigreet, Niri and Waybar.
 - Local Archiso build script and automated image-build workflow.
 - Architecture, design-system, device-profile and roadmap documentation.
+- Android-layer architecture decision and compatibility requirements documented in `docs/android-layer.md`.
 
 These are source milestones, not proof of a successful ISO build or working hardware support.
 
@@ -32,6 +33,9 @@ These are source milestones, not proof of a successful ISO build or working hard
 - Btrfs/Snapper recovery integration.
 - Secure system update and rollback workflow.
 - Idle-memory, startup, power and application-launch benchmarks.
+- Waydroid package integration, Binder prerequisite detection and Android lifecycle controls.
+- Android desktop launcher discovery, multi-window, notification, clipboard and file-sharing integration.
+- Android compatibility testing on supported GPUs and both kernel choices.
 - Hardware compatibility matrix and release process.
 
 ## Live-image security boundary
@@ -40,4 +44,4 @@ The current image is a disposable development environment. Its temporary live-se
 
 ## Validation status
 
-The previous cleaned-up base image built successfully in GitHub Actions. The installer-enabled revision is queued for a new build. No installation, boot, installer safety, hardware compatibility or performance claim is validated until repeatable tests have been recorded.
+The previous cleaned-up base image built successfully in GitHub Actions. The installer-enabled revision is under validation. No installation, boot, installer safety, hardware compatibility, Android compatibility or performance claim is validated until repeatable tests have been recorded.

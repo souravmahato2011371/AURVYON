@@ -52,3 +52,16 @@ The only product target is a standalone Arch Linux distribution for x86_64 UEFI 
 - Review application permissions, provenance and update status.
 - Establish release signing, package validation, security response and hardware qualification.
 - Publish installation media only after installer, update and recovery testing.
+
+## Stage 6 — Optional Android application layer
+
+- [x] Select Waydroid as the integration foundation and document its constraints.
+- [ ] Add an optional Waydroid package/install action to AURVYON Store.
+- [ ] Implement Binder, Wayland, GPU and storage prerequisite checks.
+- [ ] Add user-controlled Android initialization and image selection.
+- [ ] Add start, stop, status, update, reset and uninstall controls.
+- [ ] Integrate Android app entries and multi-window mode with the AURVYON launcher and Niri.
+- [ ] Add opt-in notification, clipboard and file-sharing bridges.
+- [ ] Test Android lifecycle, networking, suspend/resume and resource use on Zen and LTS kernels.
+
+**Acceptance:** Android is opt-in, does not affect idle use when disabled, respects host sharing/firewall policy and has a documented hardware compatibility matrix.
