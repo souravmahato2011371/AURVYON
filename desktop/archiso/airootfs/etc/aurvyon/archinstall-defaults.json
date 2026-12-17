@@ -59,6 +59,6 @@
     "power-profiles-daemon"
   ],
   "custom_commands": [
-    "bash -c 'curl --fail --location --silent --show-error https://raw.githubusercontent.com/souravmahato2011371/AURVYON/22b28458492f697d64dd7f100002135abab011cf/desktop/scripts/configure-installed-system.sh | bash'"
+    "bash -c 'set -euo pipefail; tmp=$(mktemp); trap \"rm -f $tmp\" EXIT; curl --fail --location --silent --show-error --proto \"=https\" --tlsv1.2 https://raw.githubusercontent.com/souravmahato2011371/AURVYON/2d8065109d5698511ad459e2677a72dab926d999/desktop/scripts/configure-installed-system.sh --output \"$tmp\"; bash \"$tmp\"'"
   ]
 }
