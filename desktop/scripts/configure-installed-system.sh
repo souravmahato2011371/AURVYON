@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+umask 077
 
-RAW_BASE="${AURVYON_INSTALLER_RAW_BASE:-https://raw.githubusercontent.com/souravmahato2011371/AURVYON/d073e401caa435e4827bf7e1a05f60b8ef059cb1/desktop/installer/config}"
+# These desktop defaults are pinned to a reviewed immutable commit.
+RAW_BASE="${AURVYON_INSTALLER_RAW_BASE:-https://raw.githubusercontent.com/souravmahato2011371/AURVYON/4619dc8e404e249319ce179d4b4078e69194ebc1/desktop/installer/config}"
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 
 fetch_config() {
     local source="$1"
     local destination="$2"
-    curl --fail --location --silent --show-error --retry 2 "$RAW_BASE/$source" --output "$destination"
+    curl --fail --location --silent --show-error --retry 2 \
+        --proto '=https' --tlsv1.2 \
+        "$RAW_BASE/$source" --output "$destination"
+    test -s "$destination"
 }
 
 fetch_config "greetd/config.toml" "$tmp_dir/greetd.toml"

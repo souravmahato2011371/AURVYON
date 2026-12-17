@@ -10,7 +10,7 @@
     "audio": "pipewire"
   },
   "network_config": {
-    "type": "nm"
+    "type": "NetworkManager"
   },
   "ntp": true,
   "packages": [
@@ -50,9 +50,7 @@
     "udisks2",
     "gvfs",
     "gvfs-mtp",
-    "curl",
-    "xwayland-satellite",
-    "wpa_supplicant"
+    "curl"
   ],
   "services": [
     "NetworkManager",
