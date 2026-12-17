@@ -10,7 +10,7 @@
     "audio": "pipewire"
   },
   "network_config": {
-    "type": "NetworkManager"
+    "type": "nm"
   },
   "ntp": true,
   "packages": [
