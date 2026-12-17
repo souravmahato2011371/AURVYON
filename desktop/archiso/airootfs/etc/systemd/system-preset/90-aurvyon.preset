@@ -1,3 +1,4 @@
 enable NetworkManager.service
 enable bluetooth.service
 enable power-profiles-daemon.service
+enable serial-getty@ttyS0.service

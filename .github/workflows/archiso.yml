@@ -43,7 +43,10 @@ jobs:
           assert cfg["audio_config"]["audio"] == "pipewire"
           assert "disk_config" not in cfg and "harddrives" not in cfg, "Never hard-code a user's installation disk"
           assert "custom_commands" in cfg and len(cfg["custom_commands"]) == 1
-          print("AURVYON installer defaults validated; target disk remains user-selected.")
+          assert "enable serial-getty@ttyS0.service" in Path("desktop/archiso/airootfs/etc/systemd/system-preset/90-aurvyon.preset").read_text()
+          for entry in Path("desktop/archiso/efiboot/loader/entries").glob("*.conf"):
+              assert "console=ttyS0" in entry.read_text(), f"Missing serial kernel console in {entry}"
+          print("Installer defaults and serial boot diagnostics validated.")
           PY
 
       - name: Build ISO inside Arch Linux
@@ -98,26 +101,32 @@ jobs:
           ISO="$(find iso -maxdepth 1 -type f -name '*.iso' -print -quit)"
           test -n "$ISO"
           test -s "$ISO"
-          test -f /usr/share/OVMF/OVMF_CODE.fd
-          test -f /usr/share/OVMF/OVMF_VARS.fd
 
-          cp /usr/share/OVMF/OVMF_VARS.fd "$RUNNER_TEMP/OVMF_VARS.fd"
+          OVMF_CODE="$(find /usr/share/OVMF /usr/share/qemu -type f \( -name 'OVMF_CODE.fd' -o -name 'OVMF_CODE_4M.fd' \) -print -quit)"
+          OVMF_VARS_TEMPLATE="$(find /usr/share/OVMF /usr/share/qemu -type f \( -name 'OVMF_VARS.fd' -o -name 'OVMF_VARS_4M.fd' \) -print -quit)"
+          test -n "$OVMF_CODE"
+          test -n "$OVMF_VARS_TEMPLATE"
+          cp "$OVMF_VARS_TEMPLATE" "$RUNNER_TEMP/OVMF_VARS.fd"
+
           SERIAL_LOG="$RUNNER_TEMP/aurvyon-serial.log"
           QEMU_LOG="$RUNNER_TEMP/aurvyon-qemu.log"
+          QEMU_TRACE="$RUNNER_TEMP/aurvyon-qemu-trace.log"
+          touch "$SERIAL_LOG" "$QEMU_LOG" "$QEMU_TRACE"
 
           qemu-system-x86_64 \
             -machine q35,accel=tcg \
             -cpu max \
             -m 4096 \
             -smp 2 \
-            -drive if=pflash,format=raw,unit=0,file=/usr/share/OVMF/OVMF_CODE.fd,readonly=on \
+            -drive if=pflash,format=raw,unit=0,file="$OVMF_CODE",readonly=on \
             -drive if=pflash,format=raw,unit=1,file="$RUNNER_TEMP/OVMF_VARS.fd" \
             -drive media=cdrom,readonly=on,file="$ISO" \
             -boot order=d \
             -display none \
             -serial "file:$SERIAL_LOG" \
             -monitor none \
-            -no-reboot >"$QEMU_LOG" 2>&1 &
+            -no-reboot \
+            -d guest_errors,cpu_reset -D "$QEMU_TRACE" >"$QEMU_LOG" 2>&1 &
           QEMU_PID=$!
           cleanup() {
             kill "$QEMU_PID" 2>/dev/null || true
@@ -127,25 +136,27 @@ jobs:
 
           booted=0
           for _ in $(seq 1 420); do
-            if grep -Eq 'login:' "$SERIAL_LOG" 2>/dev/null; then
+            if grep -Eq 'login:' "$SERIAL_LOG"; then
               booted=1
               break
             fi
             if ! kill -0 "$QEMU_PID" 2>/dev/null; then
               echo "QEMU exited before the serial login prompt."
-              cat "$QEMU_LOG" || true
-              cat "$SERIAL_LOG" || true
-              exit 1
+              break
             fi
             sleep 1
           done
 
           if [[ "$booted" -ne 1 ]]; then
-            echo "UEFI boot did not reach a login prompt within seven minutes."
+            echo "UEFI boot did not reach a serial login prompt."
+            echo "--- QEMU output ---"
             cat "$QEMU_LOG" || true
-            cat "$SERIAL_LOG" || true
+            echo "--- QEMU trace (last 120 lines) ---"
+            tail -n 120 "$QEMU_TRACE" || true
+            echo "--- Serial output (last 160 lines) ---"
+            tail -n 160 "$SERIAL_LOG" || true
             exit 1
           fi
 
-          echo "UEFI smoke test passed: Archiso reached a Linux login prompt."
+          echo "UEFI smoke test passed: Archiso reached a serial login prompt."
           tail -n 40 "$SERIAL_LOG"
